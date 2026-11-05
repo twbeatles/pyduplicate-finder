@@ -82,3 +82,6 @@ backup/
 AGENTS.md
 specs/
 
+# Local verification build output (do not commit)
+dist_verify/
+
