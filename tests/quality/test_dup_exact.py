@@ -38,7 +38,7 @@ def _run_exact_scan(worker, *, byte_compare=False):
     worker.byte_compare = bool(byte_compare)
     size_map = worker._scan_files()
     candidates = []
-    for size, paths in size_map.items():
+    for _size, paths in size_map.items():
         if len(paths) > 1:
             for path in paths:
                 meta = worker._file_meta.get(path)
@@ -186,7 +186,6 @@ def test_dup03_hardlink_same_inode_not_double_counted_and_symlink_safe(quality_r
     assert content_group is not None
     assert len(content_group) == 2
     if paths.get("symlink_supported"):
-        escape = os.path.realpath(paths["symlink_to_dup"])
         for member in content_group:
             assert os.path.realpath(member).startswith(os.path.realpath(str(quality_root / "data")))
 
@@ -197,7 +196,7 @@ def test_dup05_stale_fingerprint_detected_reread(quality_root, worker_factory):
     target.write_bytes(b"version-one-payload")
     worker = worker_factory([str(quality_root / "data")], quality_root)
 
-    size_map = worker._scan_files()
+    worker._scan_files()
     assert str(target) in worker._file_meta
     old_size, old_mtime = worker._file_meta[str(target)]
 

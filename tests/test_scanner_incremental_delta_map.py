@@ -1,11 +1,11 @@
 import os
 
-from src.core.scanner import ScanWorker
 from src.core.scan_types import (
     EXEMPTION_ACTION_IGNORE,
     EXEMPTION_KIND_EXACT_PATH,
     ExemptionRule,
 )
+from src.core.scanner import ScanWorker
 
 
 class _DummyCache:
@@ -17,8 +17,7 @@ class _DummyCache:
         return dict(self._dirs)
 
     def iter_scan_files(self, _session_id):
-        for row in self._rows:
-            yield row
+        yield from self._rows
 
     def save_scan_files_batch(self, _session_id, _entries):
         return None
@@ -47,7 +46,7 @@ def test_incremental_scan_builds_file_level_baseline_delta_map(tmp_path):
         base_session_id=123,
         session_id=None,
     )
-    setattr(worker, "cache_manager", _DummyCache(base_rows))
+    setattr(worker, "cache_manager", _DummyCache(base_rows))  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
 
     _ = worker._scan_files_incremental(123)
     delta = dict(worker.latest_baseline_delta_map or {})
@@ -82,11 +81,7 @@ def test_incremental_scan_finds_new_file_even_when_dir_mtime_matches_baseline(tm
         session_id=None,
     )
     norm_sub = worker._normalize_path(str(sub))
-    setattr(
-        worker,
-        "cache_manager",
-        _DummyCache(base_rows, dirs={norm_sub: float(sub_stat.st_mtime)}),
-    )
+    setattr(worker, "cache_manager", _DummyCache(base_rows, dirs={norm_sub: float(sub_stat.st_mtime)}))  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
 
     _ = worker._scan_files_incremental(123)
     delta = dict(worker.latest_baseline_delta_map or {})
@@ -118,7 +113,7 @@ def test_incremental_baseline_known_paths_respect_ignore_rules(tmp_path):
     worker._exemption_rules = [
         ExemptionRule(kind=EXEMPTION_KIND_EXACT_PATH, value=str(ignored), action=EXEMPTION_ACTION_IGNORE)
     ]
-    setattr(worker, "cache_manager", _DummyCache(base_rows))
+    setattr(worker, "cache_manager", _DummyCache(base_rows))  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
 
     size_map = worker._scan_files_incremental(123)
     all_paths = {path for paths in size_map.values() for path in paths}

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Optional
 
 from .contracts import CacheManagerHost
 
@@ -58,7 +57,7 @@ class CacheJobMixin(CacheManagerHost):
         output_json: bool,
         output_csv: bool,
         config_json: str,
-        next_run_at: Optional[float] = None,
+        next_run_at: float | None = None,
     ) -> None:
         if not name:
             return
@@ -203,10 +202,10 @@ class CacheJobMixin(CacheManagerHost):
         self,
         name: str,
         *,
-        last_run_at: Optional[float] = None,
-        next_run_at: Optional[float] = None,
-        last_status: Optional[str] = None,
-        last_message: Optional[str] = None,
+        last_run_at: float | None = None,
+        next_run_at: float | None = None,
+        last_status: str | None = None,
+        last_message: str | None = None,
     ) -> None:
         if not name:
             return
@@ -234,7 +233,7 @@ class CacheJobMixin(CacheManagerHost):
         except Exception:
             logger.exception("Update scan job runtime error")
 
-    def create_scan_job_run(self, job_name: str, *, session_id: Optional[int] = None, status: str = "running") -> int:
+    def create_scan_job_run(self, job_name: str, *, session_id: int | None = None, status: str = "running") -> int:
         if not job_name:
             return 0
         now = time.time()
@@ -254,7 +253,7 @@ class CacheJobMixin(CacheManagerHost):
             logger.exception("Create scan job run error")
             return 0
 
-    def update_scan_job_run_session(self, run_id: int, *, session_id: Optional[int]) -> None:
+    def update_scan_job_run_session(self, run_id: int, *, session_id: int | None) -> None:
         if not run_id:
             return
         try:

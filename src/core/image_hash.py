@@ -5,8 +5,7 @@
 
 import os
 from collections import defaultdict
-from typing import Dict, List, Tuple, Optional, Set, Any
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Any
 
 imagehash: Any = None
 Image: Any = None
@@ -108,7 +107,7 @@ class ImageHasher:
         _, ext = os.path.splitext(path)
         return ext.lower() in self.SUPPORTED_EXTENSIONS
     
-    def calculate_phash(self, image_path: str) -> Optional[str]:
+    def calculate_phash(self, image_path: str) -> str | None:
         """이미지의 Perceptual Hash 계산"""
         if Image is None or imagehash is None:
             return None
@@ -129,7 +128,7 @@ class ImageHasher:
             h1 = imagehash.hex_to_hash(hash1_str)
             h2 = imagehash.hex_to_hash(hash2_str)
             return h1 - h2
-        except:
+        except Exception:
             return self.max_distance
 
     def calculate_similarity(self, hash1: str, hash2: str) -> float:
@@ -139,11 +138,11 @@ class ImageHasher:
     
     def group_similar_images(
         self, 
-        hash_results: Dict[str, str],
+        hash_results: dict[str, str],
         threshold: float = 0.9,
         progress_callback=None,
         check_cancel=None
-    ) -> List[List[str]]:
+    ) -> list[list[str]]:
         """
         BK-Tree와 Union-Find를 사용하여 효율적으로 유사 이미지를 그룹핑합니다.
         Complexity: ~O(N log N)
@@ -164,7 +163,8 @@ class ImageHasher:
         bktree = BKTree(self.calculate_distance)
         for h in unique_hashes:
             bktree.add(h)
-            if check_cancel and check_cancel(): return []
+            if check_cancel and check_cancel():
+                return []
 
         # 3. Find Connected Components using Union-Find
         uf = UnionFind(unique_hashes)
@@ -178,7 +178,8 @@ class ImageHasher:
         
         # Search for neighbors
         for h in unique_hashes:
-            if check_cancel and check_cancel(): return []
+            if check_cancel and check_cancel():
+                return []
             
             # Find neighbors within distance
             neighbors = bktree.search(h, allowed_dist)
@@ -200,7 +201,7 @@ class ImageHasher:
         
         # 5. Convert back to paths
         final_groups = []
-        for root, hashes in groups_by_root.items():
+        for _root, hashes in groups_by_root.items():
             # Gather all paths for all hashes in this group
             file_paths = []
             for h in hashes:
@@ -211,7 +212,7 @@ class ImageHasher:
                 
         return final_groups
     
-    def get_image_info(self, path: str) -> Optional[Dict]:
+    def get_image_info(self, path: str) -> dict | None:
         if Image is None:
             return None
         try:

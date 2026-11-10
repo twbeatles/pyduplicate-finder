@@ -25,7 +25,7 @@ def test_cached_file_scan_preserves_document_candidates_and_collection_roles(tmp
         use_similar_document=False,
     )
     worker.use_similar_document = True
-    setattr(worker, "document_hasher", _DocHasher())
+    setattr(worker, "document_hasher", _DocHasher())  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
     worker._file_meta = {}
     worker._image_files = []
     worker._document_files = []

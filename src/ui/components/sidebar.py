@@ -281,7 +281,7 @@ class Sidebar(QFrame):
     def retranslate(self):
         self.btn_toggle.setToolTip(strings.tr("sidebar_toggle_tooltip"))
         self.btn_toggle.setText(self._get_toggle_text())
-        for icon, i18n_key, name in self.NAV_ITEMS + self.BOTTOM_ITEMS:
+        for _icon, i18n_key, name in self.NAV_ITEMS + self.BOTTOM_ITEMS:
             if name in self.buttons:
                 label = strings.tr(i18n_key)
                 btn = self.buttons[name]

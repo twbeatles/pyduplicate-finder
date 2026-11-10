@@ -1,66 +1,23 @@
 from __future__ import annotations
 
-from PySide6.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QFileDialog, QLabel, QProgressBar, QCheckBox, QMessageBox, QGroupBox, QTreeWidget, QTreeWidgetItem, QToolBar, QSpinBox, QLineEdit, QMenu, QSplitter, QTextEdit, QScrollArea, QStyle, QToolButton, QSizePolicy, QListWidget, QDoubleSpinBox, QInputDialog, QStackedWidget, QFrame, QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView)
-from PySide6.QtCore import Qt, Slot, QSize, QSettings, QTimer
-from PySide6.QtGui import QAction, QKeySequence, QIcon, QPixmap, QFont, QCursor
-
-import os
-import sys
-import platform
-import subprocess
-import string
-import ctypes
 import json
 import logging
-import re
 from datetime import datetime
-from typing import Any, TYPE_CHECKING
+from typing import Any
 
-from src.core.history import HistoryManager
-from src.core.cache_manager import CacheManager
-from src.core.preset_manager import PresetManager, get_default_config
-from src.core.file_lock_checker import FileLockChecker
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QFileDialog, QTableWidgetItem
+
 from src.core.empty_folder_finder import cleanup_empty_parent_folders
-from src.core.quarantine_manager import QuarantineManager
-from src.core.preflight import PreflightAnalyzer
-from src.core.selection_rules import parse_rules
 from src.core.operation_queue import Operation
-from src.core.scan_engine import ScanConfig, validate_similar_image_dependency
-from src.core.result_schema import dump_results_v2, load_results_any
 from src.core.result_groups import classify_result_group
-from src.core.scan_types import (
-    EXEMPTION_ACTION_IGNORE,
-    EXEMPTION_ACTION_SAFELIST,
-    EXEMPTION_KIND_CONTENT_HASH,
-    EXEMPTION_KIND_EXACT_PATH,
-    EXEMPTION_KIND_PATH_GLOB,
-)
-from src.core.scheduler import ScheduleConfig
-from src.ui.empty_folder_dialog import EmptyFolderDialog
-from src.ui.history_messages import parse_structured_history_message
-from src.ui.components.results_tree import ResultsTreeWidget
-from src.ui.components.sidebar import Sidebar
-from src.ui.components.toast import ToastManager
-from src.ui.dialogs.preset_dialog import PresetDialog
-from src.ui.dialogs.exclude_patterns_dialog import ExcludePatternsDialog
-from src.ui.dialogs.shortcut_settings_dialog import ShortcutSettingsDialog
-from src.ui.dialogs.selection_rules_dialog import SelectionRulesDialog
-from src.ui.dialogs.preflight_dialog import PreflightDialog
+from src.core.selection_rules import parse_rules
 from src.ui.dialogs.operation_log_dialog import OperationLogDialog
-from src.utils.i18n import strings
-from src.ui.theme import ModernTheme
-from src.ui.pages.scan_page import build_scan_page
-from src.ui.pages.results_page import build_results_page
-from src.ui.pages.tools_page import build_tools_page
-from src.ui.pages.settings_page import build_settings_page
-from src.ui.controllers.scan_controller import ScanController
-from src.ui.controllers.ops_controller import OpsController
-from src.ui.controllers.scheduler_controller import SchedulerController
-from src.ui.controllers.operation_flow_controller import OperationFlowController
-from src.ui.controllers.navigation_controller import NavigationController
-from src.ui.controllers.results_controller import ResultsController, ResultEntry
-from src.ui.controllers.preview_controller import PreviewController
+from src.ui.dialogs.preflight_dialog import PreflightDialog
+from src.ui.dialogs.selection_rules_dialog import SelectionRulesDialog
+from src.ui.history_messages import parse_structured_history_message
 from src.ui.main_window_parts.typing_contract import DuplicateFinderTypingContract
+from src.utils.i18n import strings
 
 logger = logging.getLogger(__name__)
 

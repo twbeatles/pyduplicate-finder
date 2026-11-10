@@ -170,7 +170,7 @@ class PreviewController(QObject):
             max_chars = 200_000
             read_all_json = bool(ext == ".json" and size is not None and size <= 1_000_000)
             try:
-                with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                with open(path, encoding="utf-8", errors="ignore") as f:
                     content = f.read() if read_all_json else f.read(max_chars)
                 if ext == ".json" and read_all_json:
                     try:

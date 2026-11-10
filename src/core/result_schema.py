@@ -3,12 +3,13 @@ from __future__ import annotations
 import ast
 import json
 import time
-from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
 
 from src.core.scan_types import normalize_exemption_status
 
 
-def _normalize_group_key(raw_key: Any) -> Tuple[Any, ...]:
+def _normalize_group_key(raw_key: Any) -> tuple[Any, ...]:
     if isinstance(raw_key, tuple):
         return raw_key
     if isinstance(raw_key, list):
@@ -41,13 +42,13 @@ def _serialize_group_key(key: Any) -> str:
     return str(tuple(parts))
 
 
-def _normalize_paths(raw_paths: Any) -> List[str]:
+def _normalize_paths(raw_paths: Any) -> list[str]:
     if raw_paths is None:
         return []
     if isinstance(raw_paths, str):
         return [raw_paths]
     if isinstance(raw_paths, (list, tuple, set)):
-        out: List[str] = []
+        out: list[str] = []
         for p in raw_paths:
             if p is None:
                 continue
@@ -56,8 +57,8 @@ def _normalize_paths(raw_paths: Any) -> List[str]:
     return []
 
 
-def _serialize_results(scan_results: Mapping[Any, Sequence[str]]) -> Dict[str, List[str]]:
-    out: Dict[str, List[str]] = {}
+def _serialize_results(scan_results: Mapping[Any, Sequence[str]]) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
     for key, paths in (scan_results or {}).items():
         out[_serialize_group_key(key)] = _normalize_paths(paths)
     return out
@@ -72,8 +73,8 @@ def _collect_result_paths(results_map: Mapping[str, Sequence[str]]) -> set[str]:
     return out
 
 
-def _normalize_selected_paths(raw_paths: Any, *, allowed_paths: set[str] | None = None) -> List[str]:
-    out: List[str] = []
+def _normalize_selected_paths(raw_paths: Any, *, allowed_paths: set[str] | None = None) -> list[str]:
+    out: list[str] = []
     seen: set[str] = set()
     for path in _normalize_paths(raw_paths):
         norm_path = str(path)
@@ -96,8 +97,8 @@ def _serialize_meta_file_map(
     allowed_paths: set[str],
     file_meta: Mapping[str, Sequence[Any]] | None = None,
     existence_map: Mapping[str, Any] | None = None,
-) -> Dict[str, Dict[str, Any]]:
-    out: Dict[str, Dict[str, Any]] = {}
+) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
     raw_meta = dict(file_meta or {})
     raw_exists = dict(existence_map or {})
     for path in sorted(allowed_paths):
@@ -116,7 +117,7 @@ def _serialize_meta_file_map(
                 mtime_value = None
         if exists is None and meta is None:
             continue
-        item: Dict[str, Any] = {}
+        item: dict[str, Any] = {}
         if size_value is not None:
             item["size"] = size_value
         if mtime_value is not None:
@@ -127,9 +128,9 @@ def _serialize_meta_file_map(
     return out
 
 
-def _normalize_meta_file_map(raw: Any) -> tuple[Dict[str, tuple[int, float]], Dict[str, bool]]:
-    file_meta: Dict[str, tuple[int, float]] = {}
-    existence_map: Dict[str, bool] = {}
+def _normalize_meta_file_map(raw: Any) -> tuple[dict[str, tuple[int, float]], dict[str, bool]]:
+    file_meta: dict[str, tuple[int, float]] = {}
+    existence_map: dict[str, bool] = {}
     if not isinstance(raw, dict):
         return file_meta, existence_map
     for path, value in raw.items():
@@ -158,12 +159,12 @@ def dump_results_v2(
     file_meta: Mapping[str, Sequence[Any]] | None = None,
     baseline_delta_map: Mapping[str, str] | None = None,
     existence_map: Mapping[str, Any] | None = None,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     results_map = _serialize_results(scan_results or {})
     result_paths = _collect_result_paths(results_map)
     groups = len(results_map)
     files = sum(len(v or []) for v in results_map.values())
-    meta: Dict[str, Any] = {
+    meta: dict[str, Any] = {
         "groups": int(groups),
         "files": int(files),
         "folders": [str(p) for p in (folders or []) if p],
@@ -209,7 +210,7 @@ def dump_results_v3(
     review_state_map: Mapping[str, str] | None = None,
     collection_role_map: Mapping[str, str] | None = None,
     baseline_delta_map: Mapping[str, str] | None = None,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     payload = dump_results_v2(
         scan_results=scan_results,
         folders=folders,
@@ -222,7 +223,7 @@ def dump_results_v3(
     )
     payload["version"] = 3
     meta = payload.setdefault("meta", {})
-    state_rows: Dict[str, Dict[str, str]] = {}
+    state_rows: dict[str, dict[str, str]] = {}
     keys = set()
     for mapping in (
         selection_reason_map or {},
@@ -244,7 +245,7 @@ def dump_results_v3(
     return payload
 
 
-def load_results_any(payload: Any) -> Dict[Tuple[Any, ...], List[str]]:
+def load_results_any(payload: Any) -> dict[tuple[Any, ...], list[str]]:
     if not isinstance(payload, dict):
         raise ValueError("results payload must be an object")
 
@@ -253,7 +254,7 @@ def load_results_any(payload: Any) -> Dict[Tuple[Any, ...], List[str]]:
     else:
         raw_results = payload
 
-    out: Dict[Tuple[Any, ...], List[str]] = {}
+    out: dict[tuple[Any, ...], list[str]] = {}
     for raw_key, raw_paths in (raw_results or {}).items():
         key = _normalize_group_key(raw_key)
         paths = _normalize_paths(raw_paths)
@@ -264,7 +265,7 @@ def load_results_any(payload: Any) -> Dict[Tuple[Any, ...], List[str]]:
     return out
 
 
-def load_results_bundle_any(payload: Any) -> Dict[str, Any]:
+def load_results_bundle_any(payload: Any) -> dict[str, Any]:
     results = load_results_any(payload)
     meta = payload.get("meta") if isinstance(payload, dict) else {}
     if not isinstance(meta, dict):
@@ -298,7 +299,7 @@ def load_results_bundle_any(payload: Any) -> Dict[str, Any]:
     }
 
 
-def load_file_state_map(payload: Any) -> Dict[str, Dict[str, str]]:
+def load_file_state_map(payload: Any) -> dict[str, dict[str, str]]:
     if not isinstance(payload, dict):
         return {}
     meta = payload.get("meta")
@@ -307,7 +308,7 @@ def load_file_state_map(payload: Any) -> Dict[str, Dict[str, str]]:
     file_state = meta.get("file_state")
     if not isinstance(file_state, dict):
         return {}
-    out: Dict[str, Dict[str, str]] = {}
+    out: dict[str, dict[str, str]] = {}
     for path, row in file_state.items():
         if not path or not isinstance(row, dict):
             continue

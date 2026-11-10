@@ -12,11 +12,11 @@ from PySide6.QtWidgets import QApplication
 
 qfluentwidgets = pytest.importorskip("qfluentwidgets")
 
-from src.ui.shell.fluent_window import (
+from src.ui.shell.fluent_window import (  # noqa: E402  # pytest.importorskip gate above
     INTERFACE_NAMES,
     FluentDuplicateFinderApp,
 )
-from src.ui.shell.navigation import ALL_PAGES, can_switch_page
+from src.ui.shell.navigation import ALL_PAGES, can_switch_page  # noqa: E402  # pytest.importorskip gate above
 
 
 @pytest.fixture(scope="module")

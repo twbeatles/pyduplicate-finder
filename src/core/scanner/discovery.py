@@ -6,9 +6,11 @@ from .contracts import ScanWorkerHost
 try:
     from src.core.native.bridge import (
         RustCancellationToken,
-        discover_files as native_discover_files,
         get_backend_name,
         is_rust_available,
+    )
+    from src.core.native.bridge import (
+        discover_files as native_discover_files,
     )
 except ImportError:
     is_rust_available = lambda: False  # noqa: E731

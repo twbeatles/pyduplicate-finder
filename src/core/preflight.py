@@ -1,10 +1,8 @@
 import os
 import shutil
 from dataclasses import dataclass, field
-from typing import List, Optional, Dict, Callable, Tuple
 
 from src.utils.i18n import strings
-
 
 SEVERITY_INFO = "info"
 SEVERITY_WARN = "warn"
@@ -22,17 +20,17 @@ class PreflightIssue:
 @dataclass
 class PreflightReport:
     op_type: str
-    issues: List[PreflightIssue] = field(default_factory=list)
-    eligible_paths: List[str] = field(default_factory=list)
+    issues: list[PreflightIssue] = field(default_factory=list)
+    eligible_paths: list[str] = field(default_factory=list)
     bytes_total: int = 0
     bytes_saved_est: int = 0
-    meta: Dict[str, object] = field(default_factory=dict)
+    meta: dict[str, object] = field(default_factory=dict)
 
     @property
     def has_blockers(self) -> bool:
         return any(i.severity == SEVERITY_BLOCK for i in self.issues)
 
-    def summary_counts(self) -> Dict[str, int]:
+    def summary_counts(self) -> dict[str, int]:
         out = {SEVERITY_BLOCK: 0, SEVERITY_WARN: 0, SEVERITY_INFO: 0}
         for i in self.issues:
             out[i.severity] = out.get(i.severity, 0) + 1
@@ -65,7 +63,7 @@ class PreflightAnalyzer:
     def __init__(self, *, lock_checker=None):
         self.lock_checker = lock_checker
 
-    def analyze_delete(self, paths: List[str], *, quarantine_dir: Optional[str] = None) -> PreflightReport:
+    def analyze_delete(self, paths: list[str], *, quarantine_dir: str | None = None) -> PreflightReport:
         rep = PreflightReport(op_type="delete_quarantine")
         existing = []
         total_bytes = 0
@@ -121,7 +119,7 @@ class PreflightAnalyzer:
 
         return rep
 
-    def analyze_delete_trash(self, paths: List[str]) -> PreflightReport:
+    def analyze_delete_trash(self, paths: list[str]) -> PreflightReport:
         rep = PreflightReport(op_type="delete_trash")
         existing = []
         for p in paths or []:
@@ -145,7 +143,7 @@ class PreflightAnalyzer:
             rep.issues.append(PreflightIssue("", SEVERITY_BLOCK, "no_eligible", strings.tr("pf_no_eligible")))
         return rep
 
-    def analyze_restore(self, quarantine_items: List[Dict[str, object]]) -> PreflightReport:
+    def analyze_restore(self, quarantine_items: list[dict[str, object]]) -> PreflightReport:
         rep = PreflightReport(op_type="restore")
         eligible = []
         for it in quarantine_items or []:
@@ -168,7 +166,7 @@ class PreflightAnalyzer:
             rep.issues.append(PreflightIssue("", SEVERITY_BLOCK, "no_eligible", strings.tr("pf_no_eligible_restore")))
         return rep
 
-    def analyze_purge(self, quarantine_items: List[Dict[str, object]]) -> PreflightReport:
+    def analyze_purge(self, quarantine_items: list[dict[str, object]]) -> PreflightReport:
         rep = PreflightReport(op_type="purge")
         eligible = []
         for it in quarantine_items or []:
@@ -188,7 +186,7 @@ class PreflightAnalyzer:
             rep.issues.append(PreflightIssue("", SEVERITY_BLOCK, "no_eligible", strings.tr("pf_no_eligible_purge")))
         return rep
 
-    def analyze_hardlink(self, canonical: str, targets: List[str]) -> PreflightReport:
+    def analyze_hardlink(self, canonical: str, targets: list[str]) -> PreflightReport:
         rep = PreflightReport(op_type="hardlink_consolidate")
         if not canonical or not os.path.exists(canonical) or os.path.isdir(canonical):
             rep.issues.append(PreflightIssue(canonical or "", SEVERITY_BLOCK, "canonical_missing", strings.tr("pf_canonical_missing")))

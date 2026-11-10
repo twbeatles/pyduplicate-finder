@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Callable, Optional
+from collections.abc import Callable
 
 from src.core.scan_engine import ScanConfig, build_scan_worker_kwargs
 from src.core.scanner import ScanWorker
@@ -11,7 +11,7 @@ class ScanController:
         self,
         *,
         config: ScanConfig,
-        session_id: Optional[int],
+        session_id: int | None,
         use_cached_files: bool,
     ) -> ScanWorker:
         kwargs = build_scan_worker_kwargs(config, session_id=session_id, use_cached_files=use_cached_files)

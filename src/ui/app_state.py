@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
 
 
 @dataclass
@@ -13,16 +12,16 @@ class AppState:
     This dataclass provides a consistent place to consolidate state over time.
     """
 
-    selected_folders: List[str] = field(default_factory=list)
-    scan_config: Dict = field(default_factory=dict)
-    scan_results: Dict = field(default_factory=dict)
-    current_session_id: Optional[int] = None
+    selected_folders: list[str] = field(default_factory=list)
+    scan_config: dict = field(default_factory=dict)
+    scan_results: dict = field(default_factory=dict)
+    current_session_id: int | None = None
 
     is_scanning: bool = False
 
-    selection_rules: List[Dict] = field(default_factory=list)
-    exclude_patterns: List[str] = field(default_factory=list)
-    custom_shortcuts: Dict[str, str] = field(default_factory=dict)
+    selection_rules: list[dict] = field(default_factory=list)
+    exclude_patterns: list[str] = field(default_factory=list)
+    custom_shortcuts: dict[str, str] = field(default_factory=dict)
 
     theme: str = "light"
     language: str = "ko"

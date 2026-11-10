@@ -5,10 +5,9 @@ from typing import Any, cast
 
 from PySide6.QtWidgets import QMessageBox, QProgressDialog
 
-from src.core.empty_folder_finder import cleanup_empty_parent_folders
 from src.core.operation_queue import Operation, OperationWorker
-from src.ui.main_window_parts.typing_contract import OperationFlowHost
 from src.ui.dialogs.preflight_dialog import PreflightDialog
+from src.ui.main_window_parts.typing_contract import OperationFlowHost
 from src.utils.i18n import strings
 
 logger = logging.getLogger(__name__)

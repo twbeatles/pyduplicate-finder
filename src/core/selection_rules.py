@@ -1,8 +1,8 @@
 import fnmatch
 import os
 import stat
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 from src.core.scan_types import (
     COLLECTION_ROLE_PRIMARY,
@@ -16,10 +16,10 @@ from src.core.scan_types import (
     SELECTION_POLICY_OLDEST,
     SELECTION_POLICY_PATH_SHORTEST,
     SELECTION_POLICY_PRIMARY_KEEP,
+    ExemptionRule,
     SelectionCandidate,
     SelectionDecision,
     SelectionPolicy,
-    ExemptionRule,
 )
 
 
@@ -47,8 +47,8 @@ class SelectionRule:
         return fnmatch.fnmatchcase(val, pat) or fnmatch.fnmatchcase(base, pat)
 
 
-def parse_rules(rules_json: List[Dict]) -> List[SelectionRule]:
-    out: List[SelectionRule] = []
+def parse_rules(rules_json: list[dict]) -> list[SelectionRule]:
+    out: list[SelectionRule] = []
     for r in rules_json or []:
         try:
             pat = str(r.get("pattern") or "").strip()
@@ -63,8 +63,8 @@ def parse_rules(rules_json: List[Dict]) -> List[SelectionRule]:
     return out
 
 
-def parse_exemption_rules(rules_json: Iterable[Dict]) -> List[ExemptionRule]:
-    out: List[ExemptionRule] = []
+def parse_exemption_rules(rules_json: Iterable[dict]) -> list[ExemptionRule]:
+    out: list[ExemptionRule] = []
     for r in rules_json or []:
         try:
             kind = str(r.get("kind") or "").strip().lower()
@@ -84,7 +84,7 @@ def parse_exemption_rules(rules_json: Iterable[Dict]) -> List[ExemptionRule]:
     return out
 
 
-def match_exemption_rule(path: str, rules: Iterable[ExemptionRule], *, content_hash: str = "") -> Optional[ExemptionRule]:
+def match_exemption_rule(path: str, rules: Iterable[ExemptionRule], *, content_hash: str = "") -> ExemptionRule | None:
     npath = normalize_path(path)
     base = os.path.basename(npath)
     for rule in rules or []:
@@ -101,7 +101,7 @@ def match_exemption_rule(path: str, rules: Iterable[ExemptionRule], *, content_h
     return None
 
 
-def _fallback_keep_oldest(paths: List[str]) -> Optional[str]:
+def _fallback_keep_oldest(paths: list[str]) -> str | None:
     if not paths:
         return None
     best = None
@@ -117,7 +117,7 @@ def _fallback_keep_oldest(paths: List[str]) -> Optional[str]:
     return best
 
 
-def decide_keep_delete_for_group(paths: List[str], rules: List[SelectionRule]) -> Tuple[Set[str], Set[str]]:
+def decide_keep_delete_for_group(paths: list[str], rules: list[SelectionRule]) -> tuple[set[str], set[str]]:
     """
     Returns (keep_set, delete_set).
 
@@ -127,8 +127,8 @@ def decide_keep_delete_for_group(paths: List[str], rules: List[SelectionRule]) -
     - Else: keep 1 (fallback: oldest among non-explicit-delete), delete the rest.
     """
     all_paths = [p for p in (paths or []) if p]
-    decided_keep: Set[str] = set()
-    decided_delete: Set[str] = set()
+    decided_keep: set[str] = set()
+    decided_delete: set[str] = set()
 
     for p in all_paths:
         for rule in rules or []:
@@ -208,7 +208,7 @@ def decide_selection_for_candidates(
     candidates: Iterable[SelectionCandidate],
     rules: Iterable[SelectionRule],
     *,
-    policy: Optional[SelectionPolicy] = None,
+    policy: SelectionPolicy | None = None,
 ) -> SelectionDecision:
     selected_policy = policy or SelectionPolicy()
     entries = [c for c in (candidates or []) if c.path]

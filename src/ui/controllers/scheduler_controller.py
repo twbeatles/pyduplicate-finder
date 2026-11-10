@@ -5,7 +5,6 @@ import logging
 import os
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional
 
 from src.core.scheduler import ScheduleConfig, compute_next_run, is_due
 
@@ -141,8 +140,8 @@ class SchedulerController:
         *,
         cache_manager,
         is_scanning: bool,
-        now_ts: Optional[float] = None,
-    ) -> tuple[Optional[dict], Optional[ScheduleConfig]]:
+        now_ts: float | None = None,
+    ) -> tuple[dict | None, ScheduleConfig | None]:
         if is_scanning:
             return None, None
         jobs = []
@@ -177,7 +176,7 @@ class SchedulerController:
         *,
         cache_manager,
         cfg: ScheduleConfig,
-        now_ts: Optional[float] = None,
+        now_ts: float | None = None,
         job_name: str = "default",
     ) -> None:
         now = float(now_ts) if now_ts is not None else datetime.now().timestamp()
@@ -195,7 +194,7 @@ class SchedulerController:
         *,
         cache_manager,
         cfg: ScheduleConfig,
-        now_ts: Optional[float] = None,
+        now_ts: float | None = None,
         job_name: str = "default",
     ) -> None:
         now = float(now_ts) if now_ts is not None else datetime.now().timestamp()
@@ -232,7 +231,7 @@ class SchedulerController:
         )
 
     @staticmethod
-    def create_job_run(*, cache_manager, session_id: Optional[int], job_name: str = "default") -> int:
+    def create_job_run(*, cache_manager, session_id: int | None, job_name: str = "default") -> int:
         return int(
             cache_manager.create_scan_job_run(
                 str(job_name or "default"),
@@ -254,7 +253,7 @@ class SchedulerController:
         files_count: int,
         output_json_path: str = "",
         output_csv_path: str = "",
-        now_ts: Optional[float] = None,
+        now_ts: float | None = None,
         job_name: str = "default",
     ) -> None:
         now = float(now_ts) if now_ts is not None else datetime.now().timestamp()

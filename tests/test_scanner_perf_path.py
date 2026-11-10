@@ -1,8 +1,8 @@
 import os
 
+import src.core.scanner as scanner_module
 from src.core.cache_manager import CacheManager
 from src.core.scanner import ScanWorker
-import src.core.scanner as scanner_module
 
 
 def test_hash_path_does_not_restat_candidates(tmp_path, monkeypatch):
@@ -46,7 +46,7 @@ def test_cancelled_run_marks_session_paused(tmp_path, monkeypatch):
             worker.stop()
             return {}
 
-        setattr(worker, "_scan_files", fake_scan_files)
+        worker._scan_files = fake_scan_files
         worker.run()
 
         session = cm.get_latest_session()
@@ -68,7 +68,7 @@ def test_progress_session_writes_are_throttled(monkeypatch):
     def fake_update_scan_session(_sid, **_fields):
         calls["count"] += 1
 
-    setattr(worker.cache_manager, "update_scan_session", fake_update_scan_session)
+    setattr(worker.cache_manager, "update_scan_session", fake_update_scan_session)  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
 
     t = {"v": 0.0}
 

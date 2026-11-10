@@ -1,16 +1,15 @@
 import os
 import shutil
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-import sys
-
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.core.cache_manager import CacheManager
-from src.core.quarantine_manager import QuarantineManager
 from src.core.history import HistoryManager
+from src.core.quarantine_manager import QuarantineManager
 from src.utils.i18n import strings
 
 

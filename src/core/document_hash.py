@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import io
 import os
 import re
 from collections import defaultdict
@@ -102,7 +101,7 @@ class DocumentHasher:
                         parts.append(page.extract_text() or "")
                     return self._normalize_text("\n".join(parts))
 
-            with open(path, "r", encoding="utf-8", errors="ignore") as fh:
+            with open(path, encoding="utf-8", errors="ignore") as fh:
                 return self._normalize_text(fh.read())
         except Exception:
             return None

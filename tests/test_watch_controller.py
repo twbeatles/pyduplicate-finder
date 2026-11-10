@@ -1,9 +1,8 @@
+import os
 import time
 
 import pytest
 from PySide6.QtWidgets import QApplication
-
-import os
 
 from src.ui.controllers.watch_controller import FolderWatchService
 

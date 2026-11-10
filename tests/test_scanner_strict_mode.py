@@ -44,12 +44,8 @@ def test_strict_mode_threshold_status_persisted(
             worker._metrics["files_skipped_error"] = int(errors_total)
             return {1: ["a.bin", "b.bin"]}
 
-        setattr(worker, "_scan_files", fake_scan_files)
-        setattr(
-            worker,
-            "_calculate_hashes_parallel",
-            lambda _candidates, is_quick_scan=True, seed_session_id=None: {(1, "full", "FULL"): ["a.bin", "b.bin"]},
-        )
+        worker._scan_files = fake_scan_files
+        setattr(worker, "_calculate_hashes_parallel", lambda _candidates, is_quick_scan=True, seed_session_id=None: {(1, "full", "FULL"): ["a.bin", "b.bin"]})  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
 
         finished = {"flag": False}
         worker.scan_finished.connect(lambda _results: finished.__setitem__("flag", True))

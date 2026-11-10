@@ -1,5 +1,7 @@
 import os
+
 from PySide6.QtCore import QThread, Signal
+
 from src.utils.i18n import strings
 
 
@@ -78,7 +80,7 @@ class EmptyFolderFinder:
         
         if progress_callback:
             for root_dir in self.roots:
-                for dirpath, dirnames, filenames in os.walk(root_dir, topdown=False):
+                for _dirpath, _dirnames, _filenames in os.walk(root_dir, topdown=False):
                     if check_cancel and check_cancel():
                         break
                     total_dirs += 1

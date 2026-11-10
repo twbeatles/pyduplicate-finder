@@ -1,16 +1,17 @@
 from __future__ import annotations
 
-from .common import fnmatch, os, platform
-from .contracts import ScanWorkerHost
 from src.core.scan_types import (
     COLLECTION_ROLE_NONE,
     EXEMPTION_ACTION_IGNORE,
     EXEMPTION_ACTION_SAFELIST,
-    EXEMPTION_STATUS_IGNORE,
-    EXEMPTION_STATUS_SAFELISTED,
     EXEMPTION_KIND_EXACT_PATH,
     EXEMPTION_KIND_PATH_GLOB,
+    EXEMPTION_STATUS_IGNORE,
+    EXEMPTION_STATUS_SAFELISTED,
 )
+
+from .common import fnmatch, os, platform
+from .contracts import ScanWorkerHost
 
 
 class ScanFilterMixin(ScanWorkerHost):

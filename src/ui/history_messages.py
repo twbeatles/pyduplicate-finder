@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 STRUCTURED_HISTORY_KEYS = ("missing_folders", "export_failed", "watch_events")
 
 

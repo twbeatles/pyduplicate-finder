@@ -2,19 +2,19 @@ import csv
 import json
 from datetime import datetime
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog,
-    QVBoxLayout,
+    QFileDialog,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
+    QMessageBox,
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
-    QHeaderView,
-    QFileDialog,
-    QMessageBox,
+    QVBoxLayout,
 )
-from PySide6.QtCore import Qt
 
 from src.utils.i18n import strings
 

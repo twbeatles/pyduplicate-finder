@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import os
 import importlib
+import os
 from collections.abc import Iterable
 from typing import Any
 
@@ -18,7 +18,7 @@ except Exception:  # pragma: no cover - optional dependency
 
 
 class _QtWatchdogHandler(FileSystemEventHandler):  # pragma: no cover - thin wrapper
-    def __init__(self, service: "FolderWatchService") -> None:
+    def __init__(self, service: FolderWatchService) -> None:
         super().__init__()
         self._service = service
 

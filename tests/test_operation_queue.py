@@ -1,5 +1,5 @@
-from src.core.operation_queue import Operation, OperationResult, OperationWorker
 import src.core.operation_queue as operation_queue
+from src.core.operation_queue import Operation, OperationResult, OperationWorker
 
 
 class _DummyCache:

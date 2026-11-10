@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import os
 import pytest
+
 from src.core.native.bridge import (
     RustCancellationToken,
     compare_files_byte_by_byte,

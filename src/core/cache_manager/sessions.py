@@ -4,7 +4,7 @@ import hashlib
 import json
 import logging
 import time
-from typing import Any, Optional
+from typing import Any
 
 from .contracts import CacheManagerHost
 
@@ -29,7 +29,7 @@ class CacheSessionMixin(CacheManagerHost):
         config: dict[str, Any],
         status: str = "running",
         stage: str = "collecting",
-        config_hash: Optional[str] = None,
+        config_hash: str | None = None,
     ) -> int:
         config_json = self._normalize_config(config)
         if not config_hash:

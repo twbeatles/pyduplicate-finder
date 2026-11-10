@@ -1,9 +1,8 @@
 import os
 import shutil
+import sys
 import tempfile
 import unittest
-
-import sys
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 

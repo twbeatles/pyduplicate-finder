@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import csv
-import json
 import logging
 import os
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Dict, Iterable, List, Optional, Tuple
 
 from src.core.result_groups import classify_result_group
 
@@ -19,7 +18,7 @@ class GroupInfo:
     group_kind: str  # file|folder|similar
     has_byte_compare: bool
     label: str
-    size_from_key: Optional[int]
+    size_from_key: int | None
     bytes_reclaim_est: int
     baseline_delta: str
 
@@ -49,16 +48,16 @@ def _parse_group_key(key) -> GroupInfo:
 
 def export_scan_results_csv(
     *,
-    scan_results: Dict,
+    scan_results: dict,
     out_path: str,
-    selected_paths: Optional[Iterable[str]] = None,
-    file_meta: Optional[Dict[str, tuple[int, float]]] = None,
-    baseline_delta_map: Optional[Dict[str, str]] = None,
-    selection_reason_map: Optional[Dict[str, str]] = None,
-    exemption_status_map: Optional[Dict[str, str]] = None,
-    review_state_map: Optional[Dict[str, str]] = None,
-    collection_role_map: Optional[Dict[str, str]] = None,
-) -> Tuple[int, int]:
+    selected_paths: Iterable[str] | None = None,
+    file_meta: dict[str, tuple[int, float]] | None = None,
+    baseline_delta_map: dict[str, str] | None = None,
+    selection_reason_map: dict[str, str] | None = None,
+    exemption_status_map: dict[str, str] | None = None,
+    review_state_map: dict[str, str] | None = None,
+    collection_role_map: dict[str, str] | None = None,
+) -> tuple[int, int]:
     """
     Export scan results to CSV robustly across group key shapes.
 

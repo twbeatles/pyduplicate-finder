@@ -23,7 +23,7 @@ def _run_exact_scan(worker, *, byte_compare=False):
     worker.byte_compare = bool(byte_compare)
     size_map = worker._scan_files()
     candidates = []
-    for size, paths in size_map.items():
+    for _size, paths in size_map.items():
         if len(paths) > 1:
             for path in paths:
                 meta = worker._file_meta.get(path)
@@ -163,7 +163,7 @@ def test_dup06_stale_session_hash_with_changed_size_is_rehashed(quality_root, wo
     try:
         size_map = worker._scan_files()
         candidates = []
-        for size, paths in size_map.items():
+        for _size, paths in size_map.items():
             if len(paths) > 1:
                 for path in paths:
                     meta = worker._file_meta.get(path)
@@ -205,7 +205,7 @@ def test_dup06_corrupt_hash_cache_is_not_trusted(quality_root, worker_factory):
     # byte-compare gate downstream: same-size-different-content never groups.
     other = quality_root / "data" / "cached_other.bin"
     other.write_bytes(b"D" * len(payload))
-    size_map = worker._scan_files()
+    worker._scan_files()
     assert str(target) in worker._file_meta and str(other) in worker._file_meta
     final = _run_exact_scan(worker, byte_compare=True)
     assert find_group_containing(group_key_members(final), str(target), str(other)) is None

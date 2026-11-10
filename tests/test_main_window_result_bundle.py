@@ -1,5 +1,4 @@
 import json
-from types import SimpleNamespace
 
 import pytest
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox

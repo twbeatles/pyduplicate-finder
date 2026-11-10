@@ -1,9 +1,8 @@
 import os
 import shutil
+import sys
 import tempfile
 import unittest
-
-import sys
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -47,13 +46,13 @@ class TestHardlinkUndo(unittest.TestCase):
             os.link(canonical, target)
         except OSError as exc:
             self.skipTest(f"Hardlinks are not supported in this test environment: {exc}")
-        with open(target, "r", encoding="utf-8") as f:
+        with open(target, encoding="utf-8") as f:
             self.assertEqual(f.read(), "AAA")
 
         # Restore should remove the hardlink and put the original back.
         ok, _msg, restored_path = self.qm.restore_item(item_id, allow_replace_hardlink_to=canonical)
         self.assertTrue(ok)
         self.assertEqual(restored_path, target)
-        with open(target, "r", encoding="utf-8") as f:
+        with open(target, encoding="utf-8") as f:
             self.assertEqual(f.read(), "BBB")
 

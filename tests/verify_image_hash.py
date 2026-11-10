@@ -1,13 +1,14 @@
-import sys
 import os
-import time
 import random
+import sys
+import time
 import unittest
 
 # Add src to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from src.core.image_hash import ImageHasher, is_available
+
 
 class TestImageHasherPerformance(unittest.TestCase):
     def setUp(self):
@@ -46,7 +47,8 @@ class TestImageHasherPerformance(unittest.TestCase):
         print("Starting grouping...")
         
         def progress(c, t):
-            if c % 10 == 0: print(f"Progress: {c}/{t}")
+            if c % 10 == 0:
+                print(f"Progress: {c}/{t}")
 
         groups = self.hasher.group_similar_images(dummy_hashes, threshold=0.9, progress_callback=progress)
         duration = time.time() - start_time

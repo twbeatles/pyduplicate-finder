@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from src.core.scan_types import (
     COMPARE_MODE_NONE,
@@ -11,8 +11,8 @@ from src.core.scan_types import (
 
 @dataclass
 class ScanConfig:
-    folders: List[str]
-    extensions: List[str] = field(default_factory=list)
+    folders: list[str]
+    extensions: list[str] = field(default_factory=list)
     min_size_kb: int = 0
     same_name: bool = False
     name_only: bool = False
@@ -20,19 +20,19 @@ class ScanConfig:
     protect_system: bool = True
     skip_hidden: bool = False
     follow_symlinks: bool = False
-    include_patterns: List[str] = field(default_factory=list)
-    exclude_patterns: List[str] = field(default_factory=list)
+    include_patterns: list[str] = field(default_factory=list)
+    exclude_patterns: list[str] = field(default_factory=list)
     use_similar_image: bool = False
     use_mixed_mode: bool = False
     detect_duplicate_folders: bool = False
     incremental_rescan: bool = False
-    baseline_session_id: Optional[int] = None
+    baseline_session_id: int | None = None
     similarity_threshold: float = 0.9
     strict_mode: bool = False
     strict_max_errors: int = 0
     selection_policy: str = SELECTION_POLICY_SMART
     compare_mode: str = COMPARE_MODE_NONE
-    folder_roles: Dict[str, str] = field(default_factory=dict)
+    folder_roles: dict[str, str] = field(default_factory=dict)
     use_similar_document: bool = False
     document_similarity_threshold: float = 0.9
     watch_mode: bool = False
@@ -44,9 +44,9 @@ class ScanConfig:
 def build_scan_worker_kwargs(
     cfg: ScanConfig,
     *,
-    session_id: Optional[int] = None,
+    session_id: int | None = None,
     use_cached_files: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
     return {
         "check_name": bool(cfg.same_name),
         "min_size_kb": max(0, int(cfg.min_size_kb or 0)),
@@ -80,7 +80,7 @@ def build_scan_worker_kwargs(
     }
 
 
-def validate_similar_image_dependency(cfg: ScanConfig) -> Optional[str]:
+def validate_similar_image_dependency(cfg: ScanConfig) -> str | None:
     requested = bool(cfg.use_similar_image) or bool(cfg.use_mixed_mode)
     if not requested:
         return None
@@ -93,7 +93,7 @@ def validate_similar_image_dependency(cfg: ScanConfig) -> Optional[str]:
     return None
 
 
-def validate_similar_document_dependency(cfg: ScanConfig) -> Optional[str]:
+def validate_similar_document_dependency(cfg: ScanConfig) -> str | None:
     requested = bool(getattr(cfg, "use_similar_document", False))
     if not requested:
         return None

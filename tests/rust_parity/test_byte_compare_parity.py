@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
+
 import pytest
+
 from src.core.native.bridge import compare_files_byte_by_byte, is_rust_available
 from src.core.scanner.hashing import ScanHashingMixin
 

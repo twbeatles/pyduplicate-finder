@@ -1,17 +1,17 @@
-import sys
 import os
 import shutil
-import unittest
+import sys
 import tempfile
-import time
+import unittest
 from typing import cast
 
 # Add src to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from src.core.history import HistoryManager
 from src.core.cache_manager import CacheManager
+from src.core.history import HistoryManager
 from src.core.quarantine_manager import QuarantineManager
+
 
 class TestBackupCollision(unittest.TestCase):
     def setUp(self):
@@ -25,7 +25,7 @@ class TestBackupCollision(unittest.TestCase):
     def tearDown(self):
         try:
             shutil.rmtree(self.test_dir)
-        except:
+        except Exception:
             pass
 
     def test_backup_collision(self):

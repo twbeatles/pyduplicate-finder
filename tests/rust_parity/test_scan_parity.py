@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import os
 from pathlib import Path
+
 import pytest
 
-from src.core.scanner import ScanWorker
 from src.core.native.bridge import is_rust_available
+from src.core.scanner import ScanWorker
 
 
 def _create_test_dataset(root: Path) -> None:

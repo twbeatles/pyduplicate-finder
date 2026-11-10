@@ -1,23 +1,21 @@
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QWidget,
-    QVBoxLayout,
-    QHBoxLayout,
-    QGridLayout,
-    QPushButton,
-    QLabel,
+    QAbstractItemView,
     QCheckBox,
-    QGroupBox,
-    QSpinBox,
-    QLineEdit,
+    QComboBox,
     QDoubleSpinBox,
     QFrame,
-    QComboBox,
-    QTableWidget,
-    QTableWidgetItem,
+    QGridLayout,
+    QHBoxLayout,
     QHeaderView,
-    QAbstractItemView,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSpinBox,
+    QTableWidget,
+    QVBoxLayout,
+    QWidget,
 )
-from PySide6.QtCore import Qt
 
 from src.ui.design_system.components.page_header import create_page_header
 from src.ui.design_system.components.separators import create_vseparator

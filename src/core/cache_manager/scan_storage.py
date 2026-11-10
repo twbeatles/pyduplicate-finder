@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import time
-from typing import Any, Optional
+from typing import Any
 
 from src.core.scan_types import normalize_exemption_status
 
@@ -119,12 +119,11 @@ class CacheScanStorageMixin(CacheManagerHost):
                 rows = cursor.fetchmany(batch_size)
                 if not rows:
                     break
-                for row in rows:
-                    yield row
+                yield from rows
         except Exception:
             logger.exception("Iter scan files error")
 
-    def load_scan_hashes_for_paths(self, session_id: int, paths, hash_type: Optional[str] = None):
+    def load_scan_hashes_for_paths(self, session_id: int, paths, hash_type: str | None = None):
         result = {}
         if not session_id or not paths:
             return result
@@ -198,7 +197,7 @@ class CacheScanStorageMixin(CacheManagerHost):
         except Exception:
             logger.exception("Save scan hashes error")
 
-    def load_scan_hashes(self, session_id: int, hash_type: Optional[str] = None):
+    def load_scan_hashes(self, session_id: int, hash_type: str | None = None):
         result = {}
         if not session_id:
             return result

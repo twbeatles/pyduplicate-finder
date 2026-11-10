@@ -1,10 +1,12 @@
 import os
 import shutil
-from typing import List, Tuple, Optional, Dict, Any, Callable
+from collections.abc import Callable
+from typing import Any
+
 from src.utils.i18n import strings
 
 # send2trash 라이브러리 (선택적)
-send_to_trash: Optional[Callable[[str], None]] = None
+send_to_trash: Callable[[str], None] | None = None
 try:
     from send2trash import send2trash as send_to_trash
     TRASH_AVAILABLE = True
@@ -22,7 +24,7 @@ def get_disk_free_space(path):
         else:
             # Fallback for older Python
             return float('inf')  # Skip check if not available
-    except:
+    except Exception:
         return float('inf')  # Skip check on error
 
 
@@ -75,7 +77,7 @@ class HistoryManager:
             try:
                 if os.path.exists(path):
                     total_size += os.path.getsize(path)
-            except:
+            except Exception:
                 pass
         
         # Quarantine 디렉토리의 여유 공간 확인
@@ -149,7 +151,7 @@ class HistoryManager:
             available_mb = available / (1024 * 1024)
             return (False, strings.tr("op_insufficient_space").format(required=required_mb, available=available_mb))
         
-        transaction: Dict[str, Any] = {"paths": [], "item_ids": []}
+        transaction: dict[str, Any] = {"paths": [], "item_ids": []}
         failed_files = []
         total_files = len(file_paths)
         cancelled = False

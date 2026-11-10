@@ -1,11 +1,10 @@
-import os
 
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
-from src.ui.components.results_tree import ResultsTreeWidget
 import src.ui.components.results_tree as tree_module
+from src.ui.components.results_tree import ResultsTreeWidget
 from src.utils.i18n import strings
 
 

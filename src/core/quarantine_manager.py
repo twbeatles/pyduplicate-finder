@@ -1,9 +1,10 @@
 import os
 import shutil
-import uuid
 import time
+import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Optional, List, Dict, Tuple
+
 from src.utils.i18n import strings
 
 
@@ -48,7 +49,7 @@ class QuarantineManager:
     - Supports restore/purge + retention
     """
 
-    def __init__(self, cache_manager, quarantine_dir: Optional[str] = None):
+    def __init__(self, cache_manager, quarantine_dir: str | None = None):
         self.cache_manager = cache_manager
         self._quarantine_dir = quarantine_dir
 
@@ -63,17 +64,17 @@ class QuarantineManager:
 
     def move_to_quarantine(
         self,
-        paths: List[str],
+        paths: list[str],
         *,
-        progress_callback: Optional[Callable[[int, int, str], None]] = None,
-        check_cancel: Optional[Callable[[], bool]] = None,
-    ) -> Tuple[List[QuarantineMoveResult], List[Tuple[str, str]]]:
+        progress_callback: Callable[[int, int, str], None] | None = None,
+        check_cancel: Callable[[], bool] | None = None,
+    ) -> tuple[list[QuarantineMoveResult], list[tuple[str, str]]]:
         """
         Returns: (moved, failures)
         failures: [(path, reason)]
         """
-        moved: List[QuarantineMoveResult] = []
-        failures: List[Tuple[str, str]] = []
+        moved: list[QuarantineMoveResult] = []
+        failures: list[tuple[str, str]] = []
         qdir = self.get_quarantine_dir()
 
         total = len(paths or [])
@@ -142,8 +143,8 @@ class QuarantineManager:
         self,
         item_id: int,
         *,
-        allow_replace_hardlink_to: Optional[str] = None,
-    ) -> Tuple[bool, str, Optional[str]]:
+        allow_replace_hardlink_to: str | None = None,
+    ) -> tuple[bool, str, str | None]:
         """
         Restore a quarantined item back to its original path.
         Returns: (success, message, restored_path)
@@ -202,7 +203,7 @@ class QuarantineManager:
                 pass
             return False, str(e), None
 
-    def purge_item(self, item_id: int) -> Tuple[bool, str]:
+    def purge_item(self, item_id: int) -> tuple[bool, str]:
         """Permanently delete the quarantined file and mark as purged."""
         item = self.cache_manager.get_quarantine_item(item_id)
         if not item:
@@ -218,12 +219,12 @@ class QuarantineManager:
         except Exception as e:
             return False, str(e)
 
-    def apply_retention(self, *, max_days: int, max_bytes: int) -> List[int]:
+    def apply_retention(self, *, max_days: int, max_bytes: int) -> list[int]:
         """
         Purge oldest quarantined items until both constraints are satisfied.
         Returns list of purged item_ids.
         """
-        purged: List[int] = []
+        purged: list[int] = []
         try:
             max_days = int(max_days)
             max_bytes = int(max_bytes)

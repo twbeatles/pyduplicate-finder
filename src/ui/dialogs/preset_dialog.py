@@ -3,13 +3,20 @@
 스캔 프리셋을 저장, 로드, 삭제할 수 있는 다이얼로그입니다.
 """
 
-from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QListWidget, QListWidgetItem,
-    QPushButton, QLineEdit, QLabel, QGroupBox, QMessageBox, QInputDialog
-)
 from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QDialog,
+    QGroupBox,
+    QHBoxLayout,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+)
 
-from src.core.preset_manager import PresetManager, get_default_config
+from src.core.preset_manager import PresetManager
 from src.utils.i18n import strings
 
 

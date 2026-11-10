@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-import hashlib
 import os
+
 import pytest
+
 from src.core.native.bridge import hash_file, hash_files_batch, is_rust_available
 from src.core.scanner.hashing import ScanHashingMixin
 
@@ -103,7 +104,7 @@ class TestHashParity:
         expected = []
         for i in range(20):
             fp = tmp_path / f"batch_{i}.bin"
-            data = f"batch-data-{i}".encode("utf-8") * 500
+            data = f"batch-data-{i}".encode() * 500
             fp.write_bytes(data)
             stat = fp.stat()
             items.append((str(fp), stat.st_size, stat.st_mtime))
@@ -112,6 +113,6 @@ class TestHashParity:
 
         results = hash_files_batch(items, partial=False, max_workers=4)
         assert len(results) == len(items)
-        for r, exp in zip(results, expected):
+        for r, exp in zip(results, expected, strict=True):
             assert r.status == "ok"
             assert r.digest == exp

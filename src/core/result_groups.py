@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Optional
-
 
 GROUP_TYPE_DUPLICATE = "duplicate"
 GROUP_TYPE_NAME_ONLY = "name_only"
@@ -21,7 +19,7 @@ class ResultGroupInfo:
     group_type: str
     group_kind: str
     label: str
-    size_from_key: Optional[int]
+    size_from_key: int | None
     bytes_reclaim_est: int
     has_byte_compare: bool
     hardlink_eligible: bool

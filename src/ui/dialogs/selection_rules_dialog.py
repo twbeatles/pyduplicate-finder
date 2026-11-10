@@ -3,22 +3,21 @@ Selection rules dialog:
 Ordered rules that mark paths as KEEP or DELETE using fnmatch-style globs.
 """
 
-import json
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QComboBox,
     QDialog,
-    QVBoxLayout,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
+    QLineEdit,
+    QMessageBox,
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
-    QHeaderView,
-    QLineEdit,
-    QComboBox,
-    QMessageBox,
-    QAbstractItemView,
+    QVBoxLayout,
 )
-from PySide6.QtCore import Qt
 
 from src.utils.i18n import strings
 

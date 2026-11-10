@@ -3,13 +3,22 @@
 스캔 시 제외할 폴더/파일 패턴을 설정합니다.
 """
 
-from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QListWidget, QListWidgetItem,
-    QPushButton, QLineEdit, QLabel, QGroupBox, QMessageBox, QComboBox, QAbstractItemView
-)
-from PySide6.QtCore import Qt
 
-from typing import Optional
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QComboBox,
+    QDialog,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+)
 
 from src.utils.i18n import strings
 
@@ -47,9 +56,9 @@ class ExcludePatternsDialog(QDialog):
         patterns: list[str],
         parent=None,
         *,
-        title: Optional[str] = None,
-        desc: Optional[str] = None,
-        placeholder: Optional[str] = None,
+        title: str | None = None,
+        desc: str | None = None,
+        placeholder: str | None = None,
         common_patterns=None,
     ):
         super().__init__(parent)

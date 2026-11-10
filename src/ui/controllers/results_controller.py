@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 import os
-from typing import Iterable, Optional, Sequence
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 
 from src.core.scan_types import (
     COLLECTION_ROLE_NONE,
@@ -10,7 +10,10 @@ from src.core.scan_types import (
     SelectionDecision,
     SelectionPolicy,
 )
-from src.core.selection_rules import decide_keep_delete_for_group, decide_selection_for_candidates
+from src.core.selection_rules import (
+    decide_keep_delete_for_group,
+    decide_selection_for_candidates,
+)
 
 
 @dataclass(frozen=True)
@@ -81,7 +84,7 @@ class ResultsController:
         strategy: str = "smart",
         *,
         rules=None,
-        policy: Optional[SelectionPolicy] = None,
+        policy: SelectionPolicy | None = None,
     ) -> tuple[set[str], set[str]]:
         decision = self.build_selection_decision(entries, strategy=strategy, rules=rules, policy=policy)
         return decision.keep_set, decision.delete_set
@@ -92,7 +95,7 @@ class ResultsController:
         strategy: str = "smart",
         *,
         rules=None,
-        policy: Optional[SelectionPolicy] = None,
+        policy: SelectionPolicy | None = None,
     ) -> SelectionDecision:
         selection_policy = policy or SelectionPolicy(mode=str(strategy or "smart"))
         candidates = [self._to_candidate(entry) for entry in (entries or []) if entry.path]

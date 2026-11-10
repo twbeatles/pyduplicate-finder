@@ -11,10 +11,12 @@ logger = logging.getLogger(__name__)
 try:
     from src.core.native.bridge import (
         RustCancellationToken,
-        compare_files_byte_by_byte as native_compare_files,
         get_backend_name,
         hash_files_batch,
         is_rust_available,
+    )
+    from src.core.native.bridge import (
+        compare_files_byte_by_byte as native_compare_files,
     )
 except ImportError:
     is_rust_available = lambda: False  # noqa: E731

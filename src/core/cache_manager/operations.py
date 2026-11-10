@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any, Optional
+from typing import Any
 
 from .contracts import CacheManagerHost
 
@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 class CacheOperationMixin(CacheManagerHost):
-    def create_operation(self, op_type: str, options: Optional[dict[str, Any]] = None, status: str = "running") -> int:
+    def create_operation(self, op_type: str, options: dict[str, Any] | None = None, status: str = "running") -> int:
         try:
             now = time.time()
             options_json = self._normalize_config(options or {})

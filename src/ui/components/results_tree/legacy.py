@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from datetime import datetime
 import os
 import time
+from datetime import datetime
 
 from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QBrush, QFont
+from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHeaderView,
@@ -23,7 +23,6 @@ from src.core.result_groups import (
 )
 from src.ui.theme import ModernTheme
 from src.utils.i18n import strings
-
 
 _ROLE_BASE = int(Qt.ItemDataRole.UserRole)
 _ROLE_PATH = _ROLE_BASE

@@ -23,7 +23,7 @@ def check_gui_dependencies() -> None:
             "  pip install -r requirements.txt",
             file=sys.stderr,
         )
-        raise SystemExit(1)
+        raise SystemExit(1) from None
     from src.ui.qt_binding import format_qt_binding_error, inspect_qt_bindings
 
     report = inspect_qt_bindings()

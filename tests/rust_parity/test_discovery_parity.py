@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+
 import pytest
 
-from src.core.native.bridge import discover_files, is_rust_available
+from src.core.native.bridge import is_rust_available
 from src.core.scanner import ScanWorker
 
 

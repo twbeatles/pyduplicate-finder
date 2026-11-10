@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import ClassVar, Optional, Set
+from typing import ClassVar
 
 from .catalog_en import CATALOG_EN
 from .catalog_ko import CATALOG_KO
@@ -8,8 +8,8 @@ from .catalogs import DEBUG_I18N
 
 
 class I18n:
-    _instance: Optional["I18n"] = None
-    _missing_keys: Set[str] = set()
+    _instance: I18n | None = None
+    _missing_keys: set[str] = set()
 
     current_lang: ClassVar[str] = "ko"
     translations: ClassVar[dict[str, dict[str, str]]] = {
@@ -19,7 +19,7 @@ class I18n:
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(I18n, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls.current_lang = "ko"
         return cls._instance
 

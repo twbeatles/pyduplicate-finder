@@ -16,7 +16,7 @@ KTrain ``ktrain/gui/main_window.py`` 와 같은 계열의 최상위 셸이다:
 from __future__ import annotations
 
 import sys
-from typing import Any, TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QGuiApplication
@@ -58,20 +58,24 @@ from src.utils.i18n import strings
 if TYPE_CHECKING:
     from qfluentwidgets import (
         FluentIcon as FIF,
+    )
+    from qfluentwidgets import (
         InfoBar,
         InfoBarPosition,
         MessageBox,
+        MSFluentWindow,
         NavigationItemPosition,
         Theme,
         setTheme,
         setThemeColor,
-        MSFluentWindow,
     )
     _FLUENT_IMPORT_ERROR = None
 else:
     try:
         from qfluentwidgets import (
             FluentIcon as FIF,
+        )
+        from qfluentwidgets import (
             InfoBar,
             InfoBarPosition,
             MessageBox,

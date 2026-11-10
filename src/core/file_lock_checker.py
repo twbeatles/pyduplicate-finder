@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import os
 import platform
-from typing import List, Tuple
 
 
 class FileLockChecker:
@@ -38,7 +37,7 @@ class FileLockChecker:
                             msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
                             msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
                         return False
-                    except (IOError, OSError):
+                    except OSError:
                         return True
             else:
                 import fcntl
@@ -54,7 +53,7 @@ class FileLockChecker:
                         flock(f.fileno(), lock_ex | lock_nb)
                         flock(f.fileno(), lock_un)
                         return False
-                    except (IOError, OSError):
+                    except OSError:
                         return True
         except PermissionError:
             return True
@@ -63,7 +62,7 @@ class FileLockChecker:
         except Exception:
             return True
 
-    def check_files(self, paths: List[str]) -> List[Tuple[str, bool]]:
+    def check_files(self, paths: list[str]) -> list[tuple[str, bool]]:
         """Check lock status for multiple files."""
         results = []
         for path in paths:
@@ -71,22 +70,23 @@ class FileLockChecker:
             results.append((path, locked))
         return results
 
-    def get_locked_files(self, paths: List[str]) -> List[str]:
+    def get_locked_files(self, paths: list[str]) -> list[str]:
         """Return only locked files from the provided list."""
         return [path for path, locked in self.check_files(paths) if locked]
 
-    def get_unlocked_files(self, paths: List[str]) -> List[str]:
+    def get_unlocked_files(self, paths: list[str]) -> list[str]:
         """Return only unlocked files from the provided list."""
         return [path for path, locked in self.check_files(paths) if not locked]
 
-    def get_locking_processes(self, path: str, max_results: int = 5, timeout_seconds: float = 2.0) -> List[str]:
+    def get_locking_processes(self, path: str, max_results: int = 5, timeout_seconds: float = 2.0) -> list[str]:
         """Best-effort process listing for Windows lock holders."""
         if not self.is_windows:
             return []
 
         try:
-            import psutil
             import time
+
+            import psutil
 
             abs_path = os.path.abspath(path).lower()
             locking_procs = []

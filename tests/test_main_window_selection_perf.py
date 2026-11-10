@@ -1,8 +1,8 @@
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from src.ui.main_window import DuplicateFinderApp
 import src.ui.main_window as mw_module
+from src.ui.main_window import DuplicateFinderApp
 
 
 @pytest.fixture(scope="module")

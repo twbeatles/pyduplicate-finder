@@ -12,17 +12,16 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication  # noqa: E402  # sys.path bootstrap above
 
-from src.core.scanner import ScanWorker
-from src.ui.components.results_tree import ResultsTreeWidget
+from src.core.scanner import ScanWorker  # noqa: E402  # sys.path bootstrap above
+from src.ui.components.results_tree import ResultsTreeWidget  # noqa: E402  # sys.path bootstrap above
 
 
 def _make_dataset(root: Path, files: int, groups: int) -> list[str]:
     root.mkdir(parents=True, exist_ok=True)
     paths = []
-    group_size = max(2, files // max(1, groups))
-    payloads = [f"group-{i}".encode("utf-8") * 32 for i in range(max(1, groups))]
+    payloads = [f"group-{i}".encode() * 32 for i in range(max(1, groups))]
     for i in range(files):
         g = i % len(payloads)
         d = root / f"d{i % 128:03d}"

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import os
 import sqlite3
-import time
 from unittest.mock import patch
 
 from tests.quality.safety import (
@@ -118,7 +117,7 @@ def test_fs03_status_update_failure_reports_failure_preserves_bytes(quarantine_p
 
 
 def test_fs04_restore_collision_preserves_both_files(quarantine_pair):
-    root, cache, qm = quarantine_pair["root"], quarantine_pair["cache"], quarantine_pair["qm"]
+    root, _cache, qm = quarantine_pair["root"], quarantine_pair["cache"], quarantine_pair["qm"]
     original = b"fs04-original-bytes" * 64
     newcomer = b"fs04-newcomer-bytes" * 64
     src = write_bytes(root / "work" / "collide.txt", original)

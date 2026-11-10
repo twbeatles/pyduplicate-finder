@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-
 SELECTION_POLICY_SMART = "smart"
 SELECTION_POLICY_OLDEST = "oldest"
 SELECTION_POLICY_NEWEST = "newest"

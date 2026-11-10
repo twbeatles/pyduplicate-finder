@@ -1,32 +1,24 @@
 from __future__ import annotations
 
-from PySide6.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QFileDialog, QLabel, QProgressBar, QCheckBox, QMessageBox, QGroupBox, QTreeWidget, QTreeWidgetItem, QToolBar, QSpinBox, QLineEdit, QMenu, QSplitter, QTextEdit, QScrollArea, QStyle, QToolButton, QSizePolicy, QListWidget, QDoubleSpinBox, QInputDialog, QStackedWidget, QFrame, QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView)
-from PySide6.QtCore import Qt, Slot, QSize, QSettings, QTimer
-from PySide6.QtGui import QAction, QKeySequence, QIcon, QPixmap, QFont, QCursor
-from src.ui.design_system.hidpi import scaled_preview_pixmap
-
-import os
-import sys
-import platform
-import subprocess
-import string
-import ctypes
 import json
 import logging
-import re
+import os
+import platform
+import subprocess
 from datetime import datetime
-from typing import Any, TYPE_CHECKING
+from typing import Any
 
-from src.core.history import HistoryManager
-from src.core.cache_manager import CacheManager
-from src.core.preset_manager import PresetManager, get_default_config
-from src.core.file_lock_checker import FileLockChecker
-from src.core.quarantine_manager import QuarantineManager
-from src.core.preflight import PreflightAnalyzer
-from src.core.selection_rules import parse_rules
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QAction, QFont, QPixmap
+from PySide6.QtWidgets import QFileDialog, QInputDialog, QMenu, QStyle
+
 from src.core.operation_queue import Operation
-from src.core.scan_engine import ScanConfig, validate_similar_image_dependency
 from src.core.result_groups import classify_result_group
+from src.core.result_schema import (
+    dump_results_v3,
+    load_file_state_map,
+    load_results_bundle_any,
+)
 from src.core.scan_types import (
     EXEMPTION_ACTION_IGNORE,
     EXEMPTION_ACTION_SAFELIST,
@@ -36,33 +28,11 @@ from src.core.scan_types import (
     EXEMPTION_STATUS_SAFELISTED,
     normalize_exemption_status,
 )
-from src.core.result_schema import dump_results_v3, load_file_state_map, load_results_bundle_any
-from src.core.scheduler import ScheduleConfig
-from src.ui.empty_folder_dialog import EmptyFolderDialog
-from src.ui.components.results_tree import ResultsTreeWidget
-from src.ui.components.sidebar import Sidebar
-from src.ui.components.toast import ToastManager
-from src.ui.dialogs.preset_dialog import PresetDialog
-from src.ui.dialogs.exclude_patterns_dialog import ExcludePatternsDialog
-from src.ui.dialogs.shortcut_settings_dialog import ShortcutSettingsDialog
-from src.ui.dialogs.selection_rules_dialog import SelectionRulesDialog
-from src.ui.dialogs.preflight_dialog import PreflightDialog
-from src.ui.dialogs.operation_log_dialog import OperationLogDialog
+from src.ui.controllers.results_controller import ResultEntry
+from src.ui.design_system.hidpi import scaled_preview_pixmap
 from src.ui.dialogs.session_compare_dialog import SessionCompareDialog
-from src.utils.i18n import strings
-from src.ui.theme import ModernTheme
-from src.ui.pages.scan_page import build_scan_page
-from src.ui.pages.results_page import build_results_page
-from src.ui.pages.tools_page import build_tools_page
-from src.ui.pages.settings_page import build_settings_page
-from src.ui.controllers.scan_controller import ScanController
-from src.ui.controllers.ops_controller import OpsController
-from src.ui.controllers.scheduler_controller import SchedulerController
-from src.ui.controllers.operation_flow_controller import OperationFlowController
-from src.ui.controllers.navigation_controller import NavigationController
-from src.ui.controllers.results_controller import ResultsController, ResultEntry
-from src.ui.controllers.preview_controller import PreviewController
 from src.ui.main_window_parts.typing_contract import DuplicateFinderTypingContract
+from src.utils.i18n import strings
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +49,8 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
 
     def format_size(self: Any, size):
         for unit in ['B', 'KB', 'MB', 'GB']:
-            if size < 1024: return f"{size:.2f} {unit}"
+            if size < 1024:
+                return f"{size:.2f} {unit}"
             size /= 1024
         return f"{size:.2f} TB"
 
@@ -99,7 +70,8 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             return
 
         path, _ = QFileDialog.getSaveFileName(self, strings.tr("btn_export"), "duplicates.csv", "CSV Files (*.csv)")
-        if not path: return
+        if not path:
+            return
 
         try:
             from src.ui.exporting import export_scan_results_csv
@@ -284,7 +256,8 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         """Select files matching a text pattern"""
         text, ok = QInputDialog.getText(self, strings.tr("ctx_select_pattern_title"), 
                                       strings.tr("ctx_select_pattern_msg"))
-        if not ok or not text: return
+        if not ok or not text:
+            return
         
         pattern = text.lower()
         root = self.tree_widget.invisibleRootItem()
@@ -910,7 +883,8 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
 
     def show_context_menu(self: Any, position):
         item = self.tree_widget.itemAt(position)
-        if not item: return
+        if not item:
+            return
         
         path = item.data(0, Qt.ItemDataRole.UserRole)
         menu = QMenu()
@@ -1117,7 +1091,8 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         menu.exec_(self.tree_widget.viewport().mapToGlobal(position))
 
     def open_containing_folder(self: Any, path):
-        if not os.path.exists(path): return
+        if not os.path.exists(path):
+            return
         folder = os.path.dirname(path)
         if platform.system() == 'Windows':
             os.startfile(folder)
@@ -1196,7 +1171,7 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         if not path:
             return
         try:
-            with open(path, "r", encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as f:
                 payload = json.load(f)
             if not isinstance(payload, dict) or payload.get("type") != "operation_plan" or int(payload.get("version") or 0) != 1:
                 raise ValueError("Unsupported operation_plan")
@@ -1302,7 +1277,7 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             return
 
         try:
-            with open(path, "r", encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as f:
                 data = json.load(f)
             bundle = load_results_bundle_any(data)
             self.scan_results = dict(bundle.get("results") or {})

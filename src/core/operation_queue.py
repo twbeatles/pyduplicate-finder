@@ -1,8 +1,6 @@
-import os
-import time
 import importlib
+import os
 from dataclasses import dataclass, field
-from typing import Callable, Dict, List, Optional, Tuple
 
 from PySide6.QtCore import QThread, Signal
 
@@ -22,8 +20,8 @@ _TRASH_AVAILABLE = _send_to_trash is not None
 @dataclass
 class Operation:
     op_type: str
-    paths: List[str] = field(default_factory=list)
-    options: Dict[str, object] = field(default_factory=dict)
+    paths: list[str] = field(default_factory=list)
+    options: dict[str, object] = field(default_factory=dict)
 
 
 @dataclass
@@ -32,12 +30,12 @@ class OperationResult:
     op_id: int = 0
     status: str = "failed"  # completed|partial|failed|cancelled
     message: str = ""
-    succeeded: List[str] = field(default_factory=list)
-    failed: List[Tuple[str, str]] = field(default_factory=list)  # (path, reason)
-    skipped: List[Tuple[str, str]] = field(default_factory=list)
+    succeeded: list[str] = field(default_factory=list)
+    failed: list[tuple[str, str]] = field(default_factory=list)  # (path, reason)
+    skipped: list[tuple[str, str]] = field(default_factory=list)
     bytes_total: int = 0
     bytes_saved_est: int = 0
-    meta: Dict[str, object] = field(default_factory=dict)
+    meta: dict[str, object] = field(default_factory=dict)
 
     @property
     def success(self) -> bool:

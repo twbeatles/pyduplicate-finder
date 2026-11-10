@@ -1,0 +1,24 @@
+target-version = "py310"  # floor >=3.10 proven (runtime `list[str] | None` in src/ui/app.py)
+
+# Ruff policy for pyduplicate-finder — Stage S4 (S1 + I + B + UP).
+# Staged rollout: S1 (E4,E7,E9,F) -> S2 (I) -> S3 (B) -> S4 (UP).
+# Only explicit `select` rules are enforced; broad defaults stay off.
+# Re-export seams in src/core/scanner/common.py are documented inline with
+# `# noqa: F401  # re-exported via src.core.scanner.common`.
+
+[lint]
+select = ["B", "E4", "E7", "E9", "F", "I", "UP"]
+fixable = []
+
+[lint.isort]
+force-single-line = false
+
+[lint.per-file-ignores]
+# hashing.submit_task runs synchronously within its own chunk iteration and
+# async futures take bound args via task_wrapper, so late binding cannot
+# surface. Default-arg binding was reverted: pyright infers a self-reference
+# cycle from it (reportGeneralTypeIssues).
+"src/core/scanner/hashing.py" = ["B023"]
+
+[format]
+quote-style = "double"

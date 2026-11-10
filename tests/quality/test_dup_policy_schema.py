@@ -17,7 +17,7 @@ def _run_exact_scan(worker, *, byte_compare=True):
     worker.byte_compare = bool(byte_compare)
     size_map = worker._scan_files()
     candidates = []
-    for size, paths in size_map.items():
+    for _size, paths in size_map.items():
         if len(paths) > 1:
             for path in paths:
                 meta = worker._file_meta.get(path)
@@ -67,7 +67,6 @@ def test_dup07_ignore_exemption_removes_path_safelist_keeps_with_status(
 
 def test_dup07_explicit_keep_rule_wins_over_policy(quality_root):
     from src.core.selection_rules import SelectionRule, decide_keep_delete_for_group
-
     from tests.quality.safety import write_bytes
 
     # NOTE: SelectionRule matches the full normalized path or the basename

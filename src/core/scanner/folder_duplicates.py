@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from .common import defaultdict, hashlib, os
-from .contracts import ScanWorkerHost
 from src.core.scan_types import (
     COLLECTION_ROLE_PRIMARY,
     COLLECTION_ROLE_SECONDARY,
@@ -10,6 +8,9 @@ from src.core.scan_types import (
     EXEMPTION_STATUS_IGNORE,
     EXEMPTION_STATUS_SAFELISTED,
 )
+
+from .common import defaultdict, hashlib, os
+from .contracts import ScanWorkerHost
 
 
 class ScanFolderDuplicatesMixin(ScanWorkerHost):
@@ -107,7 +108,7 @@ class ScanFolderDuplicatesMixin(ScanWorkerHost):
 
         full_hash_by_path = {}
         full_candidate_map = {}
-        for sig_quick, dirs in quick_groups.items():
+        for _sig_quick, dirs in quick_groups.items():
             if len(dirs) < 2:
                 continue
             for _dir_path, members, _bytes_total, _file_count in dirs:
@@ -134,7 +135,7 @@ class ScanFolderDuplicatesMixin(ScanWorkerHost):
             by_full = defaultdict(list)
             for dir_path, members, bytes_total, file_count in dirs:
                 parts = []
-                for rel, size, mtime, abs_path in sorted(members):
+                for rel, size, _mtime, abs_path in sorted(members):
                     if self._stop_event.is_set():
                         return {}
                     full_hash = full_hash_by_path.get(abs_path)

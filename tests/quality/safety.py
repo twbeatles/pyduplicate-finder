@@ -14,9 +14,9 @@ from __future__ import annotations
 import filecmp
 import hashlib
 import os
+from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Mapping, Tuple
-
+from typing import Any
 
 CHUNK = 1024 * 1024
 
@@ -43,7 +43,7 @@ def assert_inside_root(target: str | os.PathLike[str], root: str | os.PathLike[s
     return c_target
 
 
-def assert_all_inside_root(targets: Iterable[str | os.PathLike[str]], root: str | os.PathLike[str]) -> List[str]:
+def assert_all_inside_root(targets: Iterable[str | os.PathLike[str]], root: str | os.PathLike[str]) -> list[str]:
     return [assert_inside_root(t, root) for t in targets]
 
 
@@ -79,7 +79,7 @@ def files_byte_equal(a: str | os.PathLike[str], b: str | os.PathLike[str]) -> bo
                 return True
 
 
-def file_identity(path: str | os.PathLike[str]) -> Tuple[int, int]:
+def file_identity(path: str | os.PathLike[str]) -> tuple[int, int]:
     """(st_dev, st_ino) identity; (0, 0) when the platform gives no inode."""
     st = os.stat(str(path))
     try:
@@ -102,9 +102,9 @@ def write_text(path: str | os.PathLike[str], text: str) -> str:
     return str(p)
 
 
-def snapshot_manifest(root: str | os.PathLike[str]) -> Dict[str, Dict[str, object]]:
+def snapshot_manifest(root: str | os.PathLike[str]) -> dict[str, dict[str, object]]:
     """Manifest of every regular file under root: sha256/size/file-id/mtime."""
-    out: Dict[str, Dict[str, object]] = {}
+    out: dict[str, dict[str, object]] = {}
     for dirpath, _dirnames, filenames in os.walk(str(root), followlinks=False):
         for name in filenames:
             full = os.path.join(dirpath, name)
@@ -129,7 +129,7 @@ def snapshot_manifest(root: str | os.PathLike[str]) -> Dict[str, Dict[str, objec
     return out
 
 
-def group_key_members(results: Mapping[Any, List[str]]) -> List[frozenset]:
+def group_key_members(results: Mapping[Any, list[str]]) -> list[frozenset]:
     """Normalise worker result groups to a set of frozensets of canonical paths."""
     groups = []
     for _key, paths in (results or {}).items():
@@ -139,7 +139,7 @@ def group_key_members(results: Mapping[Any, List[str]]) -> List[frozenset]:
     return groups
 
 
-def find_group_containing(groups: List[frozenset], *members: str) -> frozenset | None:
+def find_group_containing(groups: list[frozenset], *members: str) -> frozenset | None:
     wanted = frozenset(canonical(m) for m in members)
     for g in groups:
         if wanted.issubset(g):

@@ -3,12 +3,20 @@
 Empty folder finder dialog with async scanning support.
 """
 
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QPushButton, QListWidget, 
-                               QLabel, QMessageBox, QHBoxLayout, QFrame, QApplication)
 from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QDialog,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+)
+
 from src.core.empty_folder_finder import EmptyFolderFinder, EmptyFolderWorker
-from src.utils.i18n import strings
 from src.ui.theme import ModernTheme
+from src.utils.i18n import strings
 
 
 class EmptyFolderDialog(QDialog):

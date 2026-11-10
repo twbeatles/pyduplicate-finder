@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 TEXT_EXTENSIONS = {".py", ".md", ".txt", ".ini", ".json", ".toml", ".yaml", ".yml", ".spec"}
 EXCLUDED_DIRS = {".git", "__pycache__", ".pytest_cache", "build", "dist", ".venv"}

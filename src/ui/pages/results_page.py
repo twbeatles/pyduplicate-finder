@@ -1,26 +1,29 @@
-from PySide6.QtWidgets import (
-    QWidget,
-    QVBoxLayout,
-    QHBoxLayout,
-    QPushButton,
-    QLabel,
-    QLineEdit,
-    QComboBox,
-    QSplitter,
-    QTextEdit,
-    QScrollArea,
-    QToolButton,
-    QMenu,
-    QFrame,
-)
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
+from PySide6.QtWidgets import (
+    QComboBox,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMenu,
+    QPushButton,
+    QScrollArea,
+    QSplitter,
+    QTextEdit,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
+from src.ui.components.results_tree import ResultsTreeWidget
 from src.ui.design_system.components.info_bar import create_info_bar
-from src.ui.design_system.components.page_header import create_filter_row, create_page_header
+from src.ui.design_system.components.page_header import (
+    create_filter_row,
+    create_page_header,
+)
 from src.ui.design_system.tokens import SPACING_LG, SPACING_MD, SPLITTER_HANDLE
 from src.utils.i18n import strings
-from src.ui.components.results_tree import ResultsTreeWidget
 
 
 def build_results_page(window) -> QWidget:

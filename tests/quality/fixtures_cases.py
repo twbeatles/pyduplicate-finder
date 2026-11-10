@@ -23,7 +23,7 @@ LARGE = 16 * 1024 * 1024  # 16 MiB grade (opt-in)
 
 
 def _pattern(seed: int, size: int) -> bytes:
-    return bytes(((seed + i) % 251 for i in range(size)))
+    return bytes((seed + i) % 251 for i in range(size))
 
 
 def build_case_set(root: Path, *, large: bool = False) -> dict:
@@ -53,8 +53,8 @@ def build_case_set(root: Path, *, large: bool = False) -> dict:
     paths["prefix_b"] = write_bytes(data / "prefix_b.bin", b"P" * 4096 + b"TAIL-TWO-" * 64)
 
     # 11-14: unicode / emoji / case variants.
-    paths["korean"] = write_bytes(data / "한글_파일.txt", "한글 내용".encode("utf-8"))
-    paths["korean_dup"] = write_bytes(data / "sub2" / "한글_파일_copy.txt", "한글 내용".encode("utf-8"))
+    paths["korean"] = write_bytes(data / "한글_파일.txt", "한글 내용".encode())
+    paths["korean_dup"] = write_bytes(data / "sub2" / "한글_파일_copy.txt", "한글 내용".encode())
     paths["emoji"] = write_bytes(data / "emoji_😀.txt", b"emoji-bytes")
     paths["case_a"] = write_bytes(data / "CaseName.TXT", b"case-bytes")
     paths["case_b"] = write_bytes(data / "casename.txt", b"case-bytes")

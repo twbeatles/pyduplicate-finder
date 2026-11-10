@@ -1,27 +1,24 @@
 from __future__ import annotations
 
-import os
 import json
 import logging
+import os  # noqa: F401  # test seam: tests patch mw_module.os.path
 from typing import Any
 
-from PySide6.QtCore import QSettings, QTimer, Qt
-from PySide6.QtWidgets import QMainWindow, QMessageBox
+from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtWidgets import QMainWindow, QMessageBox  # noqa: F401  # mixin/test seam: accessed as main_window.QMessageBox via _mw()
 
 from src.core.cache_manager import CacheManager
 from src.core.file_lock_checker import FileLockChecker
 from src.core.history import HistoryManager
-from src.core.preset_manager import PresetManager
 from src.core.preflight import PreflightAnalyzer
+from src.core.preset_manager import PresetManager
 from src.core.quarantine_manager import QuarantineManager
-from src.core.scan_engine import validate_similar_document_dependency, validate_similar_image_dependency
-from src.ui.components.toast import ToastManager
-from src.ui.design_system.tokens import (
-    DEFAULT_WINDOW_HEIGHT,
-    DEFAULT_WINDOW_WIDTH,
-    MIN_WINDOW_HEIGHT,
-    MIN_WINDOW_WIDTH,
+from src.core.scan_engine import (  # noqa: F401  # mixin seam: accessed as main_window.* via _mw()
+    validate_similar_document_dependency,
+    validate_similar_image_dependency,
 )
+from src.ui.components.toast import ToastManager
 from src.ui.controllers.navigation_controller import NavigationController
 from src.ui.controllers.operation_flow_controller import OperationFlowController
 from src.ui.controllers.ops_controller import OpsController
@@ -30,12 +27,17 @@ from src.ui.controllers.results_controller import ResultsController
 from src.ui.controllers.scan_controller import ScanController
 from src.ui.controllers.scheduler_controller import SchedulerController
 from src.ui.controllers.watch_controller import FolderWatchService
-from src.ui.main_window_parts.scan_flow import MainWindowScanFlowMixin
+from src.ui.design_system.tokens import (
+    DEFAULT_WINDOW_HEIGHT,
+    DEFAULT_WINDOW_WIDTH,
+    MIN_WINDOW_HEIGHT,
+    MIN_WINDOW_WIDTH,
+)
 from src.ui.main_window_parts.results_flow import MainWindowResultsFlowMixin
-from src.ui.main_window_parts.settings_flow import MainWindowSettingsFlowMixin
+from src.ui.main_window_parts.scan_flow import MainWindowScanFlowMixin
 from src.ui.main_window_parts.schedule_flow import MainWindowScheduleFlowMixin
+from src.ui.main_window_parts.settings_flow import MainWindowSettingsFlowMixin
 from src.ui.main_window_parts.tools_flow import MainWindowToolsFlowMixin
-from src.ui.main_window_parts.typing_contract import DuplicateFinderTypingContract
 from src.ui.main_window_parts.ui_shell import MainWindowUiShellMixin
 from src.utils.i18n import strings
 

@@ -5,8 +5,8 @@
 
 import json
 import os
-from typing import Dict, List, Optional, Any
 from datetime import datetime
+from typing import Any
 
 
 class PresetManager:
@@ -15,7 +15,7 @@ class PresetManager:
     DEFAULT_PRESET_DIR = os.path.join(os.path.expanduser("~"), ".pyduplicatefinder", "presets")
     SCHEMA_VERSION = 2
     
-    def __init__(self, preset_dir: Optional[str] = None):
+    def __init__(self, preset_dir: str | None = None):
         """
         Args:
             preset_dir: 프리셋 저장 디렉토리 (기본값: ~/.pyduplicatefinder/presets)
@@ -29,7 +29,7 @@ class PresetManager:
         safe_name = "".join(c for c in name if c.isalnum() or c in (' ', '-', '_')).strip()
         return os.path.join(self.preset_dir, f"{safe_name}.json")
     
-    def save_preset(self, name: str, config: Dict[str, Any]) -> bool:
+    def save_preset(self, name: str, config: dict[str, Any]) -> bool:
         """
         프리셋 저장
         
@@ -57,7 +57,7 @@ class PresetManager:
             print(f"Error saving preset: {e}")
             return False
     
-    def load_preset(self, name: str) -> Optional[Dict[str, Any]]:
+    def load_preset(self, name: str) -> dict[str, Any] | None:
         """
         프리셋 로드
         
@@ -72,7 +72,7 @@ class PresetManager:
             if not os.path.exists(path):
                 return None
             
-            with open(path, 'r', encoding='utf-8') as f:
+            with open(path, encoding='utf-8') as f:
                 preset_data = json.load(f)
             
             loaded_config = preset_data.get('config', {}) if isinstance(preset_data, dict) else {}
@@ -106,7 +106,7 @@ class PresetManager:
             print(f"Error deleting preset: {e}")
             return False
     
-    def list_presets(self) -> List[Dict[str, Any]]:
+    def list_presets(self) -> list[dict[str, Any]]:
         """
         모든 프리셋 목록 반환
         
@@ -119,14 +119,14 @@ class PresetManager:
                 if filename.endswith('.json'):
                     path = os.path.join(self.preset_dir, filename)
                     try:
-                        with open(path, 'r', encoding='utf-8') as f:
+                        with open(path, encoding='utf-8') as f:
                             data = json.load(f)
                             presets.append({
                                 'name': data.get('name', filename[:-5]),
                                 'created_at': data.get('created_at', ''),
                                 'path': path
                             })
-                    except:
+                    except Exception:
                         continue
         except Exception:
             pass
@@ -135,7 +135,7 @@ class PresetManager:
         presets.sort(key=lambda x: x.get('created_at', ''), reverse=True)
         return presets
     
-    def get_preset_names(self) -> List[str]:
+    def get_preset_names(self) -> list[str]:
         """프리셋 이름 목록만 반환"""
         return [p['name'] for p in self.list_presets()]
     
@@ -162,7 +162,7 @@ class PresetManager:
             print(f"Error exporting preset: {e}")
             return False
     
-    def import_preset(self, import_path: str) -> Optional[str]:
+    def import_preset(self, import_path: str) -> str | None:
         """
         외부 파일에서 프리셋 가져오기
         
@@ -173,7 +173,7 @@ class PresetManager:
             가져온 프리셋 이름 또는 None
         """
         try:
-            with open(import_path, 'r', encoding='utf-8') as f:
+            with open(import_path, encoding='utf-8') as f:
                 data = json.load(f)
             
             name = data.get('name', os.path.basename(import_path)[:-5])
@@ -191,7 +191,7 @@ class PresetManager:
         return os.path.exists(self._get_preset_path(name))
 
 
-def get_default_config() -> Dict[str, Any]:
+def get_default_config() -> dict[str, Any]:
     """기본 스캔 설정 반환"""
     return {
         'folders': [],

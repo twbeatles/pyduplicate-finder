@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Optional
 
 from .contracts import CacheManagerHost
 
@@ -14,8 +13,8 @@ class CacheQuarantineMixin(CacheManagerHost):
         self,
         orig_path: str,
         quarantine_path: str,
-        size: Optional[int] = None,
-        mtime: Optional[float] = None,
+        size: int | None = None,
+        mtime: float | None = None,
         status: str = "quarantined",
     ) -> int:
         try:
@@ -39,12 +38,12 @@ class CacheQuarantineMixin(CacheManagerHost):
         self,
         limit: int = 200,
         offset: int = 0,
-        status_filter: Optional[str] = None,
-        search: Optional[str] = None,
-        size_min: Optional[int] = None,
-        size_max: Optional[int] = None,
-        created_from: Optional[float] = None,
-        created_to: Optional[float] = None,
+        status_filter: str | None = None,
+        search: str | None = None,
+        size_min: int | None = None,
+        size_max: int | None = None,
+        created_from: float | None = None,
+        created_to: float | None = None,
     ):
         try:
             conn = self._get_conn()
@@ -98,7 +97,7 @@ class CacheQuarantineMixin(CacheManagerHost):
             logger.exception("List quarantine items error")
             return []
 
-    def get_quarantine_total_size(self, *, status_filter: Optional[str] = None) -> int:
+    def get_quarantine_total_size(self, *, status_filter: str | None = None) -> int:
         try:
             conn = self._get_conn()
             cur = conn.cursor()
@@ -118,7 +117,7 @@ class CacheQuarantineMixin(CacheManagerHost):
     def iter_quarantine_items_oldest(
         self,
         *,
-        status_filter: Optional[str] = None,
+        status_filter: str | None = None,
         batch_size: int = 500,
     ):
         last_created = None

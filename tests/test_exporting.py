@@ -1,7 +1,7 @@
 import csv
 
-from src.ui.exporting import export_scan_results_csv
 import src.ui.exporting as exporting_module
+from src.ui.exporting import export_scan_results_csv
 
 
 def _write_file(path, data=b"x"):

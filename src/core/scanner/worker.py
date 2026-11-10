@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 from .common import (
-    Any,
-    CacheManager,
     DOCUMENT_HASH_AVAILABLE,
     IMAGE_HASH_AVAILABLE,
+    Any,
+    CacheManager,
     QMutex,
     QThread,
     Signal,
@@ -224,7 +224,7 @@ class ScanWorker(
                         final_duplicates[("NAME_ONLY", name_key)] = paths
             else:
                 candidates = []
-                for size, paths in size_map.items():
+                for _size, paths in size_map.items():
                     if len(paths) > 1:
                         for path in paths:
                             meta = self._file_meta.get(path)

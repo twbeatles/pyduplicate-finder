@@ -4,7 +4,6 @@ import os
 import platform
 import sqlite3
 import threading
-from typing import Optional
 
 from .contracts import CacheManagerHost
 
@@ -28,7 +27,7 @@ class CacheDatabaseMixin(CacheManagerHost):
         self._local = threading.local()
         self._connections_lock = threading.Lock()
         self._connections = []
-        self._foi_has_id: Optional[bool] = None
+        self._foi_has_id: bool | None = None
         self._init_db()
 
     @staticmethod

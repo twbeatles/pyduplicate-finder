@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any, List, Optional, Tuple
+from typing import Any
 
 from .models import NativeHashResult
 
@@ -75,10 +75,10 @@ def get_backend_name(requested_backend: str = "auto") -> str:
 def hash_file(
     filepath: str,
     partial: bool = False,
-    size: Optional[int] = None,
-    block_size: Optional[int] = None,
-    cancel_token: Optional[RustCancellationToken] = None,
-) -> Tuple[Optional[str], Optional[str]]:
+    size: int | None = None,
+    block_size: int | None = None,
+    cancel_token: RustCancellationToken | None = None,
+) -> tuple[str | None, str | None]:
     """Hash single file using Rust core."""
     if not is_rust_available() or _pydup_core is None:
         raise RustCoreUnavailable("pydup_core is unavailable")
@@ -95,11 +95,11 @@ def hash_file(
 
 
 def hash_files_batch(
-    items: List[Tuple[str, int, float]],
+    items: list[tuple[str, int, float]],
     partial: bool = False,
-    max_workers: Optional[int] = None,
-    cancel_token: Optional[RustCancellationToken] = None,
-) -> List[NativeHashResult]:
+    max_workers: int | None = None,
+    cancel_token: RustCancellationToken | None = None,
+) -> list[NativeHashResult]:
     """Calculate BLAKE2b hashes for multiple files in parallel using Rust Rayon pool."""
     if not is_rust_available() or _pydup_core is None:
         raise RustCoreUnavailable("pydup_core is unavailable")
@@ -115,7 +115,7 @@ def hash_files_batch(
         cancel_token=native_token,
     )
 
-    out: List[NativeHashResult] = []
+    out: list[NativeHashResult] = []
     for r in results:
         out.append(
             NativeHashResult(
@@ -133,7 +133,7 @@ def hash_files_batch(
 def compare_files_byte_by_byte(
     path_a: str,
     path_b: str,
-    cancel_token: Optional[RustCancellationToken] = None,
+    cancel_token: RustCancellationToken | None = None,
 ) -> bool:
     """Compare two files byte-by-byte using Rust 1 MiB streaming buffer."""
     if not is_rust_available() or _pydup_core is None:
@@ -144,16 +144,16 @@ def compare_files_byte_by_byte(
 
 
 def discover_files(
-    folders: List[str],
-    extensions: Optional[List[str]] = None,
+    folders: list[str],
+    extensions: list[str] | None = None,
     min_size: int = 0,
     skip_hidden: bool = False,
     follow_symlinks: bool = False,
     protect_system: bool = True,
-    protected_paths: Optional[List[str]] = None,
-    include_patterns: Optional[List[str]] = None,
-    exclude_patterns: Optional[List[str]] = None,
-    cancel_token: Optional[RustCancellationToken] = None,
+    protected_paths: list[str] | None = None,
+    include_patterns: list[str] | None = None,
+    exclude_patterns: list[str] | None = None,
+    cancel_token: RustCancellationToken | None = None,
 ):
     """Discover files recursively using native Rust filesystem traversal."""
     if not is_rust_available() or _pydup_core is None:
