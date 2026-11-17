@@ -18,7 +18,9 @@ from src.ui.design_system.tokens import SPACING_LG
 from src.utils.i18n import strings
 
 
-def _build_metric_card(window, title_key: str, value_attr: str, hint_key: str) -> QWidget:
+def _build_metric_card(
+    window, title_key: str, value_attr: str, hint_key: str
+) -> QWidget:
     """Backward-compatible wrapper over the shared metric card component."""
     card, _layout, value = create_metric_card(
         strings.tr(title_key), "0", strings.tr(hint_key)
@@ -51,10 +53,38 @@ def build_insights_page(window) -> QWidget:
 
     cards = QHBoxLayout()
     cards.setSpacing(SPACING_LG)
-    cards.addWidget(_build_metric_card(window, "insight_scans_title", "lbl_insight_scans_value", "insight_scans_hint"))
-    cards.addWidget(_build_metric_card(window, "insight_savings_title", "lbl_insight_savings_value", "insight_savings_hint"))
-    cards.addWidget(_build_metric_card(window, "insight_fail_rate_title", "lbl_insight_fail_rate_value", "insight_fail_rate_hint"))
-    cards.addWidget(_build_metric_card(window, "insight_quarantine_title", "lbl_insight_quarantine_value", "insight_quarantine_hint"))
+    cards.addWidget(
+        _build_metric_card(
+            window,
+            "insight_scans_title",
+            "lbl_insight_scans_value",
+            "insight_scans_hint",
+        )
+    )
+    cards.addWidget(
+        _build_metric_card(
+            window,
+            "insight_savings_title",
+            "lbl_insight_savings_value",
+            "insight_savings_hint",
+        )
+    )
+    cards.addWidget(
+        _build_metric_card(
+            window,
+            "insight_fail_rate_title",
+            "lbl_insight_fail_rate_value",
+            "insight_fail_rate_hint",
+        )
+    )
+    cards.addWidget(
+        _build_metric_card(
+            window,
+            "insight_quarantine_title",
+            "lbl_insight_quarantine_value",
+            "insight_quarantine_hint",
+        )
+    )
     layout.addLayout(cards)
 
     sessions_card, sessions_layout = create_card(page)
@@ -86,9 +116,15 @@ def build_insights_page(window) -> QWidget:
     fit_column_to_header(window.tbl_insight_sessions, 2, 110)
     fit_column_to_header(window.tbl_insight_sessions, 3, 90)
     fit_column_to_header(window.tbl_insight_sessions, 4, 100)
-    window.tbl_insight_sessions.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-    window.tbl_insight_sessions.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-    window.tbl_insight_sessions.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+    window.tbl_insight_sessions.setSelectionBehavior(
+        QAbstractItemView.SelectionBehavior.SelectRows
+    )
+    window.tbl_insight_sessions.setSelectionMode(
+        QAbstractItemView.SelectionMode.SingleSelection
+    )
+    window.tbl_insight_sessions.setEditTriggers(
+        QAbstractItemView.EditTrigger.NoEditTriggers
+    )
     window.tbl_insight_sessions.setMinimumHeight(180)
     sessions_layout.addWidget(window.tbl_insight_sessions)
 
@@ -132,9 +168,15 @@ def build_insights_page(window) -> QWidget:
     fit_column_to_header(window.tbl_insight_jobs, 5, 110)
     fit_column_to_header(window.tbl_insight_jobs, 6, 110)
     fit_column_to_header(window.tbl_insight_jobs, 7, 100)
-    window.tbl_insight_jobs.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-    window.tbl_insight_jobs.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-    window.tbl_insight_jobs.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+    window.tbl_insight_jobs.setSelectionBehavior(
+        QAbstractItemView.SelectionBehavior.SelectRows
+    )
+    window.tbl_insight_jobs.setSelectionMode(
+        QAbstractItemView.SelectionMode.SingleSelection
+    )
+    window.tbl_insight_jobs.setEditTriggers(
+        QAbstractItemView.EditTrigger.NoEditTriggers
+    )
     window.tbl_insight_jobs.setMinimumHeight(180)
     jobs_layout.addWidget(window.tbl_insight_jobs)
 

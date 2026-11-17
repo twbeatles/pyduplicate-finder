@@ -47,7 +47,9 @@ def test_stylesheet_font_hierarchy_restored():
 
 def test_density_presets_share_keys():
     assert set(tokens.DENSITY_COMPACT) == set(tokens.DENSITY_COMFORTABLE)
-    assert tokens.DENSITY_COMPACT["row_height"] <= tokens.DENSITY_COMFORTABLE["row_height"]
+    assert (
+        tokens.DENSITY_COMPACT["row_height"] <= tokens.DENSITY_COMFORTABLE["row_height"]
+    )
 
 
 def test_separators(qapp):
@@ -110,7 +112,9 @@ def test_density_stylesheet_overrides():
     assert "DENSITY: COMPACT" in compact
     assert "QTreeWidget::item" in compact
     # Backward-compatible default.
-    assert ModernTheme.get_stylesheet("dark") == ModernTheme.get_stylesheet("dark", density="comfortable")
+    assert ModernTheme.get_stylesheet("dark") == ModernTheme.get_stylesheet(
+        "dark", density="comfortable"
+    )
 
 
 def test_system_theme_helpers():
@@ -183,7 +187,10 @@ def test_hidpi_bootstrap_and_helpers(qapp):
 
     hidpi.configure_high_dpi()  # idempotent; safe to call twice.
     hidpi.configure_high_dpi()
-    assert QApplication.highDpiScaleFactorRoundingPolicy() == Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+    assert (
+        QApplication.highDpiScaleFactorRoundingPolicy()
+        == Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+    )
     assert hidpi.snap_to_grid(10) == 8
     assert hidpi.snap_to_grid(14) == 16
     assert hidpi.scaled_px(100) > 0

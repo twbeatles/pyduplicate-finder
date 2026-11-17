@@ -12,4 +12,3 @@ class CacheManagerHost:
 
     def __getattr__(self, name: str) -> Any:
         raise AttributeError(name)
-

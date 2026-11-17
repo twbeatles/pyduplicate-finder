@@ -54,7 +54,9 @@ def create_scroll_with_action_bar(
     return body, body_layout, scroll, action_bar, action_row
 
 
-def apply_page_margins(layout: QVBoxLayout | QHBoxLayout, margin: int = MARGIN_PAGE) -> None:
+def apply_page_margins(
+    layout: QVBoxLayout | QHBoxLayout, margin: int = MARGIN_PAGE
+) -> None:
     layout.setContentsMargins(margin, margin, margin, margin)
     layout.setSpacing(SPACING_MD)
 

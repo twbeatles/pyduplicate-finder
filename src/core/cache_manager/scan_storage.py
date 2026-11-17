@@ -53,7 +53,9 @@ class CacheScanStorageMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             cursor = conn.cursor()
-            cursor.execute("SELECT path, mtime FROM scan_dirs WHERE session_id=?", (session_id,))
+            cursor.execute(
+                "SELECT path, mtime FROM scan_dirs WHERE session_id=?", (session_id,)
+            )
             for p, m in cursor.fetchall():
                 out[p] = m
         except Exception:
@@ -82,7 +84,11 @@ class CacheScanStorageMixin(CacheManagerHost):
                     (session_id, dir_path, sig_quick, sig_full, bytes_total, file_count)
                     VALUES (?, ?, ?, ?, ?, ?)
                     """,
-                    [(session_id, d, sq, sf, bt, fc) for d, sq, sf, bt, fc in entries if d],
+                    [
+                        (session_id, d, sq, sf, bt, fc)
+                        for d, sq, sf, bt, fc in entries
+                        if d
+                    ],
                 )
         except Exception:
             logger.exception("Save scan folder sigs error")
@@ -91,7 +97,10 @@ class CacheScanStorageMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             cursor = conn.cursor()
-            cursor.execute("SELECT path, size, mtime FROM scan_files WHERE session_id=?", (session_id,))
+            cursor.execute(
+                "SELECT path, size, mtime FROM scan_files WHERE session_id=?",
+                (session_id,),
+            )
             return cursor.fetchall()
         except Exception:
             logger.exception("Load scan files error")
@@ -103,7 +112,9 @@ class CacheScanStorageMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             cursor = conn.cursor()
-            cursor.execute("SELECT 1 FROM scan_files WHERE session_id=? LIMIT 1", (session_id,))
+            cursor.execute(
+                "SELECT 1 FROM scan_files WHERE session_id=? LIMIT 1", (session_id,)
+            )
             return cursor.fetchone() is not None
         except Exception:
             return False
@@ -114,7 +125,10 @@ class CacheScanStorageMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             cursor = conn.cursor()
-            cursor.execute("SELECT path, size, mtime FROM scan_files WHERE session_id=?", (session_id,))
+            cursor.execute(
+                "SELECT path, size, mtime FROM scan_files WHERE session_id=?",
+                (session_id,),
+            )
             while True:
                 rows = cursor.fetchmany(batch_size)
                 if not rows:
@@ -123,7 +137,9 @@ class CacheScanStorageMixin(CacheManagerHost):
         except Exception:
             logger.exception("Iter scan files error")
 
-    def load_scan_hashes_for_paths(self, session_id: int, paths, hash_type: str | None = None):
+    def load_scan_hashes_for_paths(
+        self, session_id: int, paths, hash_type: str | None = None
+    ):
         result = {}
         if not session_id or not paths:
             return result
@@ -134,7 +150,7 @@ class CacheScanStorageMixin(CacheManagerHost):
             cursor = conn.cursor()
             path_list = list(paths)
             for i in range(0, len(path_list), chunk_size):
-                chunk = path_list[i:i + chunk_size]
+                chunk = path_list[i : i + chunk_size]
                 placeholders = ",".join(["?"] * len(chunk))
                 if hash_type:
                     cursor.execute(
@@ -176,7 +192,10 @@ class CacheScanStorageMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             with conn:
-                conn.executemany("DELETE FROM scan_files WHERE session_id=? AND path=?", [(session_id, p) for p in paths])
+                conn.executemany(
+                    "DELETE FROM scan_files WHERE session_id=? AND path=?",
+                    [(session_id, p) for p in paths],
+                )
         except Exception:
             logger.exception("Remove scan files error")
 
@@ -232,7 +251,9 @@ class CacheScanStorageMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             with conn:
-                conn.execute("DELETE FROM scan_hashes WHERE session_id=?", (session_id,))
+                conn.execute(
+                    "DELETE FROM scan_hashes WHERE session_id=?", (session_id,)
+                )
         except Exception:
             logger.exception("Clear scan hashes error")
 
@@ -242,8 +263,12 @@ class CacheScanStorageMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             with conn:
-                conn.execute("DELETE FROM scan_results WHERE session_id=?", (session_id,))
-                conn.execute("DELETE FROM scan_file_state WHERE session_id=?", (session_id,))
+                conn.execute(
+                    "DELETE FROM scan_results WHERE session_id=?", (session_id,)
+                )
+                conn.execute(
+                    "DELETE FROM scan_file_state WHERE session_id=?", (session_id,)
+                )
         except Exception:
             logger.exception("Clear scan results error")
 
@@ -253,7 +278,9 @@ class CacheScanStorageMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             with conn:
-                conn.execute("DELETE FROM scan_results WHERE session_id=?", (session_id,))
+                conn.execute(
+                    "DELETE FROM scan_results WHERE session_id=?", (session_id,)
+                )
                 entries = []
                 for key, paths in results.items():
                     key_str = json.dumps(key, ensure_ascii=False)
@@ -277,7 +304,11 @@ class CacheScanStorageMixin(CacheManagerHost):
         else:
             iterator = []
             try:
-                iterator = [(row.get("path"), row) for row in (entries or []) if isinstance(row, dict)]
+                iterator = [
+                    (row.get("path"), row)
+                    for row in (entries or [])
+                    if isinstance(row, dict)
+                ]
             except Exception:
                 iterator = []
 
@@ -290,7 +321,9 @@ class CacheScanStorageMixin(CacheManagerHost):
                 size_value = row.get("size")
                 mtime_value = row.get("mtime")
                 exists_raw = row.get("exists")
-                exists_value = None if exists_raw is None else (1 if bool(exists_raw) else 0)
+                exists_value = (
+                    None if exists_raw is None else (1 if bool(exists_raw) else 0)
+                )
                 delta = str(row.get("baseline_delta") or "")
                 if delta not in {"new", "changed", "revalidated"}:
                     delta = ""
@@ -319,7 +352,9 @@ class CacheScanStorageMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             with conn:
-                conn.execute("DELETE FROM scan_file_state WHERE session_id=?", (session_id,))
+                conn.execute(
+                    "DELETE FROM scan_file_state WHERE session_id=?", (session_id,)
+                )
                 if rows:
                     conn.executemany(
                         """
@@ -352,7 +387,17 @@ class CacheScanStorageMixin(CacheManagerHost):
                 """,
                 (session_id,),
             )
-            for path, size, mtime, exists, reason, status, review, role, delta in cursor.fetchall():
+            for (
+                path,
+                size,
+                mtime,
+                exists,
+                reason,
+                status,
+                review,
+                role,
+                delta,
+            ) in cursor.fetchall():
                 path_str = str(path or "")
                 if not path_str:
                     continue
@@ -361,7 +406,9 @@ class CacheScanStorageMixin(CacheManagerHost):
                     "exemption_status": normalize_exemption_status(status),
                     "review_state": str(review or ""),
                     "collection_role": str(role or ""),
-                    "baseline_delta": str(delta or "") if str(delta or "") in {"new", "changed", "revalidated"} else "",
+                    "baseline_delta": str(delta or "")
+                    if str(delta or "") in {"new", "changed", "revalidated"}
+                    else "",
                 }
                 if size is not None:
                     row["size"] = int(size)
@@ -405,7 +452,9 @@ class CacheScanStorageMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             with conn:
-                conn.execute("DELETE FROM scan_selected WHERE session_id=?", (session_id,))
+                conn.execute(
+                    "DELETE FROM scan_selected WHERE session_id=?", (session_id,)
+                )
                 if paths:
                     conn.executemany(
                         """
@@ -417,7 +466,9 @@ class CacheScanStorageMixin(CacheManagerHost):
         except Exception:
             logger.exception("Save selected paths error")
 
-    def save_selected_paths_delta(self, session_id: int, add_paths=None, remove_paths=None):
+    def save_selected_paths_delta(
+        self, session_id: int, add_paths=None, remove_paths=None
+    ):
         if not session_id:
             return
         add_values = [p for p in (add_paths or []) if p]
@@ -467,6 +518,8 @@ class CacheScanStorageMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             with conn:
-                conn.execute("DELETE FROM scan_selected WHERE session_id=?", (session_id,))
+                conn.execute(
+                    "DELETE FROM scan_selected WHERE session_id=?", (session_id,)
+                )
         except Exception:
             logger.exception("Clear selected paths error")

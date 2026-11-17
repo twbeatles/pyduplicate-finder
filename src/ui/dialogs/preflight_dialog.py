@@ -102,7 +102,9 @@ class PreflightDialog(QDialog):
 
         eligible = 0
         try:
-            eligible = int(getattr(rep, "meta", {}).get("eligible_count", 0)) or len(getattr(rep, "eligible_paths", []) or [])
+            eligible = int(getattr(rep, "meta", {}).get("eligible_count", 0)) or len(
+                getattr(rep, "eligible_paths", []) or []
+            )
         except Exception:
             eligible = 0
 

@@ -23,12 +23,20 @@ class ScanSimilarImagesMixin(ScanWorkerHost):
                 return {}
 
             if image_files is None:
-                image_extensions = {ext.lstrip(".") for ext in self.image_hasher.SUPPORTED_EXTENSIONS}
-                self._emit_progress(0, strings.tr("status_collecting_files"), force=True)
+                image_extensions = {
+                    ext.lstrip(".") for ext in self.image_hasher.SUPPORTED_EXTENSIONS
+                }
+                self._emit_progress(
+                    0, strings.tr("status_collecting_files"), force=True
+                )
                 image_files = []
                 for folder in self.folders:
                     if self.protect_system and self.is_protected(folder):
-                        self._emit_progress(0, strings.tr("status_skip_protected_root").format(folder), force=True)
+                        self._emit_progress(
+                            0,
+                            strings.tr("status_skip_protected_root").format(folder),
+                            force=True,
+                        )
                         continue
                     for entry in self._scandir_recursive(folder):
                         if self._stop_event.is_set():
@@ -48,7 +56,11 @@ class ScanSimilarImagesMixin(ScanWorkerHost):
             if len(image_files) < 2:
                 if emit_result:
                     final_status = self._finalize_scan_status()
-                    done_msg = strings.tr("status_done_partial") if final_status == "partial" else strings.tr("status_done")
+                    done_msg = (
+                        strings.tr("status_done_partial")
+                        if final_status == "partial"
+                        else strings.tr("status_done")
+                    )
                     if self.session_id:
                         self.cache_manager.update_scan_session(
                             self.session_id,
@@ -61,7 +73,11 @@ class ScanSimilarImagesMixin(ScanWorkerHost):
                     self.scan_finished.emit({})
                 return {}
 
-            self._emit_progress(10, strings.tr("status_found_images").format(len(image_files)), force=True)
+            self._emit_progress(
+                10,
+                strings.tr("status_found_images").format(len(image_files)),
+                force=True,
+            )
 
             hash_results = {}
             total = len(image_files)
@@ -76,7 +92,9 @@ class ScanSimilarImagesMixin(ScanWorkerHost):
                     hash_type="PHASH",
                 )
             seed_phashes = {}
-            if self.base_session_id and int(self.base_session_id) != int(self.session_id or 0):
+            if self.base_session_id and int(self.base_session_id) != int(
+                self.session_id or 0
+            ):
                 seed_phashes = self.cache_manager.load_scan_hashes_for_paths(
                     self.base_session_id,
                     image_files,
@@ -101,7 +119,9 @@ class ScanSimilarImagesMixin(ScanWorkerHost):
                         size = int(stat.st_size)
                         mtime = float(stat.st_mtime)
                     except OSError as e:
-                        self._record_scan_error(path, e, stage="similar_image", operation="stat")
+                        self._record_scan_error(
+                            path, e, stage="similar_image", operation="stat"
+                        )
                         processed += 1
                         return True
 
@@ -115,11 +135,22 @@ class ScanSimilarImagesMixin(ScanWorkerHost):
                             hash_results[path] = h
                             self._inc_metric("files_hashed", 1)
                             if self.session_id:
-                                session_hash_batch[(path, "PHASH")] = (path, size, mtime, "PHASH", h)
+                                session_hash_batch[(path, "PHASH")] = (
+                                    path,
+                                    size,
+                                    mtime,
+                                    "PHASH",
+                                    h,
+                                )
                         processed += 1
                         if processed % 10 == 0:
                             percent = int((processed / total) * 50) + 10
-                            self._emit_progress(percent, strings.tr("status_hashing_image").format(processed, total))
+                            self._emit_progress(
+                                percent,
+                                strings.tr("status_hashing_image").format(
+                                    processed, total
+                                ),
+                            )
                         return True
 
                     future = executor.submit(self.image_hasher.calculate_phash, path)
@@ -154,26 +185,44 @@ class ScanSimilarImagesMixin(ScanWorkerHost):
                                 hash_results[path] = hash_val
                                 self._inc_metric("files_hashed", 1)
                                 if self.session_id:
-                                    session_hash_batch[(path, "PHASH")] = (path, size, mtime, "PHASH", hash_val)
+                                    session_hash_batch[(path, "PHASH")] = (
+                                        path,
+                                        size,
+                                        mtime,
+                                        "PHASH",
+                                        hash_val,
+                                    )
                         except Exception as e:
-                            self._record_scan_error(path, e, stage="similar_image", operation="phash_future")
+                            self._record_scan_error(
+                                path, e, stage="similar_image", operation="phash_future"
+                            )
 
                         processed += 1
                         if processed % 10 == 0:
                             percent = int((processed / total) * 50) + 10
-                            self._emit_progress(percent, strings.tr("status_hashing_image").format(processed, total))
+                            self._emit_progress(
+                                percent,
+                                strings.tr("status_hashing_image").format(
+                                    processed, total
+                                ),
+                            )
 
                         submit_task()
 
             if self.session_id and session_hash_batch:
-                self.cache_manager.save_scan_hashes_batch(self.session_id, list(session_hash_batch.values()))
+                self.cache_manager.save_scan_hashes_batch(
+                    self.session_id, list(session_hash_batch.values())
+                )
 
             self._set_stage("grouping")
             self._emit_progress(60, strings.tr("status_grouping"), force=True)
 
             def grouping_progress(current, total_count):
                 percent = 60 + int((current / total_count) * 40)
-                self._emit_progress(percent, strings.tr("status_grouping_images").format(current, total_count))
+                self._emit_progress(
+                    percent,
+                    strings.tr("status_grouping_images").format(current, total_count),
+                )
 
             similar_groups = self.image_hasher.group_similar_images(
                 hash_results,
@@ -205,8 +254,14 @@ class ScanSimilarImagesMixin(ScanWorkerHost):
 
             if emit_result:
                 final_status = self._finalize_scan_status()
-                done_msg = strings.tr("status_done_partial") if final_status == "partial" else strings.tr("status_done")
-                self._emit_progress(100, f"{done_msg}! ({time.time() - start_time:.2f}s)", force=True)
+                done_msg = (
+                    strings.tr("status_done_partial")
+                    if final_status == "partial"
+                    else strings.tr("status_done")
+                )
+                self._emit_progress(
+                    100, f"{done_msg}! ({time.time() - start_time:.2f}s)", force=True
+                )
                 self.latest_file_meta = dict(self._file_meta or {})
                 if self.session_id:
                     self.cache_manager.update_scan_session(
@@ -234,7 +289,9 @@ class ScanSimilarImagesMixin(ScanWorkerHost):
                     progress_message=f"Error: {e}",
                 )
             if emit_result:
-                self._emit_progress(0, strings.tr("err_scan_failed").format(e), force=True)
+                self._emit_progress(
+                    0, strings.tr("err_scan_failed").format(e), force=True
+                )
                 self.latest_scan_metrics = self._snapshot_metrics()
                 self.latest_scan_status = "failed"
                 self.latest_scan_warnings = []

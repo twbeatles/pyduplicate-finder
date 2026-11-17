@@ -32,10 +32,18 @@ def test_selection_methods_do_not_requery_fs_mtime(tmp_path, monkeypatch, qapp):
         file_meta = {p1: (10, 100.0), p2: (10, 200.0)}
         exists = {p1: True, p2: True}
         w.scan_results = results
-        w._render_results(results, selected_paths=[], file_meta=file_meta, existence_map=exists, selected_count=0)
+        w._render_results(
+            results,
+            selected_paths=[],
+            file_meta=file_meta,
+            existence_map=exists,
+            selected_count=0,
+        )
 
         def fail_getmtime(_path):
-            raise AssertionError("os.path.getmtime should not be called by selection methods")
+            raise AssertionError(
+                "os.path.getmtime should not be called by selection methods"
+            )
 
         monkeypatch.setattr(mw_module.os.path, "getmtime", fail_getmtime)
 

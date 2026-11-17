@@ -12,7 +12,9 @@ def test_cache_manager_uses_user_writable_absolute_path(monkeypatch):
         assert os.path.isabs(cm.db_path)
         assert os.path.basename(cm.db_path) == "scan_cache.db"
         # Should not default to CWD (fragile after packaging).
-        assert os.path.abspath(os.path.dirname(cm.db_path)) != os.path.abspath(os.getcwd())
+        assert os.path.abspath(os.path.dirname(cm.db_path)) != os.path.abspath(
+            os.getcwd()
+        )
     finally:
         try:
             cm.close_all()
@@ -39,8 +41,12 @@ def test_schema_version_migrates_to_v7(tmp_path):
     db_path = tmp_path / "scan_cache.db"
     conn = sqlite3.connect(str(db_path))
     try:
-        conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
-        conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', '2')")
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)"
+        )
+        conn.execute(
+            "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', '2')"
+        )
         conn.commit()
     finally:
         conn.close()
@@ -49,7 +55,9 @@ def test_schema_version_migrates_to_v7(tmp_path):
     try:
         conn = sqlite3.connect(str(db_path))
         try:
-            row = conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
+            row = conn.execute(
+                "SELECT value FROM meta WHERE key='schema_version'"
+            ).fetchone()
             assert row is not None
             assert str(row[0]) == "7"
             # Scheduler tables should be present in v4+.
@@ -85,8 +93,12 @@ def test_file_operation_items_legacy_schema_auto_migrates_and_preserves_rows(tmp
     db_path = tmp_path / "scan_cache.db"
     conn = sqlite3.connect(str(db_path))
     try:
-        conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
-        conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', '4')")
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)"
+        )
+        conn.execute(
+            "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', '4')"
+        )
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS file_operation_items (
@@ -127,7 +139,9 @@ def test_file_operation_items_legacy_schema_auto_migrates_and_preserves_rows(tmp
     try:
         conn = sqlite3.connect(str(db_path))
         try:
-            row = conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
+            row = conn.execute(
+                "SELECT value FROM meta WHERE key='schema_version'"
+            ).fetchone()
             assert row is not None
             assert str(row[0]) == "7"
             cols = conn.execute("PRAGMA table_info(file_operation_items)").fetchall()
@@ -203,7 +217,9 @@ def test_scan_exemption_crud(tmp_path):
     db_path = tmp_path / "scan_cache.db"
     cm = CacheManager(db_path=str(db_path))
     try:
-        item_id = cm.add_scan_exemption(kind="exact_path", value="a.txt", action="safelist", note="n1")
+        item_id = cm.add_scan_exemption(
+            kind="exact_path", value="a.txt", action="safelist", note="n1"
+        )
         assert item_id > 0
         rows = cm.list_scan_exemptions()
         assert len(rows) == 1
@@ -211,7 +227,9 @@ def test_scan_exemption_crud(tmp_path):
         assert rows[0]["value"] == "a.txt"
         assert rows[0]["action"] == "safelist"
 
-        cm.add_scan_exemption(kind="exact_path", value="a.txt", action="safelist", note="updated")
+        cm.add_scan_exemption(
+            kind="exact_path", value="a.txt", action="safelist", note="updated"
+        )
         rows = cm.list_scan_exemptions(action_filter="safelist")
         assert len(rows) == 1
         assert rows[0]["note"] == "updated"
@@ -277,13 +295,17 @@ def test_cleanup_old_sessions_respects_keep_latest(tmp_path):
         cm.cleanup_old_sessions(keep_latest=2)
 
         conn = cm._get_conn()
-        kept = conn.execute("SELECT id FROM scan_sessions ORDER BY updated_at DESC").fetchall()
+        kept = conn.execute(
+            "SELECT id FROM scan_sessions ORDER BY updated_at DESC"
+        ).fetchall()
         kept_ids = [int(r[0]) for r in kept]
         assert sid1 not in kept_ids
         assert sid2 in kept_ids
         assert sid3 in kept_ids
 
-        old_file_row = conn.execute("SELECT COUNT(*) FROM scan_files WHERE session_id=?", (sid1,)).fetchone()
+        old_file_row = conn.execute(
+            "SELECT COUNT(*) FROM scan_files WHERE session_id=?", (sid1,)
+        ).fetchone()
         assert int(old_file_row[0] or 0) == 0
     finally:
         try:

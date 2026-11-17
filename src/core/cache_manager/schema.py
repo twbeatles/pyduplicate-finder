@@ -14,7 +14,9 @@ class CacheSchemaMixin(CacheManagerHost):
         return "id" in cols
 
     @staticmethod
-    def _create_file_operation_items_v5(conn: sqlite3.Connection, table_name: str = "file_operation_items") -> None:
+    def _create_file_operation_items_v5(
+        conn: sqlite3.Connection, table_name: str = "file_operation_items"
+    ) -> None:
         conn.execute(
             f"""
             CREATE TABLE IF NOT EXISTS {table_name} (
@@ -36,16 +38,22 @@ class CacheSchemaMixin(CacheManagerHost):
         cols = self._get_table_columns(conn, "file_operation_items")
         if not cols:
             self._create_file_operation_items_v5(conn)
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_file_operation_items_op ON file_operation_items(op_id)")
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_file_operation_items_op ON file_operation_items(op_id)"
+            )
             return True
         if "id" in cols:
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_file_operation_items_op ON file_operation_items(op_id)")
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_file_operation_items_op ON file_operation_items(op_id)"
+            )
             return True
 
         savepoint = "sp_file_operation_items_v5"
         try:
             conn.execute(f"SAVEPOINT {savepoint}")
-            self._create_file_operation_items_v5(conn, table_name="file_operation_items_v5")
+            self._create_file_operation_items_v5(
+                conn, table_name="file_operation_items_v5"
+            )
             conn.execute(
                 """
                 INSERT INTO file_operation_items_v5
@@ -56,12 +64,19 @@ class CacheSchemaMixin(CacheManagerHost):
                 """
             )
             conn.execute("DROP TABLE file_operation_items")
-            conn.execute("ALTER TABLE file_operation_items_v5 RENAME TO file_operation_items")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_file_operation_items_op ON file_operation_items(op_id)")
+            conn.execute(
+                "ALTER TABLE file_operation_items_v5 RENAME TO file_operation_items"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_file_operation_items_op ON file_operation_items(op_id)"
+            )
             conn.execute(f"RELEASE SAVEPOINT {savepoint}")
             return True
         except Exception:
-            logger.warning("DB schema v5 migration failed for file_operation_items; keeping legacy schema", exc_info=True)
+            logger.warning(
+                "DB schema v5 migration failed for file_operation_items; keeping legacy schema",
+                exc_info=True,
+            )
             try:
                 conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
                 conn.execute(f"RELEASE SAVEPOINT {savepoint}")
@@ -130,8 +145,12 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_sessions_status ON scan_sessions(status)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_sessions_config ON scan_sessions(config_hash)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_sessions_status ON scan_sessions(status)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_sessions_config ON scan_sessions(config_hash)"
+                )
 
                 conn.execute(
                     """
@@ -144,8 +163,12 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_files_session ON scan_files(session_id)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_files_session_size ON scan_files(session_id, size)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_files_session ON scan_files(session_id)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_files_session_size ON scan_files(session_id, size)"
+                )
 
                 conn.execute(
                     """
@@ -160,8 +183,12 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_hashes_session ON scan_hashes(session_id)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_hashes_session_type ON scan_hashes(session_id, hash_type)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_hashes_session ON scan_hashes(session_id)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_hashes_session_type ON scan_hashes(session_id, hash_type)"
+                )
 
                 conn.execute(
                     """
@@ -173,7 +200,9 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_dirs_session ON scan_dirs(session_id)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_dirs_session ON scan_dirs(session_id)"
+                )
 
                 conn.execute(
                     """
@@ -188,8 +217,12 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_folder_sigs_session ON scan_folder_sigs(session_id)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_folder_sigs_full ON scan_folder_sigs(session_id, sig_full)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_folder_sigs_session ON scan_folder_sigs(session_id)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_folder_sigs_full ON scan_folder_sigs(session_id, sig_full)"
+                )
 
                 conn.execute(
                     """
@@ -201,7 +234,9 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_results_session ON scan_results(session_id)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_results_session ON scan_results(session_id)"
+                )
 
                 conn.execute(
                     """
@@ -213,7 +248,9 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_selected_session ON scan_selected(session_id)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_selected_session ON scan_selected(session_id)"
+                )
 
                 conn.execute(
                     """
@@ -233,8 +270,12 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_file_state_session ON scan_file_state(session_id)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_file_state_delta ON scan_file_state(session_id, baseline_delta)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_file_state_session ON scan_file_state(session_id)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_file_state_delta ON scan_file_state(session_id, baseline_delta)"
+                )
 
                 conn.execute(
                     """
@@ -250,12 +291,20 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_file_operations_created ON file_operations(created_at)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_file_operations_status ON file_operations(status)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_file_operations_type ON file_operations(op_type)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_file_operations_created ON file_operations(created_at)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_file_operations_status ON file_operations(status)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_file_operations_type ON file_operations(op_type)"
+                )
 
                 self._create_file_operation_items_v5(conn)
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_file_operation_items_op ON file_operation_items(op_id)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_file_operation_items_op ON file_operation_items(op_id)"
+                )
 
                 conn.execute(
                     """
@@ -270,8 +319,12 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_quarantine_items_status ON quarantine_items(status)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_quarantine_items_created ON quarantine_items(created_at)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_quarantine_items_status ON quarantine_items(status)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_quarantine_items_created ON quarantine_items(created_at)"
+                )
 
                 conn.execute(
                     """
@@ -293,8 +346,12 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_jobs_enabled ON scan_jobs(enabled)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_jobs_next_run ON scan_jobs(enabled, next_run_at)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_jobs_enabled ON scan_jobs(enabled)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_jobs_next_run ON scan_jobs(enabled, next_run_at)"
+                )
 
                 conn.execute(
                     """
@@ -314,7 +371,9 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_job_runs_job ON scan_job_runs(job_name, started_at DESC)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_job_runs_job ON scan_job_runs(job_name, started_at DESC)"
+                )
 
                 conn.execute(
                     """
@@ -328,8 +387,12 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_scan_exemptions_unique ON scan_exemptions(kind, value, action)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_scan_exemptions_action ON scan_exemptions(action)")
+                conn.execute(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS idx_scan_exemptions_unique ON scan_exemptions(kind, value, action)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_scan_exemptions_action ON scan_exemptions(action)"
+                )
 
                 conn.execute(
                     """
@@ -343,7 +406,9 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_review_marks_session ON review_marks(session_id, updated_at DESC)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_review_marks_session ON review_marks(session_id, updated_at DESC)"
+                )
 
                 conn.execute(
                     """
@@ -358,12 +423,16 @@ class CacheSchemaMixin(CacheManagerHost):
                     )
                     """
                 )
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_file_signatures_type ON file_signatures(sig_type, last_seen DESC)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_file_signatures_type ON file_signatures(sig_type, last_seen DESC)"
+                )
                 try:
                     cur = conn.cursor()
                     cur.execute("SELECT value FROM meta WHERE key='schema_version'")
                     row = cur.fetchone()
-                    current_version = int(row[0]) if row and str(row[0]).isdigit() else 0
+                    current_version = (
+                        int(row[0]) if row and str(row[0]).isdigit() else 0
+                    )
                 except Exception:
                     current_version = 0
                 migration_ok = True

@@ -98,12 +98,16 @@ def build_scan_page(window) -> QWidget:
     # --- Row 2: Folder Role Table ---
     window.tbl_folders = QTableWidget()
     window.tbl_folders.setColumnCount(2)
-    window.tbl_folders.setHorizontalHeaderLabels([strings.tr("col_path"), strings.tr("col_role")])
+    window.tbl_folders.setHorizontalHeaderLabels(
+        [strings.tr("col_path"), strings.tr("col_role")]
+    )
     fhdr = window.tbl_folders.horizontalHeader()
     fhdr.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
     fhdr.setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
     fit_column_to_header(window.tbl_folders, 1, 140)
-    window.tbl_folders.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+    window.tbl_folders.setSelectionBehavior(
+        QAbstractItemView.SelectionBehavior.SelectRows
+    )
     window.tbl_folders.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
     window.tbl_folders.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
     window.tbl_folders.setMinimumHeight(80)
@@ -234,7 +238,9 @@ def build_scan_page(window) -> QWidget:
     window.chk_similar_document = QCheckBox(strings.tr("chk_similar_document"))
     window.chk_similar_document.setToolTip(strings.tr("tip_similar_document"))
     doc_row.addWidget(window.chk_similar_document)
-    window.lbl_document_similarity = QLabel(strings.tr("lbl_document_similarity_threshold"))
+    window.lbl_document_similarity = QLabel(
+        strings.tr("lbl_document_similarity_threshold")
+    )
     window.spin_document_similarity = QDoubleSpinBox()
     window.spin_document_similarity.setRange(0.1, 1.0)
     window.spin_document_similarity.setSingleStep(0.05)
@@ -281,16 +287,24 @@ def build_scan_page(window) -> QWidget:
     window.cmb_selection_policy.addItem(strings.tr("opt_policy_smart"), "smart")
     window.cmb_selection_policy.addItem(strings.tr("opt_policy_oldest"), "oldest")
     window.cmb_selection_policy.addItem(strings.tr("opt_policy_newest"), "newest")
-    window.cmb_selection_policy.addItem(strings.tr("opt_policy_path_shortest"), "path_shortest")
-    window.cmb_selection_policy.addItem(strings.tr("opt_policy_extension_priority"), "extension_priority")
-    window.cmb_selection_policy.addItem(strings.tr("opt_policy_primary_keep"), "primary_keep")
+    window.cmb_selection_policy.addItem(
+        strings.tr("opt_policy_path_shortest"), "path_shortest"
+    )
+    window.cmb_selection_policy.addItem(
+        strings.tr("opt_policy_extension_priority"), "extension_priority"
+    )
+    window.cmb_selection_policy.addItem(
+        strings.tr("opt_policy_primary_keep"), "primary_keep"
+    )
     row4_layout.addWidget(window.lbl_selection_policy)
     row4_layout.addWidget(window.cmb_selection_policy)
 
     window.lbl_compare_mode = QLabel(strings.tr("lbl_compare_mode"))
     window.cmb_compare_mode = QComboBox()
     window.cmb_compare_mode.addItem(strings.tr("opt_compare_none"), "none")
-    window.cmb_compare_mode.addItem(strings.tr("opt_compare_collections"), "collections")
+    window.cmb_compare_mode.addItem(
+        strings.tr("opt_compare_collections"), "collections"
+    )
     row4_layout.addWidget(window.lbl_compare_mode)
     row4_layout.addWidget(window.cmb_compare_mode)
 
@@ -318,8 +332,12 @@ def build_scan_page(window) -> QWidget:
     window.chk_apply_exemptions.setToolTip(strings.tr("tip_apply_exemptions"))
     row5_layout.addWidget(window.chk_apply_exemptions)
 
-    window.chk_post_cleanup_empty_dirs = QCheckBox(strings.tr("chk_post_cleanup_empty_dirs"))
-    window.chk_post_cleanup_empty_dirs.setToolTip(strings.tr("tip_post_cleanup_empty_dirs"))
+    window.chk_post_cleanup_empty_dirs = QCheckBox(
+        strings.tr("chk_post_cleanup_empty_dirs")
+    )
+    window.chk_post_cleanup_empty_dirs.setToolTip(
+        strings.tr("tip_post_cleanup_empty_dirs")
+    )
     row5_layout.addWidget(window.chk_post_cleanup_empty_dirs)
 
     window.chk_watch_mode = QCheckBox(strings.tr("chk_watch_mode"))
@@ -364,17 +382,27 @@ def build_scan_page(window) -> QWidget:
     window.chk_similar_document.toggled.connect(window.refresh_incremental_baselines)
     window.chk_mixed_mode.toggled.connect(window.refresh_incremental_baselines)
     window.chk_detect_folder_dup.toggled.connect(window.refresh_incremental_baselines)
-    window.cmb_selection_policy.currentIndexChanged.connect(window.refresh_incremental_baselines)
-    window.cmb_compare_mode.currentIndexChanged.connect(window.refresh_incremental_baselines)
+    window.cmb_selection_policy.currentIndexChanged.connect(
+        window.refresh_incremental_baselines
+    )
+    window.cmb_compare_mode.currentIndexChanged.connect(
+        window.refresh_incremental_baselines
+    )
     window.chk_apply_exemptions.toggled.connect(window.refresh_incremental_baselines)
-    window.chk_post_cleanup_empty_dirs.toggled.connect(window.refresh_incremental_baselines)
+    window.chk_post_cleanup_empty_dirs.toggled.connect(
+        window.refresh_incremental_baselines
+    )
     window.chk_watch_mode.toggled.connect(window.refresh_incremental_baselines)
     window.chk_skip_hidden.toggled.connect(window.refresh_incremental_baselines)
     window.chk_follow_symlinks.toggled.connect(window.refresh_incremental_baselines)
     window.txt_extensions.textChanged.connect(window.refresh_incremental_baselines)
     window.spin_min_size.valueChanged.connect(window.refresh_incremental_baselines)
-    window.spin_document_similarity.valueChanged.connect(window.refresh_incremental_baselines)
-    window.spin_strict_max_errors.valueChanged.connect(window.refresh_incremental_baselines)
+    window.spin_document_similarity.valueChanged.connect(
+        window.refresh_incremental_baselines
+    )
+    window.spin_strict_max_errors.valueChanged.connect(
+        window.refresh_incremental_baselines
+    )
 
     top_main_layout.addWidget(window.filter_container)
     window._sync_filter_states()
@@ -399,7 +427,9 @@ def build_scan_page(window) -> QWidget:
     action_layout.addWidget(window.btn_start_scan)
     action_layout.addWidget(window.btn_stop_scan)
 
-    window.lbl_scan_stage = QLabel(strings.tr("msg_scan_stage").format(stage=strings.tr("status_ready")))
+    window.lbl_scan_stage = QLabel(
+        strings.tr("msg_scan_stage").format(stage=strings.tr("status_ready"))
+    )
     window.lbl_scan_stage.setObjectName("stage_badge")
     action_layout.addWidget(window.lbl_scan_stage)
     action_layout.addStretch()

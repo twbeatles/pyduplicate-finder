@@ -19,7 +19,9 @@ def test_scan_files_from_cache_respects_follow_symlinks(monkeypatch, tmp_path):
     worker = ScanWorker([str(tmp_path)], follow_symlinks=True, protect_system=False)
     try:
         st = real_stat(str(file_path), follow_symlinks=True)
-        worker._scan_files_from_cache([(str(file_path), int(st.st_size), float(st.st_mtime))])
+        worker._scan_files_from_cache(
+            [(str(file_path), int(st.st_size), float(st.st_mtime))]
+        )
     finally:
         worker.cache_manager.close_all()
 

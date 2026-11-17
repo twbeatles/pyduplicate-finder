@@ -82,9 +82,15 @@ class InfoBar(QFrame):
 
     def _apply_severity_style(self) -> None:
         colors = fluent.info_colors(self._severity, self._mode)
-        self.icon_label.setStyleSheet(f"color: {colors['icon']}; background: transparent; border: none;")
-        self.title_label.setStyleSheet(f"color: {colors['fg']}; background: transparent; border: none;")
-        self.message_label.setStyleSheet(f"color: {colors['fg']}; background: transparent; border: none;")
+        self.icon_label.setStyleSheet(
+            f"color: {colors['icon']}; background: transparent; border: none;"
+        )
+        self.title_label.setStyleSheet(
+            f"color: {colors['fg']}; background: transparent; border: none;"
+        )
+        self.message_label.setStyleSheet(
+            f"color: {colors['fg']}; background: transparent; border: none;"
+        )
 
     @property
     def severity(self) -> str:
@@ -128,7 +134,14 @@ def create_info_bar(
     mode: str = "light",
 ) -> InfoBar:
     """Factory mirroring the other ``create_*`` component helpers."""
-    bar = InfoBar(severity=severity, title=title, message=message, closable=closable, parent=parent, mode=mode)
+    bar = InfoBar(
+        severity=severity,
+        title=title,
+        message=message,
+        closable=closable,
+        parent=parent,
+        mode=mode,
+    )
     bar.setVisible(False)
     return bar
 

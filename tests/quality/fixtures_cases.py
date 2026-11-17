@@ -38,7 +38,9 @@ def build_case_set(root: Path, *, large: bool = False) -> dict:
 
     # 3-4: same name, different bytes (must NOT group as exact duplicates).
     paths["same_name_a"] = write_bytes(data / "same1" / "report.txt", b"content-alpha")
-    paths["same_name_b"] = write_bytes(data / "same2" / "report.txt", b"content-beta-XXXX")
+    paths["same_name_b"] = write_bytes(
+        data / "same2" / "report.txt", b"content-beta-XXXX"
+    )
 
     # 5-6: empty files.
     paths["empty_a"] = write_bytes(data / "empty_a.bin", b"")
@@ -49,12 +51,18 @@ def build_case_set(root: Path, *, large: bool = False) -> dict:
     paths["samesize_b"] = write_bytes(data / "samesize_b.bin", b"B" * SMALL)
 
     # 9-10: same 4 KiB prefix, different tails (partial-hash collision shape).
-    paths["prefix_a"] = write_bytes(data / "prefix_a.bin", b"P" * 4096 + b"TAIL-ONE-" * 64)
-    paths["prefix_b"] = write_bytes(data / "prefix_b.bin", b"P" * 4096 + b"TAIL-TWO-" * 64)
+    paths["prefix_a"] = write_bytes(
+        data / "prefix_a.bin", b"P" * 4096 + b"TAIL-ONE-" * 64
+    )
+    paths["prefix_b"] = write_bytes(
+        data / "prefix_b.bin", b"P" * 4096 + b"TAIL-TWO-" * 64
+    )
 
     # 11-14: unicode / emoji / case variants.
     paths["korean"] = write_bytes(data / "한글_파일.txt", "한글 내용".encode())
-    paths["korean_dup"] = write_bytes(data / "sub2" / "한글_파일_copy.txt", "한글 내용".encode())
+    paths["korean_dup"] = write_bytes(
+        data / "sub2" / "한글_파일_copy.txt", "한글 내용".encode()
+    )
     paths["emoji"] = write_bytes(data / "emoji_😀.txt", b"emoji-bytes")
     paths["case_a"] = write_bytes(data / "CaseName.TXT", b"case-bytes")
     paths["case_b"] = write_bytes(data / "casename.txt", b"case-bytes")
@@ -120,7 +128,9 @@ def build_case_set(root: Path, *, large: bool = False) -> dict:
         pass
 
     # 26-30: second size grade markers + mixed duplicates.
-    paths["grade_small_marker"] = write_bytes(data / "grade_small.bin", _pattern(3, SMALL))
+    paths["grade_small_marker"] = write_bytes(
+        data / "grade_small.bin", _pattern(3, SMALL)
+    )
     if large or os.environ.get("PYDUP_QUALITY_LARGE", "") == "1":
         big = _pattern(17, LARGE)
         paths["large_a"] = write_bytes(data / "large_a.bin", big)

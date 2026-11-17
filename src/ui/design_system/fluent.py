@@ -61,23 +61,63 @@ FLUENT_SURFACE: dict[str, dict[str, str]] = {
 # WinUI InfoBar severity fills (bg / border / fg / icon glyph).
 INFO_SEVERITY: dict[str, dict[str, dict[str, str]]] = {
     "light": {
-        "info": {"bg": "#F3F3F3", "border": "#E1E1E1", "fg": "#1B1B1B", "icon": "#616161"},
-        "success": {"bg": "#DFF6DD", "border": "#9FD89F", "fg": "#0F7B0F", "icon": "#0F7B0F"},
-        "warning": {"bg": "#FFF4CE", "border": "#E6C34D", "fg": "#7A5D00", "icon": "#9D5D00"},
-        "error": {"bg": "#FDE7E9", "border": "#F1AEB5", "fg": "#C42B1C", "icon": "#C42B1C"},
+        "info": {
+            "bg": "#F3F3F3",
+            "border": "#E1E1E1",
+            "fg": "#1B1B1B",
+            "icon": "#616161",
+        },
+        "success": {
+            "bg": "#DFF6DD",
+            "border": "#9FD89F",
+            "fg": "#0F7B0F",
+            "icon": "#0F7B0F",
+        },
+        "warning": {
+            "bg": "#FFF4CE",
+            "border": "#E6C34D",
+            "fg": "#7A5D00",
+            "icon": "#9D5D00",
+        },
+        "error": {
+            "bg": "#FDE7E9",
+            "border": "#F1AEB5",
+            "fg": "#C42B1C",
+            "icon": "#C42B1C",
+        },
     },
     "dark": {
-        "info": {"bg": "#2B2B2B", "border": "#3D3D3D", "fg": "#FFFFFF", "icon": "#BDBDBD"},
-        "success": {"bg": "#1A3A24", "border": "#2E7D32", "fg": "#6CCB5F", "icon": "#6CCB5F"},
-        "warning": {"bg": "#433519", "border": "#7A6200", "fg": "#F9D423", "icon": "#FCE100"},
-        "error": {"bg": "#442726", "border": "#8C2323", "fg": "#FF99A4", "icon": "#FF99A4"},
+        "info": {
+            "bg": "#2B2B2B",
+            "border": "#3D3D3D",
+            "fg": "#FFFFFF",
+            "icon": "#BDBDBD",
+        },
+        "success": {
+            "bg": "#1A3A24",
+            "border": "#2E7D32",
+            "fg": "#6CCB5F",
+            "icon": "#6CCB5F",
+        },
+        "warning": {
+            "bg": "#433519",
+            "border": "#7A6200",
+            "fg": "#F9D423",
+            "icon": "#FCE100",
+        },
+        "error": {
+            "bg": "#442726",
+            "border": "#8C2323",
+            "fg": "#FF99A4",
+            "icon": "#FF99A4",
+        },
     },
 }
 
 INFO_ICONS: dict[str, str] = {
     "info": "\u2139",
     "success": "\u2713",
-    "warning": "\u26A0",
+    "warning": "\u26a0",
     "error": "\u2715",
 }
 
@@ -100,7 +140,9 @@ def surface_for(mode: str | None = "light") -> dict[str, str]:
     return dict(FLUENT_SURFACE[normalize_mode(mode)])
 
 
-def info_colors(severity: str | None = "info", mode: str | None = "light") -> dict[str, str]:
+def info_colors(
+    severity: str | None = "info", mode: str | None = "light"
+) -> dict[str, str]:
     """InfoBar/toast severity colors (unknown severities fall back to info)."""
     key = severity if severity in VALID_SEVERITIES else "info"
     return dict(INFO_SEVERITY[normalize_mode(mode)][key])

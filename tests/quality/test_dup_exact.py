@@ -61,7 +61,9 @@ def _run_exact_scan(worker, *, byte_compare=False):
             meta = worker._file_meta.get(path)
             if meta:
                 full_candidates.append((path, int(meta[0]), float(meta[1])))
-        full_map = worker._calculate_hashes_parallel(full_candidates, is_quick_scan=False)
+        full_map = worker._calculate_hashes_parallel(
+            full_candidates, is_quick_scan=False
+        )
         for key, paths in full_map.items():
             if len(paths) >= 2:
                 worker._process_final_group(key[1], key[0], paths, final)
@@ -70,9 +72,13 @@ def _run_exact_scan(worker, *, byte_compare=False):
     return final
 
 
-def test_dup01_identical_bytes_grouped_same_name_different_bytes_split(quality_root, worker_factory):
+def test_dup01_identical_bytes_grouped_same_name_different_bytes_split(
+    quality_root, worker_factory
+):
     paths = build_case_set(quality_root)
-    worker = worker_factory([str(quality_root / "data")], quality_root, byte_compare=True)
+    worker = worker_factory(
+        [str(quality_root / "data")], quality_root, byte_compare=True
+    )
 
     final = _run_exact_scan(worker, byte_compare=True)
     groups = group_key_members(final)
@@ -84,12 +90,19 @@ def test_dup01_identical_bytes_grouped_same_name_different_bytes_split(quality_r
 
     # Same name but different bytes must NOT be an exact-duplicate group.
     assert not files_byte_equal(paths["same_name_a"], paths["same_name_b"])
-    assert find_group_containing(groups, paths["same_name_a"], paths["same_name_b"]) is None
+    assert (
+        find_group_containing(groups, paths["same_name_a"], paths["same_name_b"])
+        is None
+    )
 
 
-def test_dup02_empty_same_size_partial_prefix_no_false_positives(quality_root, worker_factory):
+def test_dup02_empty_same_size_partial_prefix_no_false_positives(
+    quality_root, worker_factory
+):
     paths = build_case_set(quality_root)
-    worker = worker_factory([str(quality_root / "data")], quality_root, byte_compare=True)
+    worker = worker_factory(
+        [str(quality_root / "data")], quality_root, byte_compare=True
+    )
 
     final = _run_exact_scan(worker, byte_compare=True)
     groups = group_key_members(final)
@@ -97,7 +110,9 @@ def test_dup02_empty_same_size_partial_prefix_no_false_positives(quality_root, w
     # Same-size different-content pair: oracle says different -> no shared group.
     assert os.path.getsize(paths["samesize_a"]) == os.path.getsize(paths["samesize_b"])
     assert not files_byte_equal(paths["samesize_a"], paths["samesize_b"])
-    assert find_group_containing(groups, paths["samesize_a"], paths["samesize_b"]) is None
+    assert (
+        find_group_containing(groups, paths["samesize_a"], paths["samesize_b"]) is None
+    )
 
     # Same-prefix different-tail pair: must not group even though a 4 KiB
     # partial hash would collide — the final byte comparison is the gate.
@@ -113,7 +128,9 @@ def test_dup02_empty_same_size_partial_prefix_no_false_positives(quality_root, w
         assert os.path.getsize(member) == 0
 
 
-def test_dup02_seeded_hash_collision_resolved_by_byte_compare(quality_root, worker_factory):
+def test_dup02_seeded_hash_collision_resolved_by_byte_compare(
+    quality_root, worker_factory
+):
     """Forged identical digests on different bytes: byte_compare must split.
 
     Seeds a session with the SAME forged FULL digest for two same-size,
@@ -151,21 +168,31 @@ def test_dup02_seeded_hash_collision_resolved_by_byte_compare(quality_root, work
     worker.session_id = session_id
     try:
         byte_final = _run_exact_scan(worker, byte_compare=True)
-        assert find_group_containing(group_key_members(byte_final), str(a), str(b)) is None
+        assert (
+            find_group_containing(group_key_members(byte_final), str(a), str(b)) is None
+        )
     finally:
         worker.session_id = None
 
 
-def test_dup03_hardlink_same_inode_not_double_counted_and_symlink_safe(quality_root, worker_factory):
+def test_dup03_hardlink_same_inode_not_double_counted_and_symlink_safe(
+    quality_root, worker_factory
+):
     paths = build_case_set(quality_root)
     if not paths.get("hardlink_supported"):
         pytest.skip("hardlinks unsupported in this environment")
-    worker = worker_factory([str(quality_root / "data")], quality_root, byte_compare=False)
+    worker = worker_factory(
+        [str(quality_root / "data")], quality_root, byte_compare=False
+    )
 
     final = _run_exact_scan(worker, byte_compare=False)
     groups = group_key_members(final)
 
-    src, link, twin = paths["hardlink_src"], paths["hardlink_link"], paths["hardlink_twin"]
+    src, link, twin = (
+        paths["hardlink_src"],
+        paths["hardlink_link"],
+        paths["hardlink_twin"],
+    )
     for p in (src, link, twin):
         assert_inside_root(p, str(quality_root))
     # Independent oracle: link shares the inode with src.
@@ -187,7 +214,9 @@ def test_dup03_hardlink_same_inode_not_double_counted_and_symlink_safe(quality_r
     assert len(content_group) == 2
     if paths.get("symlink_supported"):
         for member in content_group:
-            assert os.path.realpath(member).startswith(os.path.realpath(str(quality_root / "data")))
+            assert os.path.realpath(member).startswith(
+                os.path.realpath(str(quality_root / "data"))
+            )
 
 
 def test_dup05_stale_fingerprint_detected_reread(quality_root, worker_factory):

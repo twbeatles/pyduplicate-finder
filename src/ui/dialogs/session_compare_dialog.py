@@ -57,7 +57,9 @@ class SessionCompareDialog(QDialog):
         self.cmb_delta_filter.addItem(strings.tr("opt_delta_all"), "")
         self.cmb_delta_filter.addItem(strings.tr("opt_delta_new"), "new")
         self.cmb_delta_filter.addItem(strings.tr("opt_delta_changed"), "changed")
-        self.cmb_delta_filter.addItem(strings.tr("opt_delta_revalidated"), "revalidated")
+        self.cmb_delta_filter.addItem(
+            strings.tr("opt_delta_revalidated"), "revalidated"
+        )
         self.cmb_delta_filter.currentIndexChanged.connect(lambda _i: self._populate())
         filter_row.addWidget(self.cmb_delta_filter)
         filter_row.addStretch()
@@ -73,8 +75,12 @@ class SessionCompareDialog(QDialog):
         )
         header = self.tbl_deltas.horizontalHeader()
         header.setStretchLastSection(True)
-        self.tbl_deltas.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.tbl_deltas.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.tbl_deltas.setSelectionBehavior(
+            QAbstractItemView.SelectionBehavior.SelectRows
+        )
+        self.tbl_deltas.setSelectionMode(
+            QAbstractItemView.SelectionMode.SingleSelection
+        )
         self.tbl_deltas.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         layout.addWidget(self.tbl_deltas, 1)
 
@@ -86,7 +92,9 @@ class SessionCompareDialog(QDialog):
         self.btn_mark_keep.clicked.connect(lambda: self._mark_review("reviewed_keep"))
         button_row.addWidget(self.btn_mark_keep)
         self.btn_mark_delete = QPushButton(strings.tr("ctx_review_delete_later"))
-        self.btn_mark_delete.clicked.connect(lambda: self._mark_review("reviewed_delete_later"))
+        self.btn_mark_delete.clicked.connect(
+            lambda: self._mark_review("reviewed_delete_later")
+        )
         button_row.addWidget(self.btn_mark_delete)
         self.btn_export = QPushButton(strings.tr("btn_export_csv2"))
         self.btn_export.clicked.connect(self._export_csv)
@@ -109,7 +117,11 @@ class SessionCompareDialog(QDialog):
             )
         )
 
-        selected_delta = str(self.cmb_delta_filter.currentData() or "") if hasattr(self, "cmb_delta_filter") else ""
+        selected_delta = (
+            str(self.cmb_delta_filter.currentData() or "")
+            if hasattr(self, "cmb_delta_filter")
+            else ""
+        )
         rows = sorted(
             (
                 (path, delta)
@@ -152,7 +164,12 @@ class SessionCompareDialog(QDialog):
             parent._set_review_state(paths, state)
 
     def _export_csv(self) -> None:
-        path, _ = QFileDialog.getSaveFileName(self, strings.tr("btn_export_csv2"), "session_compare.csv", "CSV Files (*.csv)")
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            strings.tr("btn_export_csv2"),
+            "session_compare.csv",
+            "CSV Files (*.csv)",
+        )
         if not path:
             return
         with open(path, "w", newline="", encoding="utf-8-sig") as f:

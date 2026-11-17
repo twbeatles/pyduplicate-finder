@@ -85,36 +85,52 @@ def build_tools_page(window) -> QWidget:
     q_top = create_filter_row(quarantine_card)
     window.txt_quarantine_search = QLineEdit()
     window.txt_quarantine_search.setPlaceholderText(strings.tr("ph_quarantine_search"))
-    window.txt_quarantine_search.textChanged.connect(lambda _t: window.refresh_quarantine_list())
+    window.txt_quarantine_search.textChanged.connect(
+        lambda _t: window.refresh_quarantine_list()
+    )
     q_top.addWidget(window.txt_quarantine_search, 1)
     window.cmb_quarantine_status = QComboBox()
-    window.cmb_quarantine_status.addItem(strings.tr("opt_status_quarantined"), "quarantined")
+    window.cmb_quarantine_status.addItem(
+        strings.tr("opt_status_quarantined"), "quarantined"
+    )
     window.cmb_quarantine_status.addItem(strings.tr("opt_status_all"), "")
     window.cmb_quarantine_status.addItem(strings.tr("opt_status_restored"), "restored")
     window.cmb_quarantine_status.addItem(strings.tr("opt_status_purged"), "purged")
-    window.cmb_quarantine_status.currentIndexChanged.connect(lambda _i: window.refresh_quarantine_list(reset_page=True))
+    window.cmb_quarantine_status.currentIndexChanged.connect(
+        lambda _i: window.refresh_quarantine_list(reset_page=True)
+    )
     q_top.addWidget(window.cmb_quarantine_status)
     window.btn_quarantine_refresh = QPushButton(strings.tr("btn_refresh"))
-    window.btn_quarantine_refresh.clicked.connect(lambda: window.refresh_quarantine_list(reset_page=True))
+    window.btn_quarantine_refresh.clicked.connect(
+        lambda: window.refresh_quarantine_list(reset_page=True)
+    )
     q_top.addWidget(window.btn_quarantine_refresh)
     quarantine_layout.addLayout(q_top)
 
     q_ranges = create_filter_row(quarantine_card)
     window.txt_quarantine_min_size = QLineEdit()
     window.txt_quarantine_min_size.setPlaceholderText(strings.tr("ph_min_size_bytes"))
-    window.txt_quarantine_min_size.textChanged.connect(lambda _t: window.refresh_quarantine_list(reset_page=True))
+    window.txt_quarantine_min_size.textChanged.connect(
+        lambda _t: window.refresh_quarantine_list(reset_page=True)
+    )
     q_ranges.addWidget(window.txt_quarantine_min_size)
     window.txt_quarantine_max_size = QLineEdit()
     window.txt_quarantine_max_size.setPlaceholderText(strings.tr("ph_max_size_bytes"))
-    window.txt_quarantine_max_size.textChanged.connect(lambda _t: window.refresh_quarantine_list(reset_page=True))
+    window.txt_quarantine_max_size.textChanged.connect(
+        lambda _t: window.refresh_quarantine_list(reset_page=True)
+    )
     q_ranges.addWidget(window.txt_quarantine_max_size)
     window.txt_quarantine_date_from = QLineEdit()
     window.txt_quarantine_date_from.setPlaceholderText(strings.tr("ph_date_from"))
-    window.txt_quarantine_date_from.textChanged.connect(lambda _t: window.refresh_quarantine_list(reset_page=True))
+    window.txt_quarantine_date_from.textChanged.connect(
+        lambda _t: window.refresh_quarantine_list(reset_page=True)
+    )
     q_ranges.addWidget(window.txt_quarantine_date_from)
     window.txt_quarantine_date_to = QLineEdit()
     window.txt_quarantine_date_to.setPlaceholderText(strings.tr("ph_date_to"))
-    window.txt_quarantine_date_to.textChanged.connect(lambda _t: window.refresh_quarantine_list(reset_page=True))
+    window.txt_quarantine_date_to.textChanged.connect(
+        lambda _t: window.refresh_quarantine_list(reset_page=True)
+    )
     q_ranges.addWidget(window.txt_quarantine_date_to)
     quarantine_layout.addLayout(q_ranges)
 
@@ -136,8 +152,12 @@ def build_tools_page(window) -> QWidget:
     fit_column_to_header(window.tbl_quarantine, 1, 110)
     fit_column_to_header(window.tbl_quarantine, 2, 160)
     fit_column_to_header(window.tbl_quarantine, 3, 110)
-    window.tbl_quarantine.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-    window.tbl_quarantine.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+    window.tbl_quarantine.setSelectionBehavior(
+        QAbstractItemView.SelectionBehavior.SelectRows
+    )
+    window.tbl_quarantine.setSelectionMode(
+        QAbstractItemView.SelectionMode.ExtendedSelection
+    )
     window.tbl_quarantine.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
     window.tbl_quarantine.setMinimumHeight(180)
     quarantine_layout.addWidget(window.tbl_quarantine, 1)
@@ -155,7 +175,9 @@ def build_tools_page(window) -> QWidget:
     q_btns.addStretch()
 
     window.btn_quarantine_prev = QPushButton(strings.tr("btn_prev"))
-    window.btn_quarantine_prev.clicked.connect(lambda: window.change_quarantine_page(-1))
+    window.btn_quarantine_prev.clicked.connect(
+        lambda: window.change_quarantine_page(-1)
+    )
     q_btns.addWidget(window.btn_quarantine_prev)
     window.lbl_quarantine_page = QLabel("")
     window.lbl_quarantine_page.setObjectName("filter_count")
@@ -188,7 +210,9 @@ def build_tools_page(window) -> QWidget:
     window.cmb_exemption_kind = QComboBox()
     window.cmb_exemption_kind.addItem(strings.tr("ex_kind_exact_path"), "exact_path")
     window.cmb_exemption_kind.addItem(strings.tr("ex_kind_path_glob"), "path_glob")
-    window.cmb_exemption_kind.addItem(strings.tr("ex_kind_content_hash"), "content_hash")
+    window.cmb_exemption_kind.addItem(
+        strings.tr("ex_kind_content_hash"), "content_hash"
+    )
     ex_form.addWidget(window.cmb_exemption_kind)
 
     window.cmb_exemption_action = QComboBox()
@@ -219,7 +243,9 @@ def build_tools_page(window) -> QWidget:
     ex_top.setSpacing(SPACING_MD)
     window.txt_exemption_search = QLineEdit()
     window.txt_exemption_search.setPlaceholderText(strings.tr("ph_exemption_search"))
-    window.txt_exemption_search.textChanged.connect(lambda _t: window.refresh_exemption_list())
+    window.txt_exemption_search.textChanged.connect(
+        lambda _t: window.refresh_exemption_list()
+    )
     ex_top.addWidget(window.txt_exemption_search, 1)
     window.btn_exemption_refresh = QPushButton(strings.tr("btn_refresh"))
     window.btn_exemption_refresh.clicked.connect(window.refresh_exemption_list)
@@ -249,10 +275,16 @@ def build_tools_page(window) -> QWidget:
     fit_column_to_header(window.tbl_exemptions, 1, 130)
     fit_column_to_header(window.tbl_exemptions, 3, 100)
     fit_column_to_header(window.tbl_exemptions, 5, 150)
-    window.tbl_exemptions.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-    window.tbl_exemptions.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+    window.tbl_exemptions.setSelectionBehavior(
+        QAbstractItemView.SelectionBehavior.SelectRows
+    )
+    window.tbl_exemptions.setSelectionMode(
+        QAbstractItemView.SelectionMode.SingleSelection
+    )
     window.tbl_exemptions.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-    window.tbl_exemptions.itemSelectionChanged.connect(window.on_exemption_selection_changed)
+    window.tbl_exemptions.itemSelectionChanged.connect(
+        window.on_exemption_selection_changed
+    )
     window.tbl_exemptions.setMinimumHeight(150)
     exemption_layout.addWidget(window.tbl_exemptions, 1)
 

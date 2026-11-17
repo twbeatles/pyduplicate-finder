@@ -245,6 +245,7 @@ def test_main_does_not_leave_plain_qcoreapplication_instance(tmp_path, monkeypat
     inst = QCoreApplication.instance()
     assert inst is None or isinstance(inst, QApplication)
 
+
 def test_main_quiet_suppresses_success_stdout(tmp_path, monkeypatch, capsys):
     scan_root = tmp_path / "scan_root"
     scan_root.mkdir()
@@ -349,7 +350,9 @@ def test_parse_args_supports_new_policy_and_compare_flags():
     assert args.respect_exemptions is True
 
 
-def test_cli_unsupported_watch_and_post_cleanup_fail_fast(tmp_path, monkeypatch, capsys):
+def test_cli_unsupported_watch_and_post_cleanup_fail_fast(
+    tmp_path, monkeypatch, capsys
+):
     monkeypatch.setattr(
         "sys.argv",
         [

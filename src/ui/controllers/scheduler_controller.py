@@ -46,12 +46,16 @@ class ScheduledRunContext:
 class SchedulerController:
     @staticmethod
     def _job_name(job: dict | None, fallback: str = "default") -> str:
-        return str((job or {}).get("name") or fallback or "default").strip() or "default"
+        return (
+            str((job or {}).get("name") or fallback or "default").strip() or "default"
+        )
 
     @staticmethod
     def _normalize_for_hash(scan_config: dict) -> str:
         try:
-            return json.dumps(scan_config or {}, ensure_ascii=False, sort_keys=True, default=str)
+            return json.dumps(
+                scan_config or {}, ensure_ascii=False, sort_keys=True, default=str
+            )
         except Exception:
             return "{}"
 
@@ -68,7 +72,9 @@ class SchedulerController:
             parsed = json.loads(text)
             if isinstance(parsed, dict):
                 return dict(parsed)
-            logger.warning("Scheduled scan config is not an object: %r", type(parsed).__name__)
+            logger.warning(
+                "Scheduled scan config is not an object: %r", type(parsed).__name__
+            )
             return {}
         except Exception:
             logger.warning("Failed to parse scheduled scan config_json", exc_info=True)
@@ -131,7 +137,9 @@ class SchedulerController:
             output_dir=str(output_dir or "").strip(),
             output_json=bool(output_json),
             output_csv=bool(output_csv),
-            config_json=json.dumps(scan_config, ensure_ascii=False, sort_keys=True, default=str),
+            config_json=json.dumps(
+                scan_config, ensure_ascii=False, sort_keys=True, default=str
+            ),
             next_run_at=next_ts,
         )
 
@@ -231,7 +239,9 @@ class SchedulerController:
         )
 
     @staticmethod
-    def create_job_run(*, cache_manager, session_id: int | None, job_name: str = "default") -> int:
+    def create_job_run(
+        *, cache_manager, session_id: int | None, job_name: str = "default"
+    ) -> int:
         return int(
             cache_manager.create_scan_job_run(
                 str(job_name or "default"),

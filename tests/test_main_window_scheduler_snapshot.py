@@ -38,9 +38,17 @@ def test_folder_role_table_round_trips_current_config(tmp_path, monkeypatch, qap
         cfg = w._get_current_config()
 
         assert cfg["folders"] == [str(primary), str(secondary)]
-        assert cfg["folder_roles"] == {str(primary): "primary", str(secondary): "secondary"}
+        assert cfg["folder_roles"] == {
+            str(primary): "primary",
+            str(secondary): "secondary",
+        }
 
-        w._apply_config({"folders": [str(secondary), str(primary)], "folder_roles": {str(primary): "primary"}})
+        w._apply_config(
+            {
+                "folders": [str(secondary), str(primary)],
+                "folder_roles": {str(primary): "primary"},
+            }
+        )
         cfg = w._get_current_config()
         assert cfg["folders"] == [str(secondary), str(primary)]
         assert cfg["folder_roles"] == {str(primary): "primary"}
@@ -121,7 +129,9 @@ def test_scheduler_tick_uses_snapshot_config_not_ui_state(tmp_path, monkeypatch,
         w.close()
 
 
-def test_scheduler_tick_skips_when_snapshot_folders_all_missing(tmp_path, monkeypatch, qapp):
+def test_scheduler_tick_skips_when_snapshot_folders_all_missing(
+    tmp_path, monkeypatch, qapp
+):
     w = _setup_window(tmp_path, monkeypatch)
     try:
         missing = tmp_path / "missing_only"
@@ -152,10 +162,14 @@ def test_scheduler_tick_skips_when_snapshot_folders_all_missing(tmp_path, monkey
         def fake_skip(*, cache_manager, cfg, now_ts=None):
             called["n"] += 1
 
-        monkeypatch.setattr(w.scheduler_controller, "record_skip_no_valid_folders", fake_skip)
+        monkeypatch.setattr(
+            w.scheduler_controller, "record_skip_no_valid_folders", fake_skip
+        )
 
         def fail_start_scan(**_kwargs):
-            raise AssertionError("start_scan should not be called when all snapshot folders are missing")
+            raise AssertionError(
+                "start_scan should not be called when all snapshot folders are missing"
+            )
 
         monkeypatch.setattr(w, "start_scan", fail_start_scan)
 
@@ -167,7 +181,9 @@ def test_scheduler_tick_skips_when_snapshot_folders_all_missing(tmp_path, monkey
         w.close()
 
 
-def test_finish_scheduled_run_marks_partial_and_records_message_on_export_failure(tmp_path, monkeypatch, qapp):
+def test_finish_scheduled_run_marks_partial_and_records_message_on_export_failure(
+    tmp_path, monkeypatch, qapp
+):
     w = _setup_window(tmp_path, monkeypatch)
     try:
         captured = {}

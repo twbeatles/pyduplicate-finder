@@ -47,7 +47,9 @@ class CacheExemptionMixin(CacheManagerHost):
             logger.exception("List scan exemptions error")
         return out
 
-    def add_scan_exemption(self, *, kind: str, value: str, action: str, note: str = "") -> int:
+    def add_scan_exemption(
+        self, *, kind: str, value: str, action: str, note: str = ""
+    ) -> int:
         if not kind or not value or not action:
             return 0
         try:
@@ -82,7 +84,9 @@ class CacheExemptionMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             with conn:
-                conn.execute("DELETE FROM scan_exemptions WHERE id=?", (int(exemption_id),))
+                conn.execute(
+                    "DELETE FROM scan_exemptions WHERE id=?", (int(exemption_id),)
+                )
         except Exception:
             logger.exception("Delete scan exemption error")
 

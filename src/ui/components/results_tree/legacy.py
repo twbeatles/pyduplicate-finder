@@ -163,7 +163,14 @@ class ResultsTreeWidget(QTreeWidget):
                 item.setBackground(col, QBrush(bg_color))
                 item.setForeground(col, QBrush(fg_color))
 
-    def populate(self, results, selected_paths=None, file_meta=None, existence_map=None, baseline_delta_map=None):
+    def populate(
+        self,
+        results,
+        selected_paths=None,
+        file_meta=None,
+        existence_map=None,
+        baseline_delta_map=None,
+    ):
         self._populate_timer.stop()
         self.clear()
         if not results:
@@ -231,7 +238,9 @@ class ResultsTreeWidget(QTreeWidget):
         if keep_name:
             suffix_parts.append(strings.tr("label_keep").format(name=keep_name))
         if checked > 0 and reclaim > 0:
-            suffix_parts.append(strings.tr("label_reclaim").format(size=self._format_reclaim(reclaim)))
+            suffix_parts.append(
+                strings.tr("label_reclaim").format(size=self._format_reclaim(reclaim))
+            )
         if missing > 0:
             suffix_parts.append(strings.tr("badge_missing_count").format(count=missing))
 
@@ -269,7 +278,10 @@ class ResultsTreeWidget(QTreeWidget):
     def _add_group_item(self, key, paths):
         group_info = classify_result_group(key)
         is_name_only = group_info.group_type == GROUP_TYPE_NAME_ONLY
-        is_similar = group_info.group_type in (GROUP_TYPE_SIMILAR_IMAGE, GROUP_TYPE_SIMILAR_DOCUMENT)
+        is_similar = group_info.group_type in (
+            GROUP_TYPE_SIMILAR_IMAGE,
+            GROUP_TYPE_SIMILAR_DOCUMENT,
+        )
         is_folder_dup = group_info.group_type == GROUP_TYPE_FOLDER_DUP
         is_byte_compare = group_info.has_byte_compare
         hash_str = group_info.label
@@ -283,7 +295,12 @@ class ResultsTreeWidget(QTreeWidget):
         size_from_key = group_info.size_from_key
 
         sizes = []
-        if size_from_key is not None and not is_name_only and not is_similar and not is_folder_dup:
+        if (
+            size_from_key is not None
+            and not is_name_only
+            and not is_similar
+            and not is_folder_dup
+        ):
             sizes = [int(size_from_key)] * len(paths)
             size_str = self._format_size(int(size_from_key))
         else:
@@ -315,7 +332,11 @@ class ResultsTreeWidget(QTreeWidget):
         if is_folder_dup:
             label_group = strings.tr("term_folder_group")
         else:
-            label_group = strings.tr("term_name_group") if is_name_only else strings.tr("term_duplicate_group")
+            label_group = (
+                strings.tr("term_name_group")
+                if is_name_only
+                else strings.tr("term_duplicate_group")
+            )
         label_files = strings.tr("term_files")
 
         if is_name_only or is_similar:
@@ -355,10 +376,20 @@ class ResultsTreeWidget(QTreeWidget):
                 if len(key) > 3 and isinstance(key[3], int):
                     folder_file_count = int(key[3] or 0)
             size_tag = self._format_size(bytes_total) if bytes_total > 0 else "N/A"
-            count_tag = f"{folder_file_count} {label_files}" if folder_file_count > 0 else f"{len(paths)} {label_files}"
-            group_item.setText(0, f"[GROUP] {label_group} ({len(paths)} dirs / {count_tag} / {size_tag}){badge_text}")
+            count_tag = (
+                f"{folder_file_count} {label_files}"
+                if folder_file_count > 0
+                else f"{len(paths)} {label_files}"
+            )
+            group_item.setText(
+                0,
+                f"[GROUP] {label_group} ({len(paths)} dirs / {count_tag} / {size_tag}){badge_text}",
+            )
         else:
-            group_item.setText(0, f"[GROUP] {label_group} ({len(paths)} {label_files}) / {hash_disp}{suffix}{badge_text}")
+            group_item.setText(
+                0,
+                f"[GROUP] {label_group} ({len(paths)} {label_files}) / {hash_disp}{suffix}{badge_text}",
+            )
         group_item.setText(1, size_str)
         group_item.setData(0, _ROLE_GROUP_BASE_LABEL, group_item.text(0))
 
@@ -402,7 +433,9 @@ class ResultsTreeWidget(QTreeWidget):
             child.setToolTip(0, p)
 
             file_size = sizes[idx] if idx < len(sizes) else None
-            child.setText(1, self._format_size(file_size) if file_size is not None else "N/A")
+            child.setText(
+                1, self._format_size(file_size) if file_size is not None else "N/A"
+            )
             child.setData(1, _ROLE_SIZE_BYTES, int(file_size or 0))
             child.setText(3, os.path.splitext(p)[1].upper())
 
@@ -454,7 +487,9 @@ class ResultsTreeWidget(QTreeWidget):
         old_checked = set(self._checked_paths)
 
         checked = set()
-        iterator = QTreeWidgetItemIterator(self, QTreeWidgetItemIterator.IteratorFlag.Checked)
+        iterator = QTreeWidgetItemIterator(
+            self, QTreeWidgetItemIterator.IteratorFlag.Checked
+        )
         while iterator.value():
             item = iterator.value()
             path = item.data(0, _ROLE_PATH)
@@ -562,7 +597,9 @@ class ResultsTreeWidget(QTreeWidget):
                 total_files += 1
                 lower_path = str(item.data(0, _ROLE_LOWER_PATH) or "")
                 delta = str(item.data(0, _ROLE_DELTA) or "").lower()
-                matched = ((not query) or (query in lower_path)) and ((not normalized_delta) or (delta == normalized_delta))
+                matched = ((not query) or (query in lower_path)) and (
+                    (not normalized_delta) or (delta == normalized_delta)
+                )
                 item.setHidden(not matched)
                 if matched:
                     group_visible = True
@@ -612,7 +649,9 @@ class ResultsTreeWidget(QTreeWidget):
 
         self._group_states = states
 
-    def _update_group_state_on_item_toggle(self, group_item: QTreeWidgetItem, item: QTreeWidgetItem) -> None:
+    def _update_group_state_on_item_toggle(
+        self, group_item: QTreeWidgetItem, item: QTreeWidgetItem
+    ) -> None:
         gid = int(group_item.data(0, _ROLE_GROUP_ID) or 0)
         if gid <= 0:
             return
@@ -627,7 +666,9 @@ class ResultsTreeWidget(QTreeWidget):
         size = int(item.data(1, _ROLE_SIZE_BYTES) or 0)
         if item.checkState(0) == Qt.CheckState.Checked:
             state["unchecked_paths"].discard(path)
-            state["checked"] = min(int(state.get("total") or 0), int(state.get("checked") or 0) + 1)
+            state["checked"] = min(
+                int(state.get("total") or 0), int(state.get("checked") or 0) + 1
+            )
             state["reclaim"] = int(state.get("reclaim") or 0) + size
         else:
             state["unchecked_paths"].add(path)

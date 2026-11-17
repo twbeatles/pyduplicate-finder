@@ -42,7 +42,9 @@ def classify_result_group(key) -> ResultGroupInfo:
     label = ""
     size_from_key = None
     bytes_reclaim_est = 0
-    has_byte_compare = any(isinstance(part, str) and part.startswith("byte_") for part in parts)
+    has_byte_compare = any(
+        isinstance(part, str) and part.startswith("byte_") for part in parts
+    )
 
     for part in parts:
         if isinstance(part, int):

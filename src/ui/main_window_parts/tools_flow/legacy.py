@@ -21,11 +21,11 @@ from src.utils.i18n import strings
 
 logger = logging.getLogger(__name__)
 
+
 def _mw():
     import src.ui.main_window as main_window_module
 
     return main_window_module
-
 
 
 class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
@@ -35,7 +35,9 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
         try:
             conn = self.cache_manager._get_conn()
             cur = conn.cursor()
-            cur.execute("SELECT COUNT(*), SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) FROM scan_sessions")
+            cur.execute(
+                "SELECT COUNT(*), SUM(CASE WHEN status='completed' THEN 1 ELSE 0 END) FROM scan_sessions"
+            )
             total_sessions, completed_sessions = cur.fetchone() or (0, 0)
             cur.execute(
                 """
@@ -67,10 +69,14 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             logger.exception("Failed to refresh insights page")
             return
 
-        self.lbl_insight_scans_value.setText(f"{int(completed_sessions or 0)}/{int(total_sessions or 0)}")
+        self.lbl_insight_scans_value.setText(
+            f"{int(completed_sessions or 0)}/{int(total_sessions or 0)}"
+        )
         self.lbl_insight_savings_value.setText(self.format_size(int(saved_bytes or 0)))
         sample_size = max(1, int(fail_sample or 0))
-        self.lbl_insight_fail_rate_value.setText(f"{(int(fail_count or 0) / sample_size) * 100:.0f}%")
+        self.lbl_insight_fail_rate_value.setText(
+            f"{(int(fail_count or 0) / sample_size) * 100:.0f}%"
+        )
         self.lbl_insight_quarantine_value.setText(
             f"{int(quarantine_count or 0)} / {self.format_size(int(quarantine_bytes or 0))}"
         )
@@ -79,37 +85,75 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             self.tbl_insight_sessions.setRowCount(len(session_rows))
             for row_idx, row in enumerate(session_rows):
                 updated = float(row[1] or 0.0)
-                dt = datetime.fromtimestamp(updated).strftime("%Y-%m-%d %H:%M") if updated else "-"
-                self.tbl_insight_sessions.setItem(row_idx, 0, QTableWidgetItem(str(int(row[0] or 0))))
+                dt = (
+                    datetime.fromtimestamp(updated).strftime("%Y-%m-%d %H:%M")
+                    if updated
+                    else "-"
+                )
+                self.tbl_insight_sessions.setItem(
+                    row_idx, 0, QTableWidgetItem(str(int(row[0] or 0)))
+                )
                 self.tbl_insight_sessions.setItem(row_idx, 1, QTableWidgetItem(dt))
-                self.tbl_insight_sessions.setItem(row_idx, 2, QTableWidgetItem(str(row[2] or "")))
-                self.tbl_insight_sessions.setItem(row_idx, 3, QTableWidgetItem(str(int(row[4] or 0))))
+                self.tbl_insight_sessions.setItem(
+                    row_idx, 2, QTableWidgetItem(str(row[2] or ""))
+                )
+                self.tbl_insight_sessions.setItem(
+                    row_idx, 3, QTableWidgetItem(str(int(row[4] or 0)))
+                )
                 fields = parse_structured_history_message(str(row[3] or ""))
-                self.tbl_insight_sessions.setItem(row_idx, 4, QTableWidgetItem(fields.get("watch_events", "")))
-                self.tbl_insight_sessions.setItem(row_idx, 5, QTableWidgetItem(str(row[3] or "")))
+                self.tbl_insight_sessions.setItem(
+                    row_idx, 4, QTableWidgetItem(fields.get("watch_events", ""))
+                )
+                self.tbl_insight_sessions.setItem(
+                    row_idx, 5, QTableWidgetItem(str(row[3] or ""))
+                )
 
         if hasattr(self, "tbl_insight_jobs"):
             runs = self.cache_manager.list_scan_job_runs(limit=10)
             self.tbl_insight_jobs.setRowCount(len(runs))
             for row_idx, run in enumerate(runs):
                 started = float(run.get("started_at") or 0.0)
-                dt = datetime.fromtimestamp(started).strftime("%Y-%m-%d %H:%M") if started else "-"
+                dt = (
+                    datetime.fromtimestamp(started).strftime("%Y-%m-%d %H:%M")
+                    if started
+                    else "-"
+                )
                 self.tbl_insight_jobs.setItem(row_idx, 0, QTableWidgetItem(dt))
-                self.tbl_insight_jobs.setItem(row_idx, 1, QTableWidgetItem(str(run.get("job_name") or "")))
-                self.tbl_insight_jobs.setItem(row_idx, 2, QTableWidgetItem(str(run.get("status") or "")))
-                self.tbl_insight_jobs.setItem(row_idx, 3, QTableWidgetItem(str(int(run.get("groups_count") or 0))))
-                self.tbl_insight_jobs.setItem(row_idx, 4, QTableWidgetItem(str(int(run.get("files_count") or 0))))
+                self.tbl_insight_jobs.setItem(
+                    row_idx, 1, QTableWidgetItem(str(run.get("job_name") or ""))
+                )
+                self.tbl_insight_jobs.setItem(
+                    row_idx, 2, QTableWidgetItem(str(run.get("status") or ""))
+                )
+                self.tbl_insight_jobs.setItem(
+                    row_idx, 3, QTableWidgetItem(str(int(run.get("groups_count") or 0)))
+                )
+                self.tbl_insight_jobs.setItem(
+                    row_idx, 4, QTableWidgetItem(str(int(run.get("files_count") or 0)))
+                )
                 fields = parse_structured_history_message(str(run.get("message") or ""))
-                self.tbl_insight_jobs.setItem(row_idx, 5, QTableWidgetItem(fields.get("missing_folders", "")))
-                self.tbl_insight_jobs.setItem(row_idx, 6, QTableWidgetItem(fields.get("export_failed", "")))
-                self.tbl_insight_jobs.setItem(row_idx, 7, QTableWidgetItem(fields.get("watch_events", "")))
-                self.tbl_insight_jobs.setItem(row_idx, 8, QTableWidgetItem(str(run.get("message") or "")))
+                self.tbl_insight_jobs.setItem(
+                    row_idx, 5, QTableWidgetItem(fields.get("missing_folders", ""))
+                )
+                self.tbl_insight_jobs.setItem(
+                    row_idx, 6, QTableWidgetItem(fields.get("export_failed", ""))
+                )
+                self.tbl_insight_jobs.setItem(
+                    row_idx, 7, QTableWidgetItem(fields.get("watch_events", ""))
+                )
+                self.tbl_insight_jobs.setItem(
+                    row_idx, 8, QTableWidgetItem(str(run.get("message") or ""))
+                )
 
     def perform_post_cleanup_empty_dirs(self: Any, removed_paths):
         if not removed_paths:
             return
         try:
-            enabled = bool(self.chk_post_cleanup_empty_dirs.isChecked()) if hasattr(self, "chk_post_cleanup_empty_dirs") else False
+            enabled = (
+                bool(self.chk_post_cleanup_empty_dirs.isChecked())
+                if hasattr(self, "chk_post_cleanup_empty_dirs")
+                else False
+            )
         except Exception:
             enabled = False
         if not enabled:
@@ -128,11 +172,21 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
                 {"paths": list(removed_paths or []), "count": len(deleted)},
                 status="running",
             )
-            batch = [(path, "deleted_empty_dir", "ok", "", None, None, "") for path in deleted]
-            batch.extend((path, "deleted_empty_dir", "fail", reason, None, None, "") for path, reason in failed)
+            batch = [
+                (path, "deleted_empty_dir", "ok", "", None, None, "")
+                for path in deleted
+            ]
+            batch.extend(
+                (path, "deleted_empty_dir", "fail", reason, None, None, "")
+                for path, reason in failed
+            )
             if op_id and batch:
                 self.cache_manager.append_operation_items(op_id, batch)
-                final_status = "partial" if failed and deleted else ("failed" if failed else "completed")
+                final_status = (
+                    "partial"
+                    if failed and deleted
+                    else ("failed" if failed else "completed")
+                )
                 self.cache_manager.finish_operation(
                     op_id,
                     final_status,
@@ -158,31 +212,60 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
     def _apply_quarantine_retention(self: Any):
         """Best-effort retention policy application."""
         try:
-            if hasattr(self, "chk_quarantine_enabled") and not self.chk_quarantine_enabled.isChecked():
+            if (
+                hasattr(self, "chk_quarantine_enabled")
+                and not self.chk_quarantine_enabled.isChecked()
+            ):
                 return
             days = self._to_int(self.settings.value("quarantine/max_days", 30), 30)
-            max_bytes = self._to_int(self.settings.value("quarantine/max_bytes", 10 * 1024 * 1024 * 1024), 10 * 1024 * 1024 * 1024)
-            purged = self.quarantine_manager.apply_retention(max_days=days, max_bytes=max_bytes)
+            max_bytes = self._to_int(
+                self.settings.value("quarantine/max_bytes", 10 * 1024 * 1024 * 1024),
+                10 * 1024 * 1024 * 1024,
+            )
+            purged = self.quarantine_manager.apply_retention(
+                max_days=days, max_bytes=max_bytes
+            )
             # Log retention purges as a purge operation (additive; no-op if DB insert fails).
             if purged:
                 try:
-                    op_id = self.cache_manager.create_operation("purge", {"retention": True, "count": len(purged)}, status="completed")
+                    op_id = self.cache_manager.create_operation(
+                        "purge",
+                        {"retention": True, "count": len(purged)},
+                        status="completed",
+                    )
                     batch = []
                     for item_id in purged:
                         it = self.cache_manager.get_quarantine_item(int(item_id)) or {}
-                        batch.append((it.get("orig_path") or "", "purged", "ok", "retention", it.get("size"), it.get("mtime"), it.get("quarantine_path") or ""))
+                        batch.append(
+                            (
+                                it.get("orig_path") or "",
+                                "purged",
+                                "ok",
+                                "retention",
+                                it.get("size"),
+                                it.get("mtime"),
+                                it.get("quarantine_path") or "",
+                            )
+                        )
                     if op_id and batch:
                         self.cache_manager.append_operation_items(op_id, batch)
-                        self.cache_manager.finish_operation(op_id, "completed", f"Retention purged {len(purged)}", 0, 0)
+                        self.cache_manager.finish_operation(
+                            op_id, "completed", f"Retention purged {len(purged)}", 0, 0
+                        )
                 except Exception:
                     pass
             if purged and hasattr(self, "toast_manager") and self.toast_manager:
-                self.toast_manager.info(strings.tr("msg_quarantine_purged").format(len(purged)), duration=2500)
+                self.toast_manager.info(
+                    strings.tr("msg_quarantine_purged").format(len(purged)),
+                    duration=2500,
+                )
         except Exception:
             pass
 
     def choose_quarantine_folder(self: Any):
-        path = QFileDialog.getExistingDirectory(self, strings.tr("btn_choose_folder"), "")
+        path = QFileDialog.getExistingDirectory(
+            self, strings.tr("btn_choose_folder"), ""
+        )
         if not path:
             return
         self.txt_quarantine_path.setText(path)
@@ -203,7 +286,9 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             self._apply_quarantine_retention()
             self.refresh_quarantine_list()
             if hasattr(self, "toast_manager") and self.toast_manager:
-                self.toast_manager.info(strings.tr("msg_settings_applied"), duration=2000)
+                self.toast_manager.info(
+                    strings.tr("msg_settings_applied"), duration=2000
+                )
         except Exception as e:
             _mw().QMessageBox.warning(self, strings.tr("app_title"), str(e))
 
@@ -233,14 +318,26 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
         self.tbl_exemptions.setRowCount(len(items))
         for row_idx, item in enumerate(items):
             created = float(item.get("created_at") or 0.0)
-            dt = datetime.fromtimestamp(created).strftime("%Y-%m-%d %H:%M") if created else "-"
+            dt = (
+                datetime.fromtimestamp(created).strftime("%Y-%m-%d %H:%M")
+                if created
+                else "-"
+            )
             id_item = QTableWidgetItem(str(int(item.get("id") or 0)))
             id_item.setData(Qt.ItemDataRole.UserRole, dict(item))
             self.tbl_exemptions.setItem(row_idx, 0, id_item)
-            self.tbl_exemptions.setItem(row_idx, 1, QTableWidgetItem(str(item.get("kind") or "")))
-            self.tbl_exemptions.setItem(row_idx, 2, QTableWidgetItem(str(item.get("value") or "")))
-            self.tbl_exemptions.setItem(row_idx, 3, QTableWidgetItem(str(item.get("action") or "")))
-            self.tbl_exemptions.setItem(row_idx, 4, QTableWidgetItem(str(item.get("note") or "")))
+            self.tbl_exemptions.setItem(
+                row_idx, 1, QTableWidgetItem(str(item.get("kind") or ""))
+            )
+            self.tbl_exemptions.setItem(
+                row_idx, 2, QTableWidgetItem(str(item.get("value") or ""))
+            )
+            self.tbl_exemptions.setItem(
+                row_idx, 3, QTableWidgetItem(str(item.get("action") or ""))
+            )
+            self.tbl_exemptions.setItem(
+                row_idx, 4, QTableWidgetItem(str(item.get("note") or ""))
+            )
             self.tbl_exemptions.setItem(row_idx, 5, QTableWidgetItem(dt))
 
     def _selected_exemption_row(self: Any) -> dict:
@@ -274,9 +371,13 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             value = str(self.txt_exemption_value.text() or "").strip()
             note = str(self.txt_exemption_note.text() or "").strip()
             if not kind or not action or not value:
-                _mw().QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_no_items"))
+                _mw().QMessageBox.information(
+                    self, strings.tr("app_title"), strings.tr("msg_no_items")
+                )
                 return
-            self.cache_manager.add_scan_exemption(kind=kind, value=value, action=action, note=note)
+            self.cache_manager.add_scan_exemption(
+                kind=kind, value=value, action=action, note=note
+            )
             self.refresh_exemption_list()
             if hasattr(self, "toast_manager") and self.toast_manager:
                 self.toast_manager.info(strings.tr("msg_rules_saved"), duration=1800)
@@ -290,10 +391,14 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
         self.cache_manager.delete_scan_exemption(int(item.get("id") or 0))
         self.refresh_exemption_list()
 
-    def _save_scan_exemption_rule(self: Any, *, kind: str, value: str, action: str, note: str = ""):
+    def _save_scan_exemption_rule(
+        self: Any, *, kind: str, value: str, action: str, note: str = ""
+    ):
         if not kind or not value or not action:
             return
-        self.cache_manager.add_scan_exemption(kind=kind, value=value, action=action, note=note)
+        self.cache_manager.add_scan_exemption(
+            kind=kind, value=value, action=action, note=note
+        )
         try:
             self.refresh_exemption_list()
         except Exception:
@@ -307,7 +412,9 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             self.selection_rules_json = dlg.get_rules()
             self.selection_rules = parse_rules(self.selection_rules_json)
             try:
-                self.settings.setValue("rules/selection_json", json.dumps(self.selection_rules_json))
+                self.settings.setValue(
+                    "rules/selection_json", json.dumps(self.selection_rules_json)
+                )
             except Exception:
                 pass
             if hasattr(self, "toast_manager") and self.toast_manager:
@@ -360,8 +467,12 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
         created_from = None
         created_to = None
         try:
-            created_from = self._parse_quarantine_date(str(self.txt_quarantine_date_from.text() or ""))
-            created_to = self._parse_quarantine_date(str(self.txt_quarantine_date_to.text() or ""), end_of_day=True)
+            created_from = self._parse_quarantine_date(
+                str(self.txt_quarantine_date_from.text() or "")
+            )
+            created_to = self._parse_quarantine_date(
+                str(self.txt_quarantine_date_to.text() or ""), end_of_day=True
+            )
         except Exception:
             pass
         page_size = 50
@@ -384,7 +495,11 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
         for r, it in enumerate(items):
             item_id = int(it.get("id") or 0)
             created = it.get("created_at") or 0
-            dt = datetime.fromtimestamp(float(created)).strftime("%Y-%m-%d %H:%M") if created else "-"
+            dt = (
+                datetime.fromtimestamp(float(created)).strftime("%Y-%m-%d %H:%M")
+                if created
+                else "-"
+            )
 
             i0 = QTableWidgetItem(it.get("orig_path") or "")
             i0.setData(Qt.ItemDataRole.UserRole, item_id)
@@ -457,7 +572,9 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
         self._start_operation(Operation("purge", options={"item_ids": item_ids}))
 
     def purge_all_quarantine(self: Any):
-        items = self.cache_manager.list_quarantine_items(limit=5000, offset=0, status_filter="quarantined")
+        items = self.cache_manager.list_quarantine_items(
+            limit=5000, offset=0, status_filter="quarantined"
+        )
         item_ids = [int(i.get("id") or 0) for i in items if i]
         if not item_ids:
             return
@@ -487,7 +604,11 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
         for r, op in enumerate(ops):
             op_id = int(op.get("id") or 0)
             created = op.get("created_at") or 0
-            dt = datetime.fromtimestamp(float(created)).strftime("%Y-%m-%d %H:%M") if created else "-"
+            dt = (
+                datetime.fromtimestamp(float(created)).strftime("%Y-%m-%d %H:%M")
+                if created
+                else "-"
+            )
 
             i0 = QTableWidgetItem(str(op_id))
             try:
@@ -521,7 +642,9 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             return
         dlg = OperationLogDialog(self.cache_manager, op, self)
         if str(op.get("op_type") or "") == "hardlink_consolidate":
-            dlg.btn_undo_hardlink.clicked.connect(lambda: self._undo_hardlink_from_operation(op, dlg))
+            dlg.btn_undo_hardlink.clicked.connect(
+                lambda: self._undo_hardlink_from_operation(op, dlg)
+            )
         if dlg.exec():
             payload = getattr(dlg, "retry_payload", None)
             if payload and isinstance(payload, dict):
@@ -548,7 +671,9 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
                 item_ids.append(int(qitem.get("id") or 0))
         item_ids = [i for i in item_ids if i]
         if not item_ids or not canonical:
-            _mw().QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_no_items"))
+            _mw().QMessageBox.information(
+                self, strings.tr("app_title"), strings.tr("msg_no_items")
+            )
             return
 
         qitems = [self.cache_manager.get_quarantine_item(i) for i in item_ids]
@@ -561,7 +686,12 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             return
         if not dlg_pf.can_proceed:
             return
-        self._start_operation(Operation("restore", options={"item_ids": item_ids, "allow_replace_hardlink_to": canonical}))
+        self._start_operation(
+            Operation(
+                "restore",
+                options={"item_ids": item_ids, "allow_replace_hardlink_to": canonical},
+            )
+        )
         try:
             dlg.close()
         except Exception:
@@ -572,7 +702,9 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             return
         rules = self.selection_rules or []
         if not rules:
-            _mw().QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_no_rules"))
+            _mw().QMessageBox.information(
+                self, strings.tr("app_title"), strings.tr("msg_no_rules")
+            )
             return
 
         root = self.tree_widget.invisibleRootItem()
@@ -581,7 +713,9 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             for i in range(root.childCount()):
                 group = root.child(i)
                 entries = [e for e, _ in self._group_entries_with_items(group)]
-                decision = self.results_controller.build_selection_decision(entries, strategy="smart", rules=rules)
+                decision = self.results_controller.build_selection_decision(
+                    entries, strategy="smart", rules=rules
+                )
                 keep_set = set(decision.keep_set or [])
                 self._remember_selection_reasons(decision)
                 for j in range(group.childCount()):
@@ -589,7 +723,12 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
                     p = child.data(0, Qt.ItemDataRole.UserRole)
                     if not p:
                         continue
-                    child.setCheckState(0, Qt.CheckState.Unchecked if p in keep_set else Qt.CheckState.Checked)
+                    child.setCheckState(
+                        0,
+                        Qt.CheckState.Unchecked
+                        if p in keep_set
+                        else Qt.CheckState.Checked,
+                    )
         finally:
             self.tree_widget.end_bulk_check_update()
 
@@ -606,7 +745,9 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
         except Exception:
             enabled = False
         if not enabled:
-            _mw().QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_hardlink_disabled"))
+            _mw().QMessageBox.information(
+                self, strings.tr("app_title"), strings.tr("msg_hardlink_disabled")
+            )
             return
 
         root = self.tree_widget.invisibleRootItem()
@@ -642,10 +783,17 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
                 dlg = PreflightDialog(rep, self)
                 dlg.exec()
                 return
-            ops.append(Operation("hardlink_consolidate", options={"canonical": canonical, "targets": targets}))
+            ops.append(
+                Operation(
+                    "hardlink_consolidate",
+                    options={"canonical": canonical, "targets": targets},
+                )
+            )
 
         if not ops:
-            _mw().QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_no_items"))
+            _mw().QMessageBox.information(
+                self, strings.tr("app_title"), strings.tr("msg_no_items")
+            )
             return
 
         # Show an aggregate preflight dialog if there are warnings.
@@ -671,7 +819,9 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
         self.operation_flow_controller.start_next_operation(self)
 
     def _start_operation(self: Any, op: Operation, allow_queue_continue: bool = False):
-        self.operation_flow_controller.start_operation(self, op, allow_queue_continue=allow_queue_continue)
+        self.operation_flow_controller.start_operation(
+            self, op, allow_queue_continue=allow_queue_continue
+        )
 
     def _cancel_operation(self: Any):
         self.operation_flow_controller.cancel_operation(self)

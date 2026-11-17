@@ -20,9 +20,13 @@ def _similarity_threshold_type(raw: str) -> float:
     try:
         value = float(raw)
     except Exception as exc:
-        raise argparse.ArgumentTypeError("similarity-threshold must be a float between 0.0 and 1.0") from exc
+        raise argparse.ArgumentTypeError(
+            "similarity-threshold must be a float between 0.0 and 1.0"
+        ) from exc
     if value < 0.0 or value > 1.0:
-        raise argparse.ArgumentTypeError("similarity-threshold must be within [0.0, 1.0]")
+        raise argparse.ArgumentTypeError(
+            "similarity-threshold must be within [0.0, 1.0]"
+        )
     return value
 
 
@@ -34,7 +38,9 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("folders", nargs="+", help="Folders to scan")
     p.add_argument("--lang", choices=["ko", "en"], default="en")
 
-    p.add_argument("--extensions", default="", help="Comma-separated extensions, e.g. jpg,png,pdf")
+    p.add_argument(
+        "--extensions", default="", help="Comma-separated extensions, e.g. jpg,png,pdf"
+    )
     p.add_argument("--min-size-kb", type=int, default=0)
 
     p.add_argument("--same-name", action="store_true")
@@ -47,28 +53,51 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--detect-folder-dup", action="store_true")
     p.add_argument("--incremental-rescan", action="store_true")
     p.add_argument("--baseline-session", type=int, default=0)
-    p.add_argument("--similarity-threshold", type=_similarity_threshold_type, default=0.9)
+    p.add_argument(
+        "--similarity-threshold", type=_similarity_threshold_type, default=0.9
+    )
     p.add_argument("--document-threshold", type=_similarity_threshold_type, default=0.9)
     p.add_argument("--strict-mode", action="store_true")
     p.add_argument("--strict-max-errors", type=int, default=0)
     p.add_argument(
         "--selection-policy",
-        choices=["smart", "oldest", "newest", "path_shortest", "extension_priority", "primary_keep"],
+        choices=[
+            "smart",
+            "oldest",
+            "newest",
+            "path_shortest",
+            "extension_priority",
+            "primary_keep",
+        ],
         default="smart",
     )
     p.add_argument("--compare-mode", choices=["none", "collections"], default="none")
     p.add_argument("--watch", action="store_true")
     p.add_argument("--respect-exemptions", action="store_true")
     p.add_argument("--post-cleanup-empty-dirs", action="store_true")
-    p.add_argument("--collection-a", action="append", default=[], help="Primary collection folder (repeatable)")
-    p.add_argument("--collection-b", action="append", default=[], help="Secondary collection folder (repeatable)")
+    p.add_argument(
+        "--collection-a",
+        action="append",
+        default=[],
+        help="Primary collection folder (repeatable)",
+    )
+    p.add_argument(
+        "--collection-b",
+        action="append",
+        default=[],
+        help="Secondary collection folder (repeatable)",
+    )
 
     p.add_argument("--no-protect-system", action="store_true")
     p.add_argument("--skip-hidden", action="store_true")
     p.add_argument("--follow-symlinks", action="store_true")
 
-    p.add_argument("--exclude", action="append", default=[], help="Exclude pattern (repeatable)")
-    p.add_argument("--include", action="append", default=[], help="Include pattern (repeatable)")
+    p.add_argument(
+        "--exclude", action="append", default=[], help="Exclude pattern (repeatable)"
+    )
+    p.add_argument(
+        "--include", action="append", default=[], help="Include pattern (repeatable)"
+    )
 
     p.add_argument("--output-json", default="")
     p.add_argument("--output-csv", default="")
@@ -135,9 +164,13 @@ def main() -> int:
         use_mixed_mode=bool(args.mixed_mode),
         detect_duplicate_folders=bool(args.detect_folder_dup),
         incremental_rescan=bool(args.incremental_rescan),
-        baseline_session_id=int(args.baseline_session) if int(args.baseline_session or 0) > 0 else None,
+        baseline_session_id=int(args.baseline_session)
+        if int(args.baseline_session or 0) > 0
+        else None,
         similarity_threshold=float(args.similarity_threshold or 0.9),
-        document_similarity_threshold=float(getattr(args, "document_threshold", 0.9) or 0.9),
+        document_similarity_threshold=float(
+            getattr(args, "document_threshold", 0.9) or 0.9
+        ),
         selection_policy=str(getattr(args, "selection_policy", "smart") or "smart"),
         compare_mode=str(getattr(args, "compare_mode", "none") or "none"),
         watch_mode=bool(getattr(args, "watch", False)),
@@ -162,7 +195,10 @@ def main() -> int:
     if dep_error_key:
         print(strings.tr(dep_error_key), file=sys.stderr)
         return 2
-    worker = ScanWorker(folders, **build_scan_worker_kwargs(cfg, session_id=None, use_cached_files=False))
+    worker = ScanWorker(
+        folders,
+        **build_scan_worker_kwargs(cfg, session_id=None, use_cached_files=False),
+    )
 
     def on_progress(v: int, msg: str) -> None:
         if args.quiet:
@@ -216,12 +252,25 @@ def main() -> int:
             source="cli",
             selected_paths=[],
             file_meta=dict(getattr(worker, "latest_file_meta", {}) or {}),
-            existence_map={p: True for p in dict(getattr(worker, "latest_file_meta", {}) or {}).keys()},
-            selection_reason_map=dict(getattr(worker, "latest_selection_reason_map", {}) or {}),
-            exemption_status_map=dict(getattr(worker, "latest_exemption_status_map", {}) or {}),
-            review_state_map=dict(getattr(worker, "latest_result_review_state_map", {}) or {}),
-            collection_role_map=dict(getattr(worker, "latest_collection_role_map", {}) or {}),
-            baseline_delta_map=dict(getattr(worker, "latest_baseline_delta_map", {}) or {}),
+            existence_map={
+                p: True
+                for p in dict(getattr(worker, "latest_file_meta", {}) or {}).keys()
+            },
+            selection_reason_map=dict(
+                getattr(worker, "latest_selection_reason_map", {}) or {}
+            ),
+            exemption_status_map=dict(
+                getattr(worker, "latest_exemption_status_map", {}) or {}
+            ),
+            review_state_map=dict(
+                getattr(worker, "latest_result_review_state_map", {}) or {}
+            ),
+            collection_role_map=dict(
+                getattr(worker, "latest_collection_role_map", {}) or {}
+            ),
+            baseline_delta_map=dict(
+                getattr(worker, "latest_baseline_delta_map", {}) or {}
+            ),
         )
         payload_meta = payload.setdefault("meta", {})
         payload_meta["scan_status"] = scan_status
@@ -237,7 +286,9 @@ def main() -> int:
         out_csv = os.path.abspath(args.output_csv)
         baseline_delta_map = {}
         try:
-            baseline_delta_map = dict(getattr(worker, "latest_baseline_delta_map", {}) or {})
+            baseline_delta_map = dict(
+                getattr(worker, "latest_baseline_delta_map", {}) or {}
+            )
         except Exception:
             baseline_delta_map = {}
         g, r = export_scan_results_csv(
@@ -246,10 +297,18 @@ def main() -> int:
             selected_paths=[],
             file_meta=dict(getattr(worker, "latest_file_meta", {}) or {}),
             baseline_delta_map=baseline_delta_map,
-            selection_reason_map=dict(getattr(worker, "latest_selection_reason_map", {}) or {}),
-            exemption_status_map=dict(getattr(worker, "latest_exemption_status_map", {}) or {}),
-            review_state_map=dict(getattr(worker, "latest_result_review_state_map", {}) or {}),
-            collection_role_map=dict(getattr(worker, "latest_collection_role_map", {}) or {}),
+            selection_reason_map=dict(
+                getattr(worker, "latest_selection_reason_map", {}) or {}
+            ),
+            exemption_status_map=dict(
+                getattr(worker, "latest_exemption_status_map", {}) or {}
+            ),
+            review_state_map=dict(
+                getattr(worker, "latest_result_review_state_map", {}) or {}
+            ),
+            collection_role_map=dict(
+                getattr(worker, "latest_collection_role_map", {}) or {}
+            ),
         )
         emit_success(f"Saved CSV: {out_csv} (groups={g}, rows={r})")
 

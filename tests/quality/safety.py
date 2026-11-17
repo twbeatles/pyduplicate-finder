@@ -30,7 +30,9 @@ def canonical(path: str | os.PathLike[str]) -> str:
     return os.path.normpath(p)
 
 
-def assert_inside_root(target: str | os.PathLike[str], root: str | os.PathLike[str]) -> str:
+def assert_inside_root(
+    target: str | os.PathLike[str], root: str | os.PathLike[str]
+) -> str:
     """Return canonical target if it is strictly inside canonical root.
 
     Raises AssertionError (fail-closed) when the target escapes the root via
@@ -39,11 +41,15 @@ def assert_inside_root(target: str | os.PathLike[str], root: str | os.PathLike[s
     c_root = canonical(root)
     c_target = canonical(target)
     if c_target == c_root or not c_target.startswith(c_root + os.sep):
-        raise AssertionError(f"refusing target outside test root: {target!r} (root={root!r})")
+        raise AssertionError(
+            f"refusing target outside test root: {target!r} (root={root!r})"
+        )
     return c_target
 
 
-def assert_all_inside_root(targets: Iterable[str | os.PathLike[str]], root: str | os.PathLike[str]) -> list[str]:
+def assert_all_inside_root(
+    targets: Iterable[str | os.PathLike[str]], root: str | os.PathLike[str]
+) -> list[str]:
     return [assert_inside_root(t, root) for t in targets]
 
 

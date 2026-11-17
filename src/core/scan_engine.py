@@ -46,7 +46,7 @@ def build_scan_worker_kwargs(
     *,
     session_id: int | None = None,
     use_cached_files: bool = False,
-    ) -> dict[str, Any]:
+) -> dict[str, Any]:
     return {
         "check_name": bool(cfg.same_name),
         "min_size_kb": max(0, int(cfg.min_size_kb or 0)),
@@ -62,7 +62,9 @@ def build_scan_worker_kwargs(
         "use_mixed_mode": bool(cfg.use_mixed_mode),
         "detect_duplicate_folders": bool(cfg.detect_duplicate_folders),
         "incremental_rescan": bool(cfg.incremental_rescan),
-        "base_session_id": int(cfg.baseline_session_id) if cfg.baseline_session_id else None,
+        "base_session_id": int(cfg.baseline_session_id)
+        if cfg.baseline_session_id
+        else None,
         "similarity_threshold": float(cfg.similarity_threshold or 0.9),
         "strict_mode": bool(cfg.strict_mode),
         "strict_max_errors": max(0, int(cfg.strict_max_errors or 0)),
@@ -70,7 +72,9 @@ def build_scan_worker_kwargs(
         "compare_mode": str(cfg.compare_mode or COMPARE_MODE_NONE),
         "folder_roles": dict(cfg.folder_roles or {}),
         "use_similar_document": bool(cfg.use_similar_document),
-        "document_similarity_threshold": float(cfg.document_similarity_threshold or 0.9),
+        "document_similarity_threshold": float(
+            cfg.document_similarity_threshold or 0.9
+        ),
         "watch_mode": bool(cfg.watch_mode),
         "apply_exemptions": bool(cfg.apply_exemptions),
         "post_cleanup_empty_dirs": bool(cfg.post_cleanup_empty_dirs),
@@ -104,4 +108,3 @@ def validate_similar_document_dependency(cfg: ScanConfig) -> str | None:
     if not bool(DOCUMENT_HASH_AVAILABLE):
         return "err_similar_document_dependency"
     return None
-

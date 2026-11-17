@@ -31,7 +31,9 @@ def test_dump_results_v2_round_trip_with_loader():
         ("deadbeef", 10): ["a", "b"],
         ("NAME_ONLY", "foo.txt"): ["c"],
     }
-    payload = dump_results_v2(scan_results=source, folders=["D:/scan"], source="gui", generated_at=123.0)
+    payload = dump_results_v2(
+        scan_results=source, folders=["D:/scan"], source="gui", generated_at=123.0
+    )
 
     assert payload["version"] == 2
     assert payload["meta"]["groups"] == 2
@@ -56,7 +58,12 @@ def test_dump_results_v2_bundle_round_trip_with_extended_meta():
         generated_at=123.0,
         selected_paths=["b", "missing-path"],
         file_meta={"a": (10, 1.5), "b": (10, 2.5), "orphan": (99, 3.5)},
-        baseline_delta_map={"a": "new", "b": "changed", "orphan": "revalidated", "bad": "ignored"},
+        baseline_delta_map={
+            "a": "new",
+            "b": "changed",
+            "orphan": "revalidated",
+            "bad": "ignored",
+        },
         existence_map={"a": True, "b": False, "ghost": True},
     )
 

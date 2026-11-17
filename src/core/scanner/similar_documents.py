@@ -22,7 +22,9 @@ class ScanSimilarDocumentsMixin(ScanWorkerHost):
                 return {}
 
             if document_files is None:
-                self._emit_progress(0, strings.tr("status_collecting_files"), force=True)
+                self._emit_progress(
+                    0, strings.tr("status_collecting_files"), force=True
+                )
                 document_files = []
                 for folder in self.folders:
                     if self.protect_system and self.is_protected(folder):
@@ -50,7 +52,10 @@ class ScanSimilarDocumentsMixin(ScanWorkerHost):
             def emit_progress(force=False):
                 if force or processed % progress_step == 0 or processed == total:
                     percent = 15 + int((processed / total) * 45)
-                    self._emit_progress(percent, strings.tr("status_hashing_document").format(processed, total))
+                    self._emit_progress(
+                        percent,
+                        strings.tr("status_hashing_document").format(processed, total),
+                    )
 
             def task_wrapper(path, size, mtime):
                 return path, size, mtime, self.document_hasher.calculate_simhash(path)
@@ -63,9 +68,13 @@ class ScanSimilarDocumentsMixin(ScanWorkerHost):
                         size = int(stat.st_size)
                         mtime = float(stat.st_mtime)
                     except OSError as e:
-                        self._record_scan_error(path, e, stage="similar_document", operation="stat")
+                        self._record_scan_error(
+                            path, e, stage="similar_document", operation="stat"
+                        )
                         continue
-                    cached = self.cache_manager.get_cached_signature(path, size, mtime, "DOC_SIMHASH")
+                    cached = self.cache_manager.get_cached_signature(
+                        path, size, mtime, "DOC_SIMHASH"
+                    )
                     if cached:
                         hash_results[path] = cached
                         processed += 1
@@ -85,9 +94,16 @@ class ScanSimilarDocumentsMixin(ScanWorkerHost):
                         path, size, mtime, simhash = future.result()
                         if simhash:
                             hash_results[path] = simhash
-                            signature_batch.append((path, size, mtime, "DOC_SIMHASH", simhash))
+                            signature_batch.append(
+                                (path, size, mtime, "DOC_SIMHASH", simhash)
+                            )
                     except Exception as e:
-                        self._record_scan_error(path_hint, e, stage="similar_document", operation="simhash_future")
+                        self._record_scan_error(
+                            path_hint,
+                            e,
+                            stage="similar_document",
+                            operation="simhash_future",
+                        )
                     processed += 1
                     emit_progress()
 
@@ -99,7 +115,12 @@ class ScanSimilarDocumentsMixin(ScanWorkerHost):
 
             def grouping_progress(current, total_count):
                 percent = 65 + int((current / total_count) * 35)
-                self._emit_progress(percent, strings.tr("status_grouping_documents").format(current, total_count))
+                self._emit_progress(
+                    percent,
+                    strings.tr("status_grouping_documents").format(
+                        current, total_count
+                    ),
+                )
 
             similar_groups = self.document_hasher.group_similar_documents(
                 hash_results,
@@ -123,8 +144,14 @@ class ScanSimilarDocumentsMixin(ScanWorkerHost):
 
             if emit_result:
                 final_status = self._finalize_scan_status()
-                done_msg = strings.tr("status_done_partial") if final_status == "partial" else strings.tr("status_done")
-                self._emit_progress(100, f"{done_msg}! ({time.time() - start_time:.2f}s)", force=True)
+                done_msg = (
+                    strings.tr("status_done_partial")
+                    if final_status == "partial"
+                    else strings.tr("status_done")
+                )
+                self._emit_progress(
+                    100, f"{done_msg}! ({time.time() - start_time:.2f}s)", force=True
+                )
                 self.scan_finished.emit(final_duplicates)
             return final_duplicates
         except Exception as e:

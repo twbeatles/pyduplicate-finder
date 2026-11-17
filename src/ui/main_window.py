@@ -63,7 +63,12 @@ class DuplicateFinderApp(
                 return settings
         except Exception:
             pass
-        return QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, "MySoft", "PyDuplicateFinderPro")
+        return QSettings(
+            QSettings.Format.IniFormat,
+            QSettings.Scope.UserScope,
+            "MySoft",
+            "PyDuplicateFinderPro",
+        )
 
     @staticmethod
     def _to_int(value: object, default: int = 0) -> int:
@@ -119,7 +124,9 @@ class DuplicateFinderApp(
         self.scan_results = {}
         self.cache_manager = CacheManager()
         self.quarantine_manager = QuarantineManager(self.cache_manager)
-        self.history_manager = HistoryManager(cache_manager=self.cache_manager, quarantine_manager=self.quarantine_manager)
+        self.history_manager = HistoryManager(
+            cache_manager=self.cache_manager, quarantine_manager=self.quarantine_manager
+        )
         self.current_session_id = None
         self._pending_selected_paths = []
         self._pending_selected_add = set()
@@ -151,7 +158,9 @@ class DuplicateFinderApp(
         self.navigation_controller = NavigationController()
         self.results_controller = ResultsController()
         self.preview_controller = PreviewController(self)
-        self.preview_controller.preview_ready.connect(self._on_preview_ready, Qt.ConnectionType.QueuedConnection)
+        self.preview_controller.preview_ready.connect(
+            self._on_preview_ready, Qt.ConnectionType.QueuedConnection
+        )
         self._preview_request_id = 0
         self._current_result_meta = {}
         self._current_result_existence_map = {}
@@ -201,6 +210,7 @@ class DuplicateFinderApp(
         # Apply initial theme (follows the OS while follow-mode is on)
         try:
             from src.ui.design_system.system_theme import resolve_startup_theme
+
             current_theme = resolve_startup_theme(self.settings)
         except Exception:
             current_theme = self.settings.value("app/theme", "light")

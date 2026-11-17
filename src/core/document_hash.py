@@ -78,7 +78,10 @@ class DocumentHasher:
 
     @staticmethod
     def is_supported(path: str) -> bool:
-        return os.path.splitext(str(path or ""))[1].lower() in DocumentHasher.SUPPORTED_EXTENSIONS
+        return (
+            os.path.splitext(str(path or ""))[1].lower()
+            in DocumentHasher.SUPPORTED_EXTENSIONS
+        )
 
     @staticmethod
     def _normalize_text(text: str) -> str:
@@ -115,7 +118,9 @@ class DocumentHasher:
         if not tokens:
             return None
         for token in tokens:
-            digest = hashlib.blake2b(token.encode("utf-8", errors="ignore"), digest_size=8).digest()
+            digest = hashlib.blake2b(
+                token.encode("utf-8", errors="ignore"), digest_size=8
+            ).digest()
             value = int.from_bytes(digest, "big", signed=False)
             for idx in range(64):
                 if value & (1 << idx):
@@ -137,7 +142,13 @@ class DocumentHasher:
         distance = (left ^ right).bit_count()
         return max(0.0, 1.0 - (distance / 64.0))
 
-    def group_similar_documents(self, hash_results: dict[str, str], threshold: float = 0.9, progress_callback=None, check_cancel=None):
+    def group_similar_documents(
+        self,
+        hash_results: dict[str, str],
+        threshold: float = 0.9,
+        progress_callback=None,
+        check_cancel=None,
+    ):
         if not hash_results:
             return []
         hash_to_paths = defaultdict(list)

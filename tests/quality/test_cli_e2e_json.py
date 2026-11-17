@@ -33,9 +33,19 @@ def test_dup08_cli_process_json_v3_roundtrip(tmp_path):
     env["PYDUPLICATEFINDER_DB_PATH"] = str(tmp_path / "cli_cache.db")
     env.setdefault("QT_QPA_PLATFORM", "offscreen")
     proc = subprocess.run(
-        [sys.executable, os.path.join(ROOT, "cli.py"), str(data),
-         "--byte-compare", "--output-json", str(out_json)],
-        cwd=ROOT, capture_output=True, text=True, env=env, timeout=120,
+        [
+            sys.executable,
+            os.path.join(ROOT, "cli.py"),
+            str(data),
+            "--byte-compare",
+            "--output-json",
+            str(out_json),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
     )
     assert proc.returncode == 0, proc.stderr[-2000:]
     assert os.path.exists(str(out_json))

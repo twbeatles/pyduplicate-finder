@@ -28,7 +28,9 @@ def _read_fs_meta(path: str) -> tuple[str, str]:
         if os.path.exists(path) and (not os.path.isdir(path)):
             return (str(os.path.getsize(path)), str(os.path.getmtime(path)))
     except Exception:
-        logger.debug("Failed to read file metadata for export path: %s", path, exc_info=True)
+        logger.debug(
+            "Failed to read file metadata for export path: %s", path, exc_info=True
+        )
     return ("", "")
 
 
@@ -101,7 +103,7 @@ def export_scan_results_csv(
         for key, paths in (scan_results or {}).items():
             gi = _parse_group_key(key)
             groups += 1
-            for p in (paths or []):
+            for p in paths or []:
                 size = ""
                 mtime = ""
                 ext = ""

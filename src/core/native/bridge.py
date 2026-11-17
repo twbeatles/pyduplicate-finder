@@ -65,7 +65,9 @@ def get_backend_name(requested_backend: str = "auto") -> str:
     pref = env_backend or requested_backend or "auto"
     if pref == "rust":
         if not is_rust_available():
-            raise RustCoreUnavailable("Rust scan backend requested, but pydup_core is not available.")
+            raise RustCoreUnavailable(
+                "Rust scan backend requested, but pydup_core is not available."
+            )
         return "rust"
     if pref == "python":
         return "python"

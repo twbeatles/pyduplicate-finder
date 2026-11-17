@@ -6,6 +6,7 @@ Severity colors come from the shared Fluent tokens
 (``src.ui.design_system.fluent``) so toasts match inline InfoBars.
 Show/dismiss uses a short Fluent-style fade for a calmer transition.
 """
+
 from contextlib import suppress
 
 from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, Qt, QTimer
@@ -53,13 +54,19 @@ class ToastNotification(QFrame):
         super().__init__(parent)
 
         self.duration = duration
-        self.toast_type = toast_type if toast_type in fluent.VALID_SEVERITIES else "info"
+        self.toast_type = (
+            toast_type if toast_type in fluent.VALID_SEVERITIES else "info"
+        )
         self.theme_mode = fluent.normalize_mode(theme_mode)
         self.style_config = self._style_for(self.toast_type, self.theme_mode)
         self.icon = self.ICONS.get(self.toast_type, self.ICONS["info"])
 
         # Window setup for floating notification
-        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint)
+        self.setWindowFlags(
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.Tool
+            | Qt.WindowType.WindowStaysOnTopHint
+        )
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
 
         # Fluent fade effect (opacity animated on show/dismiss).
@@ -83,21 +90,25 @@ class ToastNotification(QFrame):
         # Icon
         icon_label = QLabel(self.icon)
         icon_label.setFont(self.font())
-        icon_label.setStyleSheet(f"color: {self.style_config['fg']}; background: transparent;")
+        icon_label.setStyleSheet(
+            f"color: {self.style_config['fg']}; background: transparent;"
+        )
         layout.addWidget(icon_label)
 
         # Message
         msg_label = QLabel(message)
         msg_label.setFont(self.font())
         msg_label.setWordWrap(True)
-        msg_label.setStyleSheet(f"color: {self.style_config['fg']}; background: transparent;")
+        msg_label.setStyleSheet(
+            f"color: {self.style_config['fg']}; background: transparent;"
+        )
         layout.addWidget(msg_label)
 
         # Frame styling
         self.setStyleSheet(f"""
             ToastNotification {{
-                background-color: {self.style_config['bg']};
-                border: 1px solid {self.style_config['border']};
+                background-color: {self.style_config["bg"]};
+                border: 1px solid {self.style_config["border"]};
                 border-radius: {ModernTheme.RADIUS_MD};
             }}
         """)
@@ -160,8 +171,7 @@ class ToastManager:
     def set_theme_mode(self, mode: str):
         self.theme_mode = fluent.normalize_mode(mode)
 
-    def show_toast(self, message: str, toast_type: str = "info",
-                   duration: int = 2500):
+    def show_toast(self, message: str, toast_type: str = "info", duration: int = 2500):
         """Show a toast notification (replaces any existing one)"""
         if not self.parent:
             return
@@ -175,7 +185,9 @@ class ToastManager:
             self.current_toast = None
 
         # Create new toast
-        toast = ToastNotification(message, toast_type, duration, theme_mode=self.theme_mode)
+        toast = ToastNotification(
+            message, toast_type, duration, theme_mode=self.theme_mode
+        )
         self.current_toast = toast
 
         # Position
@@ -200,7 +212,12 @@ class ToastManager:
             toast_height = toast.height()
 
             x = global_pos.x() + parent_rect.width() - toast_width - self.margin_right
-            y = global_pos.y() + parent_rect.height() - toast_height - self.margin_bottom
+            y = (
+                global_pos.y()
+                + parent_rect.height()
+                - toast_height
+                - self.margin_bottom
+            )
 
             toast.move(max(0, x), max(0, y))
 

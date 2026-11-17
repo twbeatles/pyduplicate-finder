@@ -30,12 +30,20 @@ class ScanMetricsMixin(ScanWorkerHost):
         err_no = getattr(exc, "errno", None)
         return err_no in {errno.EACCES, errno.EPERM, errno.EBUSY, errno.ETXTBSY}
 
-    def _record_scan_error(self, path: str, exc: Exception, *, stage: str = "", operation: str = "") -> None:
-        bucket = "files_skipped_locked" if self._is_lock_like_error(exc) else "files_skipped_error"
+    def _record_scan_error(
+        self, path: str, exc: Exception, *, stage: str = "", operation: str = ""
+    ) -> None:
+        bucket = (
+            "files_skipped_locked"
+            if self._is_lock_like_error(exc)
+            else "files_skipped_error"
+        )
         message = str(exc or "")
         with self._metrics_lock:
             self._metrics[bucket] = int(self._metrics.get(bucket, 0) or 0) + 1
-            self._metrics["errors_total"] = int(self._metrics.get("errors_total", 0) or 0) + 1
+            self._metrics["errors_total"] = (
+                int(self._metrics.get("errors_total", 0) or 0) + 1
+            )
             if len(self._error_samples) < self._error_sample_limit:
                 self._error_samples.append(
                     {
@@ -71,7 +79,9 @@ class ScanMetricsMixin(ScanWorkerHost):
         metrics = self._snapshot_metrics()
         warnings = []
         status = "completed"
-        if self.strict_mode and int(metrics.get("errors_total", 0) or 0) > int(self.strict_max_errors or 0):
+        if self.strict_mode and int(metrics.get("errors_total", 0) or 0) > int(
+            self.strict_max_errors or 0
+        ):
             status = "partial"
             warnings.append("strict_mode_threshold_exceeded")
         self.latest_scan_metrics = metrics

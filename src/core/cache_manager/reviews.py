@@ -50,7 +50,9 @@ class CacheReviewMixin(CacheManagerHost):
             logger.exception("List review marks error")
         return out
 
-    def save_review_mark(self, session_id: int, *, target_type: str, target_key: str, state: str) -> None:
+    def save_review_mark(
+        self, session_id: int, *, target_type: str, target_key: str, state: str
+    ) -> None:
         if not session_id or not target_type or not target_key or not state:
             return
         try:
@@ -64,12 +66,20 @@ class CacheReviewMixin(CacheManagerHost):
                         state=excluded.state,
                         updated_at=excluded.updated_at
                     """,
-                    (int(session_id), str(target_type), str(target_key), str(state), time.time()),
+                    (
+                        int(session_id),
+                        str(target_type),
+                        str(target_key),
+                        str(state),
+                        time.time(),
+                    ),
                 )
         except Exception:
             logger.exception("Save review mark error")
 
-    def clear_review_mark(self, session_id: int, *, target_type: str, target_key: str) -> None:
+    def clear_review_mark(
+        self, session_id: int, *, target_type: str, target_key: str
+    ) -> None:
         if not session_id or not target_type or not target_key:
             return
         try:

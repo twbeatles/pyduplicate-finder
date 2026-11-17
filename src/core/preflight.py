@@ -63,7 +63,9 @@ class PreflightAnalyzer:
     def __init__(self, *, lock_checker=None):
         self.lock_checker = lock_checker
 
-    def analyze_delete(self, paths: list[str], *, quarantine_dir: str | None = None) -> PreflightReport:
+    def analyze_delete(
+        self, paths: list[str], *, quarantine_dir: str | None = None
+    ) -> PreflightReport:
         rep = PreflightReport(op_type="delete_quarantine")
         existing = []
         total_bytes = 0
@@ -72,23 +74,37 @@ class PreflightAnalyzer:
             if not p:
                 continue
             if not os.path.exists(p):
-                rep.issues.append(PreflightIssue(p, SEVERITY_WARN, "missing", strings.tr("pf_missing")))
+                rep.issues.append(
+                    PreflightIssue(
+                        p, SEVERITY_WARN, "missing", strings.tr("pf_missing")
+                    )
+                )
                 continue
             if os.path.isdir(p):
-                rep.issues.append(PreflightIssue(p, SEVERITY_BLOCK, "is_dir", strings.tr("pf_is_dir")))
+                rep.issues.append(
+                    PreflightIssue(p, SEVERITY_BLOCK, "is_dir", strings.tr("pf_is_dir"))
+                )
                 continue
             try:
                 size = os.path.getsize(p)
                 total_bytes += int(size)
                 existing.append(p)
             except Exception:
-                rep.issues.append(PreflightIssue(p, SEVERITY_WARN, "stat_failed", strings.tr("pf_stat_failed")))
+                rep.issues.append(
+                    PreflightIssue(
+                        p, SEVERITY_WARN, "stat_failed", strings.tr("pf_stat_failed")
+                    )
+                )
                 continue
 
             if self.lock_checker:
                 try:
                     if self.lock_checker.is_file_locked(p):
-                        rep.issues.append(PreflightIssue(p, SEVERITY_WARN, "locked", strings.tr("pf_locked")))
+                        rep.issues.append(
+                            PreflightIssue(
+                                p, SEVERITY_WARN, "locked", strings.tr("pf_locked")
+                            )
+                        )
                 except Exception:
                     pass
 
@@ -96,7 +112,11 @@ class PreflightAnalyzer:
         rep.eligible_paths = existing
 
         if not existing:
-            rep.issues.append(PreflightIssue("", SEVERITY_BLOCK, "no_eligible", strings.tr("pf_no_eligible")))
+            rep.issues.append(
+                PreflightIssue(
+                    "", SEVERITY_BLOCK, "no_eligible", strings.tr("pf_no_eligible")
+                )
+            )
             return rep
 
         # Best-effort disk space check for quarantine moves.
@@ -126,24 +146,40 @@ class PreflightAnalyzer:
             if not p:
                 continue
             if not os.path.exists(p):
-                rep.issues.append(PreflightIssue(p, SEVERITY_WARN, "missing", strings.tr("pf_missing")))
+                rep.issues.append(
+                    PreflightIssue(
+                        p, SEVERITY_WARN, "missing", strings.tr("pf_missing")
+                    )
+                )
                 continue
             if os.path.isdir(p):
-                rep.issues.append(PreflightIssue(p, SEVERITY_BLOCK, "is_dir", strings.tr("pf_is_dir")))
+                rep.issues.append(
+                    PreflightIssue(p, SEVERITY_BLOCK, "is_dir", strings.tr("pf_is_dir"))
+                )
                 continue
             existing.append(p)
             if self.lock_checker:
                 try:
                     if self.lock_checker.is_file_locked(p):
-                        rep.issues.append(PreflightIssue(p, SEVERITY_WARN, "locked", strings.tr("pf_locked")))
+                        rep.issues.append(
+                            PreflightIssue(
+                                p, SEVERITY_WARN, "locked", strings.tr("pf_locked")
+                            )
+                        )
                 except Exception:
                     pass
         rep.eligible_paths = existing
         if not existing:
-            rep.issues.append(PreflightIssue("", SEVERITY_BLOCK, "no_eligible", strings.tr("pf_no_eligible")))
+            rep.issues.append(
+                PreflightIssue(
+                    "", SEVERITY_BLOCK, "no_eligible", strings.tr("pf_no_eligible")
+                )
+            )
         return rep
 
-    def analyze_restore(self, quarantine_items: list[dict[str, object]]) -> PreflightReport:
+    def analyze_restore(
+        self, quarantine_items: list[dict[str, object]]
+    ) -> PreflightReport:
         rep = PreflightReport(op_type="restore")
         eligible = []
         for it in quarantine_items or []:
@@ -151,22 +187,47 @@ class PreflightAnalyzer:
             qpath = str(it.get("quarantine_path") or "")
             status = str(it.get("status") or "")
             if status != "quarantined":
-                rep.issues.append(PreflightIssue(orig, SEVERITY_WARN, "not_quarantined", strings.tr("pf_not_quarantined")))
+                rep.issues.append(
+                    PreflightIssue(
+                        orig,
+                        SEVERITY_WARN,
+                        "not_quarantined",
+                        strings.tr("pf_not_quarantined"),
+                    )
+                )
                 continue
             if not qpath or not os.path.exists(qpath):
                 rep.issues.append(
-                    PreflightIssue(orig, SEVERITY_BLOCK, "missing_quarantine_file", strings.tr("pf_missing_quarantine_file"))
+                    PreflightIssue(
+                        orig,
+                        SEVERITY_BLOCK,
+                        "missing_quarantine_file",
+                        strings.tr("pf_missing_quarantine_file"),
+                    )
                 )
                 continue
             if os.path.exists(orig):
-                rep.issues.append(PreflightIssue(orig, SEVERITY_WARN, "dest_exists", strings.tr("pf_dest_exists")))
+                rep.issues.append(
+                    PreflightIssue(
+                        orig, SEVERITY_WARN, "dest_exists", strings.tr("pf_dest_exists")
+                    )
+                )
             eligible.append(orig)
         rep.eligible_paths = eligible
         if not eligible:
-            rep.issues.append(PreflightIssue("", SEVERITY_BLOCK, "no_eligible", strings.tr("pf_no_eligible_restore")))
+            rep.issues.append(
+                PreflightIssue(
+                    "",
+                    SEVERITY_BLOCK,
+                    "no_eligible",
+                    strings.tr("pf_no_eligible_restore"),
+                )
+            )
         return rep
 
-    def analyze_purge(self, quarantine_items: list[dict[str, object]]) -> PreflightReport:
+    def analyze_purge(
+        self, quarantine_items: list[dict[str, object]]
+    ) -> PreflightReport:
         rep = PreflightReport(op_type="purge")
         eligible = []
         for it in quarantine_items or []:
@@ -174,22 +235,48 @@ class PreflightAnalyzer:
             qpath = str(it.get("quarantine_path") or "")
             status = str(it.get("status") or "")
             if status != "quarantined":
-                rep.issues.append(PreflightIssue(orig, SEVERITY_WARN, "not_quarantined", strings.tr("pf_not_quarantined")))
+                rep.issues.append(
+                    PreflightIssue(
+                        orig,
+                        SEVERITY_WARN,
+                        "not_quarantined",
+                        strings.tr("pf_not_quarantined"),
+                    )
+                )
                 continue
             if not qpath or not os.path.exists(qpath):
                 rep.issues.append(
-                    PreflightIssue(orig, SEVERITY_WARN, "missing_quarantine_file", strings.tr("pf_missing_quarantine_file_purge"))
+                    PreflightIssue(
+                        orig,
+                        SEVERITY_WARN,
+                        "missing_quarantine_file",
+                        strings.tr("pf_missing_quarantine_file_purge"),
+                    )
                 )
             eligible.append(orig)
         rep.eligible_paths = eligible
         if not eligible:
-            rep.issues.append(PreflightIssue("", SEVERITY_BLOCK, "no_eligible", strings.tr("pf_no_eligible_purge")))
+            rep.issues.append(
+                PreflightIssue(
+                    "",
+                    SEVERITY_BLOCK,
+                    "no_eligible",
+                    strings.tr("pf_no_eligible_purge"),
+                )
+            )
         return rep
 
     def analyze_hardlink(self, canonical: str, targets: list[str]) -> PreflightReport:
         rep = PreflightReport(op_type="hardlink_consolidate")
         if not canonical or not os.path.exists(canonical) or os.path.isdir(canonical):
-            rep.issues.append(PreflightIssue(canonical or "", SEVERITY_BLOCK, "canonical_missing", strings.tr("pf_canonical_missing")))
+            rep.issues.append(
+                PreflightIssue(
+                    canonical or "",
+                    SEVERITY_BLOCK,
+                    "canonical_missing",
+                    strings.tr("pf_canonical_missing"),
+                )
+            )
             return rep
 
         eligible = []
@@ -199,21 +286,42 @@ class PreflightAnalyzer:
             if not t:
                 continue
             if not os.path.exists(t):
-                rep.issues.append(PreflightIssue(t, SEVERITY_WARN, "missing", strings.tr("pf_target_missing")))
+                rep.issues.append(
+                    PreflightIssue(
+                        t, SEVERITY_WARN, "missing", strings.tr("pf_target_missing")
+                    )
+                )
                 continue
             if os.path.isdir(t):
-                rep.issues.append(PreflightIssue(t, SEVERITY_BLOCK, "is_dir", strings.tr("pf_is_dir")))
+                rep.issues.append(
+                    PreflightIssue(t, SEVERITY_BLOCK, "is_dir", strings.tr("pf_is_dir"))
+                )
                 continue
             if not _same_volume(canonical, t):
-                rep.issues.append(PreflightIssue(t, SEVERITY_WARN, "cross_volume", strings.tr("pf_cross_volume")))
+                rep.issues.append(
+                    PreflightIssue(
+                        t, SEVERITY_WARN, "cross_volume", strings.tr("pf_cross_volume")
+                    )
+                )
                 continue
             if _is_same_inode(canonical, t):
-                rep.issues.append(PreflightIssue(t, SEVERITY_INFO, "already_linked", strings.tr("pf_already_linked")))
+                rep.issues.append(
+                    PreflightIssue(
+                        t,
+                        SEVERITY_INFO,
+                        "already_linked",
+                        strings.tr("pf_already_linked"),
+                    )
+                )
                 continue
             if self.lock_checker:
                 try:
                     if self.lock_checker.is_file_locked(t):
-                        rep.issues.append(PreflightIssue(t, SEVERITY_WARN, "locked", strings.tr("pf_locked")))
+                        rep.issues.append(
+                            PreflightIssue(
+                                t, SEVERITY_WARN, "locked", strings.tr("pf_locked")
+                            )
+                        )
                 except Exception:
                     pass
             try:
@@ -226,5 +334,12 @@ class PreflightAnalyzer:
         rep.bytes_saved_est = bytes_saved
 
         if not eligible:
-            rep.issues.append(PreflightIssue("", SEVERITY_BLOCK, "no_eligible", strings.tr("pf_no_eligible_hardlink")))
+            rep.issues.append(
+                PreflightIssue(
+                    "",
+                    SEVERITY_BLOCK,
+                    "no_eligible",
+                    strings.tr("pf_no_eligible_hardlink"),
+                )
+            )
         return rep

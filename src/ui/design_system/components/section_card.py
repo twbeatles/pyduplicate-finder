@@ -18,7 +18,9 @@ from src.ui.design_system.tokens import (
 )
 
 
-def create_section(title: str, parent: QWidget | None = None) -> tuple[QGroupBox, QVBoxLayout]:
+def create_section(
+    title: str, parent: QWidget | None = None
+) -> tuple[QGroupBox, QVBoxLayout]:
     """Create a titled card section and return (group, body_layout)."""
     group = QGroupBox(title, parent)
     body = QVBoxLayout(group)

@@ -36,7 +36,11 @@ def test_incremental_scan_builds_file_level_baseline_delta_map(tmp_path):
 
     keep_stat = os.stat(str(keep_path))
     base_rows = [
-        (str(keep_path), int(keep_stat.st_size), float(keep_stat.st_mtime)),  # revalidated
+        (
+            str(keep_path),
+            int(keep_stat.st_size),
+            float(keep_stat.st_mtime),
+        ),  # revalidated
         (str(changed_path), 0, 0.0),  # changed
     ]
 
@@ -81,7 +85,11 @@ def test_incremental_scan_finds_new_file_even_when_dir_mtime_matches_baseline(tm
         session_id=None,
     )
     norm_sub = worker._normalize_path(str(sub))
-    setattr(worker, "cache_manager", _DummyCache(base_rows, dirs={norm_sub: float(sub_stat.st_mtime)}))  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
+    setattr(  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
+        worker,
+        "cache_manager",
+        _DummyCache(base_rows, dirs={norm_sub: float(sub_stat.st_mtime)}),
+    )
 
     _ = worker._scan_files_incremental(123)
     delta = dict(worker.latest_baseline_delta_map or {})
@@ -111,7 +119,11 @@ def test_incremental_baseline_known_paths_respect_ignore_rules(tmp_path):
         apply_exemptions=True,
     )
     worker._exemption_rules = [
-        ExemptionRule(kind=EXEMPTION_KIND_EXACT_PATH, value=str(ignored), action=EXEMPTION_ACTION_IGNORE)
+        ExemptionRule(
+            kind=EXEMPTION_KIND_EXACT_PATH,
+            value=str(ignored),
+            action=EXEMPTION_ACTION_IGNORE,
+        )
     ]
     setattr(worker, "cache_manager", _DummyCache(base_rows))  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
 

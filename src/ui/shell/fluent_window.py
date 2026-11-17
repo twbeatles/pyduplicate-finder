@@ -69,6 +69,7 @@ if TYPE_CHECKING:
         setTheme,
         setThemeColor,
     )
+
     _FLUENT_IMPORT_ERROR = None
 else:
     try:
@@ -348,9 +349,7 @@ class FluentDuplicateFinderApp(
                     self.refresh_insights_page()
                 except Exception:
                     pass
-            label = strings.tr(
-                NavigationController.PAGE_LABEL_KEYS.get(page_name, "")
-            )
+            label = strings.tr(NavigationController.PAGE_LABEL_KEYS.get(page_name, ""))
             if label and not self._scan_running():
                 self.status_label.setText(label)
             if hasattr(self, "toast_manager") and self.toast_manager and label:
@@ -423,7 +422,9 @@ class FluentDuplicateFinderApp(
             else:
                 if splitter.orientation() != Qt.Orientation.Vertical:
                     splitter.setOrientation(Qt.Orientation.Vertical)
-                    page_height = (interface.height() if interface is not None else 600) or 600
+                    page_height = (
+                        interface.height() if interface is not None else 600
+                    ) or 600
                     splitter.setSizes(vertical_split_sizes(page_height))
         except Exception:
             pass

@@ -32,8 +32,8 @@ CONFLICTING_DIST_NAMES: frozenset[str] = frozenset(
 
 _FIX_HINT = (
     "해결:\n"
-    '  pip uninstall PyQt6-Fluent-Widgets PyQt6-Frameless-Window PyQt5-Fluent-Widgets PyQt5-Frameless-Window\n'
-    '  pip install -r requirements.txt'
+    "  pip uninstall PyQt6-Fluent-Widgets PyQt6-Frameless-Window PyQt5-Fluent-Widgets PyQt5-Frameless-Window\n"
+    "  pip install -r requirements.txt"
 )
 
 

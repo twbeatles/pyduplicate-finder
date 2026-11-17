@@ -19,7 +19,9 @@ class ScanIncrementalMixin(ScanWorkerHost):
         base_known_paths = set()
         self._base_scan_dirs = self.cache_manager.load_scan_dirs(base_session_id)
 
-        for path, cached_size, cached_mtime in self.cache_manager.iter_scan_files(base_session_id):
+        for path, cached_size, cached_mtime in self.cache_manager.iter_scan_files(
+            base_session_id
+        ):
             if self._stop_event.is_set():
                 break
             if not path:
@@ -28,7 +30,9 @@ class ScanIncrementalMixin(ScanWorkerHost):
 
             if self.protect_system and self.is_protected(path):
                 continue
-            if self.skip_hidden and self._is_hidden_or_system_name(os.path.basename(path)):
+            if self.skip_hidden and self._is_hidden_or_system_name(
+                os.path.basename(path)
+            ):
                 continue
             if self._should_exclude(path):
                 continue
@@ -45,7 +49,9 @@ class ScanIncrementalMixin(ScanWorkerHost):
                 stat = os.stat(path, follow_symlinks=self.follow_symlinks)
             except OSError as e:
                 missing_count += 1
-                self._record_scan_error(path, e, stage="incremental_index", operation="stat_known")
+                self._record_scan_error(
+                    path, e, stage="incremental_index", operation="stat_known"
+                )
                 continue
 
             if stat.st_ino:
@@ -71,11 +77,17 @@ class ScanIncrementalMixin(ScanWorkerHost):
 
             file_count += 1
             if file_count % 1000 == 0:
-                self._emit_progress(0, f"{strings.tr('status_collecting_files')}: {file_count}")
+                self._emit_progress(
+                    0, f"{strings.tr('status_collecting_files')}: {file_count}"
+                )
 
         for folder in self.folders:
             if self.protect_system and self.is_protected(folder):
-                self._emit_progress(0, strings.tr("status_skip_protected_root").format(folder), force=True)
+                self._emit_progress(
+                    0,
+                    strings.tr("status_skip_protected_root").format(folder),
+                    force=True,
+                )
                 continue
             self._record_scan_dir(folder)
             if self.follow_symlinks:
@@ -87,7 +99,9 @@ class ScanIncrementalMixin(ScanWorkerHost):
                 except Exception:
                     pass
 
-            for entry in self._scandir_recursive(folder, base_dir_mtimes=self._base_scan_dirs):
+            for entry in self._scandir_recursive(
+                folder, base_dir_mtimes=self._base_scan_dirs
+            ):
                 if self._stop_event.is_set():
                     break
                 if entry.path in base_known_paths:
@@ -111,14 +125,20 @@ class ScanIncrementalMixin(ScanWorkerHost):
                     delta_map[entry.path] = "new"
 
                     if self.session_id and len(db_batch) >= db_batch_size:
-                        self.cache_manager.save_scan_files_batch(self.session_id, db_batch)
+                        self.cache_manager.save_scan_files_batch(
+                            self.session_id, db_batch
+                        )
                         db_batch.clear()
 
                     file_count += 1
                     if file_count % 1000 == 0:
-                        self._emit_progress(0, f"{strings.tr('status_collecting_files')}: {file_count}")
+                        self._emit_progress(
+                            0, f"{strings.tr('status_collecting_files')}: {file_count}"
+                        )
                 except OSError as e:
-                    self._record_scan_error(entry.path, e, stage="incremental_index", operation="stat_new")
+                    self._record_scan_error(
+                        entry.path, e, stage="incremental_index", operation="stat_new"
+                    )
                     continue
 
         if self.session_id and db_batch:

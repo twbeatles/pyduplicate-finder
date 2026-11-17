@@ -31,7 +31,11 @@ def _fresh_pair(quarantine_pair):
 
 
 def test_fs01_quarantine_then_restore_in_new_instance(quarantine_pair):
-    root, cache, qm = quarantine_pair["root"], quarantine_pair["cache"], quarantine_pair["qm"]
+    root, cache, qm = (
+        quarantine_pair["root"],
+        quarantine_pair["cache"],
+        quarantine_pair["qm"],
+    )
     payload = b"fs01-cross-process-bytes" * 128
     src = write_bytes(root / "work" / "doc.bin", payload)
     before_sha = sha256_file(src)
@@ -63,12 +67,18 @@ def test_fs01_quarantine_then_restore_in_new_instance(quarantine_pair):
 
 
 def test_fs02_db_insert_failure_never_loses_bytes(quarantine_pair):
-    root, cache, qm = quarantine_pair["root"], quarantine_pair["cache"], quarantine_pair["qm"]
+    root, cache, qm = (
+        quarantine_pair["root"],
+        quarantine_pair["cache"],
+        quarantine_pair["qm"],
+    )
     payload = b"fs02-rollback-bytes" * 64
     src = write_bytes(root / "work" / "precious.bin", payload)
     before_sha = sha256_file(src)
 
-    with patch.object(cache, "insert_quarantine_item", side_effect=RuntimeError("db down")):
+    with patch.object(
+        cache, "insert_quarantine_item", side_effect=RuntimeError("db down")
+    ):
         moved, failures = qm.move_to_quarantine([src])
 
     assert moved == []
@@ -78,7 +88,9 @@ def test_fs02_db_insert_failure_never_loses_bytes(quarantine_pair):
         assert sha256_file(src) == before_sha  # rolled back to origin
     else:
         # Rollback itself failed: the quarantined copy must still be locatable.
-        leftovers = [p for p in snapshot_manifest(quarantine_pair["qdir"]) if p.endswith(".bin")]
+        leftovers = [
+            p for p in snapshot_manifest(quarantine_pair["qdir"]) if p.endswith(".bin")
+        ]
         assert leftovers, "original gone AND no quarantined copy: DATA LOSS"
         found = [os.path.join(str(quarantine_pair["qdir"]), p) for p in leftovers]
         assert any(sha256_file(p) == before_sha for p in found)
@@ -89,7 +101,11 @@ def test_fs02_db_insert_failure_never_loses_bytes(quarantine_pair):
 
 
 def test_fs03_status_update_failure_reports_failure_preserves_bytes(quarantine_pair):
-    root, cache, qm = quarantine_pair["root"], quarantine_pair["cache"], quarantine_pair["qm"]
+    root, cache, qm = (
+        quarantine_pair["root"],
+        quarantine_pair["cache"],
+        quarantine_pair["qm"],
+    )
     payload = b"fs03-status-failure" * 64
     src = write_bytes(root / "work" / "status.bin", payload)
     before_sha = sha256_file(src)
@@ -99,7 +115,9 @@ def test_fs03_status_update_failure_reports_failure_preserves_bytes(quarantine_p
     item_id = moved[0].item_id
 
     with patch.object(
-        cache, "update_quarantine_item_status", side_effect=RuntimeError("commit failed")
+        cache,
+        "update_quarantine_item_status",
+        side_effect=RuntimeError("commit failed"),
     ):
         ok, _msg, restored = qm.restore_item(item_id)
 
@@ -117,7 +135,11 @@ def test_fs03_status_update_failure_reports_failure_preserves_bytes(quarantine_p
 
 
 def test_fs04_restore_collision_preserves_both_files(quarantine_pair):
-    root, _cache, qm = quarantine_pair["root"], quarantine_pair["cache"], quarantine_pair["qm"]
+    root, _cache, qm = (
+        quarantine_pair["root"],
+        quarantine_pair["cache"],
+        quarantine_pair["qm"],
+    )
     original = b"fs04-original-bytes" * 64
     newcomer = b"fs04-newcomer-bytes" * 64
     src = write_bytes(root / "work" / "collide.txt", original)
@@ -144,7 +166,11 @@ def test_fs02_insert_returning_zero_restores_file_to_origin(quarantine_pair):
     """Falsy insert id (no exception) must still roll the bytes back."""
     from unittest.mock import patch as _patch
 
-    root, cache, qm = quarantine_pair["root"], quarantine_pair["cache"], quarantine_pair["qm"]
+    root, cache, qm = (
+        quarantine_pair["root"],
+        quarantine_pair["cache"],
+        quarantine_pair["qm"],
+    )
     payload = b"fs02-falsy-insert" * 64
     src = write_bytes(root / "work" / "falsy.bin", payload)
     before_sha = sha256_file(src)
@@ -161,7 +187,11 @@ def test_fs02_insert_returning_zero_restores_file_to_origin(quarantine_pair):
 def test_fs09_retention_purges_only_expired_live_records_survive(quarantine_pair):
     import time as _time
 
-    root, cache, qm = quarantine_pair["root"], quarantine_pair["cache"], quarantine_pair["qm"]
+    root, cache, qm = (
+        quarantine_pair["root"],
+        quarantine_pair["cache"],
+        quarantine_pair["qm"],
+    )
     old = write_bytes(root / "work" / "old.bin", b"old-retention" * 128)
     live = write_bytes(root / "work" / "live.bin", b"live-retention" * 128)
     live_sha = sha256_file(live)
@@ -175,7 +205,9 @@ def test_fs09_retention_purges_only_expired_live_records_survive(quarantine_pair
     cache.close_all()
     ancient = _time.time() - 60 * 86400.0
     with sqlite3.connect(str(root / "scan_cache.db")) as conn:
-        conn.execute("UPDATE quarantine_items SET created_at=? WHERE id=?", (ancient, old_id))
+        conn.execute(
+            "UPDATE quarantine_items SET created_at=? WHERE id=?", (ancient, old_id)
+        )
         conn.commit()
     from src.core.cache_manager import CacheManager
     from src.core.quarantine_manager import QuarantineManager

@@ -14,7 +14,9 @@ class ScanController:
         session_id: int | None,
         use_cached_files: bool,
     ) -> ScanWorker:
-        kwargs = build_scan_worker_kwargs(config, session_id=session_id, use_cached_files=use_cached_files)
+        kwargs = build_scan_worker_kwargs(
+            config, session_id=session_id, use_cached_files=use_cached_files
+        )
         return ScanWorker(config.folders, **kwargs)
 
     def wire_signals(

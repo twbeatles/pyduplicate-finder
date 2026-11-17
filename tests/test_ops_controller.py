@@ -21,4 +21,3 @@ def test_retry_operation_for_restore_item_ids():
     assert op.op_type == "restore"
     assert op.options["item_ids"] == [11, 12]
     assert op.options["allow_replace_hardlink_to"] == "C:/canonical.bin"
-

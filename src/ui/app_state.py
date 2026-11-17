@@ -25,4 +25,3 @@ class AppState:
 
     theme: str = "light"
     language: str = "ko"
-

@@ -23,7 +23,9 @@ def _parse_hhmm(value: str) -> tuple[int, int]:
         return (3, 0)
 
 
-def compute_next_run(cfg: ScheduleConfig, *, now: datetime | None = None) -> datetime | None:
+def compute_next_run(
+    cfg: ScheduleConfig, *, now: datetime | None = None
+) -> datetime | None:
     if not cfg.enabled:
         return None
     ref = now or datetime.now()
@@ -44,7 +46,9 @@ def compute_next_run(cfg: ScheduleConfig, *, now: datetime | None = None) -> dat
     return target
 
 
-def is_due(cfg: ScheduleConfig, *, last_run_at: float | None, now_ts: float | None = None) -> bool:
+def is_due(
+    cfg: ScheduleConfig, *, last_run_at: float | None, now_ts: float | None = None
+) -> bool:
     if not cfg.enabled:
         return False
     now = datetime.fromtimestamp(now_ts) if now_ts is not None else datetime.now()

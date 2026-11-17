@@ -22,4 +22,3 @@ def test_build_scan_worker_kwargs_includes_new_flags():
     assert kwargs["strict_max_errors"] == 3
     assert kwargs["session_id"] == 12
     assert kwargs["use_cached_files"] is True
-

@@ -26,7 +26,9 @@ def test_hash_parallel_path_resolves_thread_pool(tmp_path, monkeypatch):
     worker = ScanWorker([str(tmp_path)], protect_system=False, max_workers=1)
     try:
 
-        def fake_get_file_hash(filepath, size=None, mtime=None, block_size=0, partial=False):
+        def fake_get_file_hash(
+            filepath, size=None, mtime=None, block_size=0, partial=False
+        ):
             _ = (size, mtime, block_size, partial)
             return ("digest-same", True)
 

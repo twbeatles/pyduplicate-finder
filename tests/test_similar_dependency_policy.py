@@ -40,11 +40,17 @@ def test_gui_fail_fast_when_similar_dependency_missing(tmp_path, monkeypatch, qa
             "validate_similar_image_dependency",
             lambda _cfg: "err_similar_image_dependency",
         )
-        monkeypatch.setattr(main_window_module.QMessageBox, "warning", lambda *_a, **_k: warned.__setitem__("count", warned["count"] + 1))
+        monkeypatch.setattr(
+            main_window_module.QMessageBox,
+            "warning",
+            lambda *_a, **_k: warned.__setitem__("count", warned["count"] + 1),
+        )
         monkeypatch.setattr(
             w.scan_controller,
             "build_worker",
-            lambda **_kwargs: (_ for _ in ()).throw(AssertionError("worker must not start on dependency failure")),
+            lambda **_kwargs: (_ for _ in ()).throw(
+                AssertionError("worker must not start on dependency failure")
+            ),
         )
 
         w.start_scan()
@@ -83,11 +89,17 @@ def test_cli_fail_fast_when_similar_dependency_missing(tmp_path, monkeypatch, ca
         quiet=True,
     )
     monkeypatch.setattr(cli, "_parse_args", lambda: args)
-    monkeypatch.setattr(cli, "validate_similar_image_dependency", lambda _cfg: "err_similar_image_dependency")
+    monkeypatch.setattr(
+        cli,
+        "validate_similar_image_dependency",
+        lambda _cfg: "err_similar_image_dependency",
+    )
     monkeypatch.setattr(
         cli,
         "ScanWorker",
-        lambda *_a, **_k: (_ for _ in ()).throw(AssertionError("worker must not be created")),
+        lambda *_a, **_k: (_ for _ in ()).throw(
+            AssertionError("worker must not be created")
+        ),
     )
 
     code = cli.main()

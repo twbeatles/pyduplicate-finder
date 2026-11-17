@@ -9,6 +9,7 @@ from src.utils.i18n import strings
 send_to_trash: Callable[[str], None] | None = None
 try:
     from send2trash import send2trash as send_to_trash
+
     TRASH_AVAILABLE = True
 except ImportError:
     TRASH_AVAILABLE = False
@@ -17,15 +18,15 @@ except ImportError:
 def get_disk_free_space(path):
     """지정된 경로의 디스크 여유 공간 반환 (bytes)"""
     try:
-        if hasattr(shutil, 'disk_usage'):
+        if hasattr(shutil, "disk_usage"):
             # Python 3.3+
             usage = shutil.disk_usage(path)
             return usage.free
         else:
             # Fallback for older Python
-            return float('inf')  # Skip check if not available
+            return float("inf")  # Skip check if not available
     except Exception:
-        return float('inf')  # Skip check on error
+        return float("inf")  # Skip check on error
 
 
 class HistoryManager:
@@ -41,34 +42,41 @@ class HistoryManager:
             # Lazy import to avoid cycles.
             from src.core.cache_manager import CacheManager
             from src.core.quarantine_manager import QuarantineManager
+
             self.cache_manager = cache_manager or CacheManager()
             self.quarantine_manager = QuarantineManager(self.cache_manager)
 
-    def execute_delete(self, file_paths, progress_callback=None, use_trash=False, check_cancel=None):
+    def execute_delete(
+        self, file_paths, progress_callback=None, use_trash=False, check_cancel=None
+    ):
         """
         파일 삭제 실행
-        
+
         Args:
             file_paths: 삭제할 파일 경로 리스트
             progress_callback: 진행률 콜백 함수(current, total)
             use_trash: True면 시스템 휴지통으로 이동 (Undo 불가)
             check_cancel: Optional callback that returns True to cancel the operation
-            
+
         Returns:
             tuple: (success: bool, error_message: str or None)
         """
         if use_trash and TRASH_AVAILABLE:
-            return self._delete_to_system_trash(file_paths, progress_callback, check_cancel=check_cancel)
+            return self._delete_to_system_trash(
+                file_paths, progress_callback, check_cancel=check_cancel
+            )
         else:
-            return self._delete_to_quarantine(file_paths, progress_callback, check_cancel=check_cancel)
-    
+            return self._delete_to_quarantine(
+                file_paths, progress_callback, check_cancel=check_cancel
+            )
+
     def check_disk_space(self, file_paths):
         """
         삭제 전 디스크 공간 확인
-        
+
         Args:
             file_paths: 삭제할 파일 경로 리스트
-            
+
         Returns:
             tuple: (has_space: bool, required_bytes: int, available_bytes: int)
         """
@@ -79,23 +87,25 @@ class HistoryManager:
                     total_size += os.path.getsize(path)
             except Exception:
                 pass
-        
+
         # Quarantine 디렉토리의 여유 공간 확인
         try:
             qdir = self.quarantine_manager.get_quarantine_dir()
         except Exception:
             qdir = os.getcwd()
         available = get_disk_free_space(qdir)
-        
+
         # 10% 여유 마진 추가
         required_with_margin = int(total_size * 1.1)
-        
+
         return (available >= required_with_margin, total_size, available)
-    
-    def _delete_to_system_trash(self, file_paths, progress_callback=None, check_cancel=None):
+
+    def _delete_to_system_trash(
+        self, file_paths, progress_callback=None, check_cancel=None
+    ):
         """
         시스템 휴지통으로 파일 이동 (Undo 불가)
-        
+
         Returns:
             tuple: (success: bool, message: str)
         """
@@ -106,7 +116,7 @@ class HistoryManager:
         failed_files = []
         total_files = len(file_paths)
         cancelled = False
-        
+
         for idx, path in enumerate(file_paths):
             if check_cancel and check_cancel():
                 cancelled = True
@@ -118,16 +128,18 @@ class HistoryManager:
                 except Exception as e:
                     failed_files.append(os.path.basename(path))
                     print(f"Trash error: {e}")
-            
+
             if progress_callback:
                 progress_callback(idx + 1, total_files)
-        
+
         if success_count == 0:
             if cancelled:
                 return (False, strings.tr("op_cancelled"))
             return (False, strings.tr("op_trash_move_failed"))
         elif failed_files:
-            msg = strings.tr("op_trash_move_partial").format(ok=success_count, total=total_files, failed=len(failed_files))
+            msg = strings.tr("op_trash_move_partial").format(
+                ok=success_count, total=total_files, failed=len(failed_files)
+            )
             if cancelled:
                 msg += f" ({strings.tr('op_cancelled')})"
             return (True, msg)
@@ -135,11 +147,13 @@ class HistoryManager:
         if cancelled:
             msg += f" ({success_count}/{total_files}, {strings.tr('op_cancelled')})"
         return (True, msg)
-    
-    def _delete_to_quarantine(self, file_paths, progress_callback=None, check_cancel=None):
+
+    def _delete_to_quarantine(
+        self, file_paths, progress_callback=None, check_cancel=None
+    ):
         """
         Quarantine 폴더로 파일 이동 (Undo 가능, persistent)
-        
+
         Returns:
             tuple: (success: bool, message: str)
         """
@@ -149,8 +163,13 @@ class HistoryManager:
             # Issue #1: 디스크 공간 부족 시 실패 반환
             required_mb = required / (1024 * 1024)
             available_mb = available / (1024 * 1024)
-            return (False, strings.tr("op_insufficient_space").format(required=required_mb, available=available_mb))
-        
+            return (
+                False,
+                strings.tr("op_insufficient_space").format(
+                    required=required_mb, available=available_mb
+                ),
+            )
+
         transaction: dict[str, Any] = {"paths": [], "item_ids": []}
         failed_files = []
         total_files = len(file_paths)
@@ -172,7 +191,9 @@ class HistoryManager:
         moved, failures = self.quarantine_manager.move_to_quarantine(
             list(file_paths or []),
             progress_callback=(
-                (lambda cur, tot, _msg: progress_callback(cur, tot)) if progress_callback else None
+                (lambda cur, tot, _msg: progress_callback(cur, tot))
+                if progress_callback
+                else None
             ),
             check_cancel=_wrapped_cancel,
         )
@@ -190,14 +211,16 @@ class HistoryManager:
                 continue
             # Keep noisy logs minimal in packaged apps.
             # print(f"Error moving file: {p}: {reason}")
-        
+
         if transaction["item_ids"]:
             self.undo_stack.append(transaction)
             self.redo_stack.clear()  # 새로운 동작이 발생하면 Redo 스택 초기화
-            
+
             if failed_files:
                 msg = strings.tr("op_delete_partial").format(
-                    ok=len(transaction["item_ids"]), total=total_files, failed=len(failed_files)
+                    ok=len(transaction["item_ids"]),
+                    total=total_files,
+                    failed=len(failed_files),
                 )
                 if cancelled:
                     msg += f" ({strings.tr('op_cancelled')})"
@@ -206,29 +229,28 @@ class HistoryManager:
             if cancelled:
                 msg += f" ({len(transaction['item_ids'])}/{total_files}, {strings.tr('op_cancelled')})"
             return (True, msg)
-        
+
         if cancelled:
             return (False, strings.tr("op_cancelled"))
         return (False, strings.tr("op_no_files_deleted"))
-    
+
     @staticmethod
     def is_trash_available():
         """시스템 휴지통 사용 가능 여부"""
         return TRASH_AVAILABLE
 
-
     def undo(self):
         """
         삭제 취소 (복구)
-        
+
         Issue #8: 부분 실패 정보 포함
-        
+
         Returns:
             tuple: (restored_paths: List[str], failed_count: int) or None if stack empty
         """
         if not self.undo_stack:
             return None
-        
+
         transaction = self.undo_stack.pop() or {}
         restored_paths = []
         failed_count = 0
@@ -236,7 +258,9 @@ class HistoryManager:
         item_ids = list(transaction.get("item_ids") or [])
         for item_id in item_ids:
             try:
-                ok, msg, restored_path = self.quarantine_manager.restore_item(int(item_id))
+                ok, msg, restored_path = self.quarantine_manager.restore_item(
+                    int(item_id)
+                )
                 if ok:
                     restored_paths.append(restored_path or "")
                 else:
@@ -245,15 +269,21 @@ class HistoryManager:
                 failed_count += 1
 
         # Redo will re-quarantine the restored paths.
-        self.redo_stack.append({"paths": list(transaction.get("paths") or []), "item_ids": [], "redo_from_restore": True})
+        self.redo_stack.append(
+            {
+                "paths": list(transaction.get("paths") or []),
+                "item_ids": [],
+                "redo_from_restore": True,
+            }
+        )
         return (restored_paths, failed_count)
 
     def redo(self):
         """
         다시 삭제
-        
+
         Issue #8: 부분 실패 정보 포함
-        
+
         Returns:
             tuple: (deleted_paths: List[str], failed_count: int) or None if stack empty
         """
@@ -272,7 +302,12 @@ class HistoryManager:
 
         # Push a new undo transaction based on the new quarantine item ids.
         if moved:
-            self.undo_stack.append({"paths": [m.orig_path for m in moved], "item_ids": [m.item_id for m in moved]})
+            self.undo_stack.append(
+                {
+                    "paths": [m.orig_path for m in moved],
+                    "item_ids": [m.item_id for m in moved],
+                }
+            )
 
         return (deleted_paths, failed_count)
 
@@ -280,7 +315,10 @@ class HistoryManager:
     def _record_quarantine_transaction(self, moved_results) -> None:
         try:
             self.undo_stack.append(
-                {"paths": [m.orig_path for m in moved_results], "item_ids": [m.item_id for m in moved_results]}
+                {
+                    "paths": [m.orig_path for m in moved_results],
+                    "item_ids": [m.item_id for m in moved_results],
+                }
             )
             self.redo_stack.clear()
         except Exception:

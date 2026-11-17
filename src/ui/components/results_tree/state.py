@@ -9,4 +9,6 @@ class ResultsTreeStateMixin:
     _on_item_changed = _LegacyResultsTreeWidget._on_item_changed
     get_checked_files = _LegacyResultsTreeWidget.get_checked_files
     _rebuild_group_states = _LegacyResultsTreeWidget._rebuild_group_states
-    _update_group_state_on_item_toggle = _LegacyResultsTreeWidget._update_group_state_on_item_toggle
+    _update_group_state_on_item_toggle = (
+        _LegacyResultsTreeWidget._update_group_state_on_item_toggle
+    )

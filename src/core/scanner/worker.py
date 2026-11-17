@@ -103,8 +103,12 @@ class ScanWorker(
         self.strict_max_errors = max(0, int(strict_max_errors or 0))
         self.selection_policy = str(selection_policy or "smart")
         self.compare_mode = str(compare_mode or "none")
-        self.folder_roles = {str(k): str(v) for k, v in dict(folder_roles or {}).items() if k}
-        self.use_similar_document = bool(use_similar_document) and DOCUMENT_HASH_AVAILABLE
+        self.folder_roles = {
+            str(k): str(v) for k, v in dict(folder_roles or {}).items() if k
+        }
+        self.use_similar_document = (
+            bool(use_similar_document) and DOCUMENT_HASH_AVAILABLE
+        )
         self.document_similarity_threshold = float(document_similarity_threshold or 0.9)
         self.watch_mode = bool(watch_mode)
         self.apply_exemptions = bool(apply_exemptions)
@@ -163,7 +167,9 @@ class ScanWorker(
         try:
             from src.core.selection_rules import parse_exemption_rules
 
-            self._exemption_rules = parse_exemption_rules(self.cache_manager.list_scan_exemptions())
+            self._exemption_rules = parse_exemption_rules(
+                self.cache_manager.list_scan_exemptions()
+            )
         except Exception:
             self._exemption_rules = []
         self._full_hash_values: dict[str, str] = {}
@@ -235,13 +241,19 @@ class ScanWorker(
                 total_candidates = len(candidates)
                 if total_candidates > 0:
                     self._set_stage("analyzing")
-                    self._emit_progress(0, f"{strings.tr('status_analyzing')}: {total_candidates}", force=True)
+                    self._emit_progress(
+                        0,
+                        f"{strings.tr('status_analyzing')}: {total_candidates}",
+                        force=True,
+                    )
 
                     self._set_stage("hashing")
                     temp_hash_map = self._calculate_hashes_parallel(
                         candidates,
                         is_quick_scan=True,
-                        seed_session_id=self.base_session_id if self.incremental_rescan else None,
+                        seed_session_id=self.base_session_id
+                        if self.incremental_rescan
+                        else None,
                     )
                     if self._handle_cancel("hashing"):
                         return
@@ -255,7 +267,9 @@ class ScanWorker(
                         if hash_type == "PARTIAL":
                             groups_needing_full_hash.extend(paths)
                         else:
-                            self._process_final_group(key[1], size, paths, final_duplicates)
+                            self._process_final_group(
+                                key[1], size, paths, final_duplicates
+                            )
 
                     if groups_needing_full_hash:
                         full_candidates = []
@@ -268,7 +282,9 @@ class ScanWorker(
                         full_hash_results = self._calculate_hashes_parallel(
                             full_candidates,
                             is_quick_scan=False,
-                            seed_session_id=self.base_session_id if self.incremental_rescan else None,
+                            seed_session_id=self.base_session_id
+                            if self.incremental_rescan
+                            else None,
                         )
                         if self._handle_cancel("hashing"):
                             return
@@ -276,7 +292,9 @@ class ScanWorker(
                         for key, paths in full_hash_results.items():
                             if len(paths) < 2:
                                 continue
-                            self._process_final_group(key[1], key[0], paths, final_duplicates)
+                            self._process_final_group(
+                                key[1], key[0], paths, final_duplicates
+                            )
 
             if self.detect_duplicate_folders and self._file_meta:
                 self._set_stage("folder_dup")
@@ -287,14 +305,18 @@ class ScanWorker(
                     final_duplicates.update(folder_groups)
 
             if self.use_similar_image and self.use_mixed_mode:
-                similar_groups = self._run_similar_image_scan(image_files=list(self._image_files), emit_result=False)
+                similar_groups = self._run_similar_image_scan(
+                    image_files=list(self._image_files), emit_result=False
+                )
                 if self._handle_cancel("similar_image"):
                     return
                 if similar_groups:
                     final_duplicates.update(similar_groups)
 
             if self.use_similar_document:
-                similar_doc_groups = self._run_similar_document_scan(document_files=list(self._document_files), emit_result=False)
+                similar_doc_groups = self._run_similar_document_scan(
+                    document_files=list(self._document_files), emit_result=False
+                )
                 if self._handle_cancel("similar_document"):
                     return
                 if similar_doc_groups:
@@ -303,14 +325,22 @@ class ScanWorker(
             final_duplicates = self._apply_post_scan_filters(final_duplicates)
 
             final_status = self._finalize_scan_status()
-            done_msg = strings.tr("status_done_partial") if final_status == "partial" else strings.tr("status_done")
-            self._emit_progress(100, f"{done_msg}! ({time.time() - start_time:.2f}s)", force=True)
+            done_msg = (
+                strings.tr("status_done_partial")
+                if final_status == "partial"
+                else strings.tr("status_done")
+            )
+            self._emit_progress(
+                100, f"{done_msg}! ({time.time() - start_time:.2f}s)", force=True
+            )
             self._trim_file_meta_for_results(final_duplicates)
             self.latest_file_meta = dict(self._file_meta or {})
             self.latest_collection_role_map = dict(self._path_collection_roles or {})
             self.latest_exemption_status_map = dict(self._path_exemption_status or {})
             try:
-                review_rows = self.cache_manager.list_review_marks(int(self.session_id or 0), target_type="file")
+                review_rows = self.cache_manager.list_review_marks(
+                    int(self.session_id or 0), target_type="file"
+                )
                 self.latest_result_review_state_map = {
                     str(row.get("target_key") or ""): str(row.get("state") or "")
                     for row in review_rows

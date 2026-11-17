@@ -11,6 +11,7 @@ from src.core.scanner.hashing import ScanHashingMixin
 class DummyWorker(ScanHashingMixin):
     def __init__(self):
         import threading
+
         self._stop_event = threading.Event()
         self.scan_backend = "python"
         self._rust_cancel_token = None

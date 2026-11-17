@@ -34,7 +34,9 @@ def test_cached_file_scan_preserves_document_candidates_and_collection_roles(tmp
     worker._path_collection_roles = {}
     worker._path_exemption_status = {}
 
-    size_map = worker._scan_files_from_cache([(str(doc), int(st.st_size), float(st.st_mtime))])
+    size_map = worker._scan_files_from_cache(
+        [(str(doc), int(st.st_size), float(st.st_mtime))]
+    )
 
     assert str(doc) in size_map[int(st.st_size)]
     assert worker._document_files == [str(doc)]

@@ -6,7 +6,7 @@ import unittest
 from typing import cast
 
 # Add src to path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.core.cache_manager import CacheManager
 from src.core.history import HistoryManager
@@ -20,8 +20,10 @@ class TestBackupCollision(unittest.TestCase):
         self.quarantine_dir = os.path.join(self.test_dir, "quarantine")
         self.cache = CacheManager(db_path=self.db_path)
         self.qm = QuarantineManager(self.cache, quarantine_dir=self.quarantine_dir)
-        self.manager = HistoryManager(cache_manager=self.cache, quarantine_manager=self.qm)
-        
+        self.manager = HistoryManager(
+            cache_manager=self.cache, quarantine_manager=self.qm
+        )
+
     def tearDown(self):
         try:
             shutil.rmtree(self.test_dir)
@@ -30,7 +32,7 @@ class TestBackupCollision(unittest.TestCase):
 
     def test_backup_collision(self):
         print("\n[Safety Test] Testing backup filename collisions...")
-        
+
         # Create 20 files with the SAME name in different directories
         # "duplicate.txt"
         files_to_delete = []
@@ -41,9 +43,9 @@ class TestBackupCollision(unittest.TestCase):
             with open(filepath, "w") as f:
                 f.write(f"content_{i}")
             files_to_delete.append(filepath)
-            
+
         print(f"Created {len(files_to_delete)} duplicate files.")
-        
+
         # Delete them all using the manager
         # Since this happens very fast, timestamp (seconds) will be identical
         res = self.manager.execute_delete(files_to_delete)
@@ -52,13 +54,15 @@ class TestBackupCollision(unittest.TestCase):
         else:
             success = bool(res)
         self.assertTrue(success)
-        
+
         # Check quarantine dir count
         backup_files = os.listdir(self.quarantine_dir)
         print(f"Backup files found: {len(backup_files)}")
-        
-        self.assertEqual(len(backup_files), 20, "All files should be backed up uniquely")
-        
+
+        self.assertEqual(
+            len(backup_files), 20, "All files should be backed up uniquely"
+        )
+
         # Check integrity (verify unique contents if possible, or just count)
         # Verify undo
         print("Testing Undo...")
@@ -71,9 +75,10 @@ class TestBackupCollision(unittest.TestCase):
         self.assertEqual(failed_count, 0)
         restored_paths = cast(list[str], restored_paths)
         self.assertEqual(len(restored_paths), 20)
-        
+
         for f in files_to_delete:
             self.assertTrue(os.path.exists(f), f"File {f} not restored")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

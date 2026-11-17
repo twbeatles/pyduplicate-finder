@@ -20,7 +20,9 @@ class TestQuarantineManager(unittest.TestCase):
         self.qdir = os.path.join(self.tmp, "quarantine")
         self.cache = CacheManager(db_path=self.db_path)
         self.qm = QuarantineManager(self.cache, quarantine_dir=self.qdir)
-        self.history = HistoryManager(cache_manager=self.cache, quarantine_manager=self.qm)
+        self.history = HistoryManager(
+            cache_manager=self.cache, quarantine_manager=self.qm
+        )
 
     def tearDown(self):
         try:
@@ -83,7 +85,9 @@ class TestQuarantineManager(unittest.TestCase):
         self.assertFalse(failures)
         self.assertEqual(len(moved), 2)
 
-        purged = self.qm.apply_retention(max_days=9999, max_bytes=1024)  # keep only 1 file worth
+        purged = self.qm.apply_retention(
+            max_days=9999, max_bytes=1024
+        )  # keep only 1 file worth
         self.assertGreaterEqual(len(purged), 1)
 
     def test_retention_iterates_beyond_5000_items(self):
@@ -99,7 +103,9 @@ class TestQuarantineManager(unittest.TestCase):
             self.assertGreater(item_id, 0)
 
         purged = self.qm.apply_retention(max_days=9999, max_bytes=1)
-        remaining = self.cache.list_quarantine_items(limit=10, offset=0, status_filter="quarantined")
+        remaining = self.cache.list_quarantine_items(
+            limit=10, offset=0, status_filter="quarantined"
+        )
 
         self.assertGreaterEqual(len(purged), total - 1)
         self.assertLessEqual(len(remaining), 1)
@@ -147,7 +153,9 @@ class TestQuarantineManager(unittest.TestCase):
             f.write("occupied")
 
         item_ids = [int(moved1[0].item_id), int(moved2[0].item_id)]
-        with patch("src.core.quarantine_manager.time.strftime", return_value="20260225-120000"):
+        with patch(
+            "src.core.quarantine_manager.time.strftime", return_value="20260225-120000"
+        ):
             ok1, _msg1, path1 = self.qm.restore_item(item_ids[0])
             ok2, _msg2, path2 = self.qm.restore_item(item_ids[1])
 

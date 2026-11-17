@@ -58,17 +58,29 @@ class TestDiscoveryParity:
         meta_rust = dict(w_rust._file_meta)
 
         # Normalize paths for platform comparison
-        norm_meta_py = {os.path.normpath(p): (s, round(m, 3)) for p, (s, m) in meta_py.items()}
-        norm_meta_rust = {os.path.normpath(p): (s, round(m, 3)) for p, (s, m) in meta_rust.items()}
+        norm_meta_py = {
+            os.path.normpath(p): (s, round(m, 3)) for p, (s, m) in meta_py.items()
+        }
+        norm_meta_rust = {
+            os.path.normpath(p): (s, round(m, 3)) for p, (s, m) in meta_rust.items()
+        }
 
         assert set(norm_meta_py.keys()) == set(norm_meta_rust.keys())
         for p in norm_meta_py:
             assert norm_meta_py[p][0] == norm_meta_rust[p][0], f"Size mismatch for {p}"
-            assert abs(norm_meta_py[p][1] - norm_meta_rust[p][1]) <= 0.002, f"mtime mismatch for {p}"
+            assert abs(norm_meta_py[p][1] - norm_meta_rust[p][1]) <= 0.002, (
+                f"mtime mismatch for {p}"
+            )
 
         # Size maps must contain exact same paths
-        norm_size_py = {s: sorted(os.path.normpath(p) for p in paths) for s, paths in size_map_py.items()}
-        norm_size_rust = {s: sorted(os.path.normpath(p) for p in paths) for s, paths in size_map_rust.items()}
+        norm_size_py = {
+            s: sorted(os.path.normpath(p) for p in paths)
+            for s, paths in size_map_py.items()
+        }
+        norm_size_rust = {
+            s: sorted(os.path.normpath(p) for p in paths)
+            for s, paths in size_map_rust.items()
+        }
         assert norm_size_py == norm_size_rust
 
     def test_skip_hidden_parity(self, tmp_path):

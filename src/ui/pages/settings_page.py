@@ -1,4 +1,3 @@
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -36,6 +35,7 @@ def _stored_str(window, key: str, default: str) -> str:
 def _stored_follow_system(window) -> bool:
     try:
         from src.ui.design_system.system_theme import normalize_bool
+
         settings = getattr(window, "settings", None)
         if settings is None:
             return True
@@ -145,7 +145,9 @@ def build_settings_page(window) -> QWidget:
 
     window.txt_cache_db_path = QLineEdit()
     try:
-        window.txt_cache_db_path.setText(str(getattr(window.cache_manager, "db_path", "") or ""))
+        window.txt_cache_db_path.setText(
+            str(getattr(window.cache_manager, "db_path", "") or "")
+        )
     except Exception:
         window.txt_cache_db_path.setText("")
     window.txt_cache_db_path.setReadOnly(True)
@@ -164,14 +166,18 @@ def build_settings_page(window) -> QWidget:
 
     row_cache_policy = QHBoxLayout()
     row_cache_policy.setSpacing(SPACING_MD)
-    window.lbl_cache_session_keep_latest = QLabel(strings.tr("settings_cache_session_keep_latest"))
+    window.lbl_cache_session_keep_latest = QLabel(
+        strings.tr("settings_cache_session_keep_latest")
+    )
     row_cache_policy.addWidget(window.lbl_cache_session_keep_latest)
     window.spin_cache_session_keep_latest = QSpinBox()
     window.spin_cache_session_keep_latest.setRange(1, 500)
     window.spin_cache_session_keep_latest.setValue(20)
     row_cache_policy.addWidget(window.spin_cache_session_keep_latest)
 
-    window.lbl_cache_hash_cleanup_days = QLabel(strings.tr("settings_cache_hash_cleanup_days"))
+    window.lbl_cache_hash_cleanup_days = QLabel(
+        strings.tr("settings_cache_hash_cleanup_days")
+    )
     row_cache_policy.addWidget(window.lbl_cache_hash_cleanup_days)
     window.spin_cache_hash_cleanup_days = QSpinBox()
     window.spin_cache_hash_cleanup_days.setRange(1, 3650)
@@ -189,7 +195,9 @@ def build_settings_page(window) -> QWidget:
 
     # Quarantine settings card
     quarantine_settings, quarantine_settings_layout = create_card(page)
-    window.lbl_quarantine_settings_title = QLabel(strings.tr("settings_quarantine_title"))
+    window.lbl_quarantine_settings_title = QLabel(
+        strings.tr("settings_quarantine_title")
+    )
     window.lbl_quarantine_settings_title.setObjectName("card_title")
     quarantine_settings_layout.addWidget(window.lbl_quarantine_settings_title)
 
@@ -283,9 +291,13 @@ def build_settings_page(window) -> QWidget:
     window.txt_schedule_time.setMaximumWidth(120)
     row_s2.addWidget(window.txt_schedule_time)
 
-    window.chk_schedule_export_json = QCheckBox(strings.tr("settings_schedule_export_json"))
+    window.chk_schedule_export_json = QCheckBox(
+        strings.tr("settings_schedule_export_json")
+    )
     row_s2.addWidget(window.chk_schedule_export_json)
-    window.chk_schedule_export_csv = QCheckBox(strings.tr("settings_schedule_export_csv"))
+    window.chk_schedule_export_csv = QCheckBox(
+        strings.tr("settings_schedule_export_csv")
+    )
     row_s2.addWidget(window.chk_schedule_export_csv)
     row_s2.addStretch()
     schedule_layout.addLayout(row_s2)
@@ -295,7 +307,9 @@ def build_settings_page(window) -> QWidget:
     window.lbl_schedule_output = QLabel(strings.tr("settings_schedule_output"))
     row_s3.addWidget(window.lbl_schedule_output)
     window.txt_schedule_output = QLineEdit()
-    window.txt_schedule_output.setPlaceholderText(strings.tr("settings_schedule_output"))
+    window.txt_schedule_output.setPlaceholderText(
+        strings.tr("settings_schedule_output")
+    )
     row_s3.addWidget(window.txt_schedule_output, 1)
     window.btn_schedule_pick = QPushButton(strings.tr("btn_choose_folder"))
     window.btn_schedule_pick.clicked.connect(window.choose_schedule_output_folder)
@@ -339,10 +353,18 @@ def build_settings_page(window) -> QWidget:
     window.tbl_schedule_jobs.setColumnWidth(2, 110)
     window.tbl_schedule_jobs.setColumnWidth(3, 90)
     window.tbl_schedule_jobs.setColumnWidth(4, 170)
-    window.tbl_schedule_jobs.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-    window.tbl_schedule_jobs.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-    window.tbl_schedule_jobs.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-    window.tbl_schedule_jobs.itemSelectionChanged.connect(window.on_schedule_job_selection_changed)
+    window.tbl_schedule_jobs.setSelectionBehavior(
+        QAbstractItemView.SelectionBehavior.SelectRows
+    )
+    window.tbl_schedule_jobs.setSelectionMode(
+        QAbstractItemView.SelectionMode.SingleSelection
+    )
+    window.tbl_schedule_jobs.setEditTriggers(
+        QAbstractItemView.EditTrigger.NoEditTriggers
+    )
+    window.tbl_schedule_jobs.itemSelectionChanged.connect(
+        window.on_schedule_job_selection_changed
+    )
     window.tbl_schedule_jobs.setMinimumHeight(150)
     schedule_layout.addWidget(window.tbl_schedule_jobs)
 
@@ -391,9 +413,15 @@ def build_settings_page(window) -> QWidget:
     window.tbl_schedule_runs.setColumnWidth(4, 110)
     window.tbl_schedule_runs.setColumnWidth(5, 110)
     window.tbl_schedule_runs.setColumnWidth(6, 100)
-    window.tbl_schedule_runs.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-    window.tbl_schedule_runs.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-    window.tbl_schedule_runs.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+    window.tbl_schedule_runs.setSelectionBehavior(
+        QAbstractItemView.SelectionBehavior.SelectRows
+    )
+    window.tbl_schedule_runs.setSelectionMode(
+        QAbstractItemView.SelectionMode.SingleSelection
+    )
+    window.tbl_schedule_runs.setEditTriggers(
+        QAbstractItemView.EditTrigger.NoEditTriggers
+    )
     window.tbl_schedule_runs.setMinimumHeight(140)
     schedule_layout.addWidget(window.tbl_schedule_runs)
 

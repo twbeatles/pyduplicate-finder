@@ -10,7 +10,9 @@ from PySide6.QtCore import QObject, QTimer, Signal
 FileSystemEventHandler: Any = object
 Observer: Any = None
 try:
-    FileSystemEventHandler = getattr(importlib.import_module("watchdog.events"), "FileSystemEventHandler", object)
+    FileSystemEventHandler = getattr(
+        importlib.import_module("watchdog.events"), "FileSystemEventHandler", object
+    )
     Observer = getattr(importlib.import_module("watchdog.observers"), "Observer", None)
 except Exception:  # pragma: no cover - optional dependency
     FileSystemEventHandler = object
@@ -33,7 +35,9 @@ class FolderWatchService(QObject):
     activity_detected = Signal(list)
     state_changed = Signal(str)
 
-    def __init__(self, parent=None, *, debounce_ms: int = 1500, poll_interval_ms: int = 2500) -> None:
+    def __init__(
+        self, parent=None, *, debounce_ms: int = 1500, poll_interval_ms: int = 2500
+    ) -> None:
         super().__init__(parent)
         self._paths: list[str] = []
         self._pending_paths: set[str] = set()
@@ -51,7 +55,10 @@ class FolderWatchService(QObject):
     @property
     def is_running(self) -> bool:
         return bool(self._paths) and (
-            (self._observer is not None and getattr(self._observer, "is_alive", lambda: False)())
+            (
+                self._observer is not None
+                and getattr(self._observer, "is_alive", lambda: False)()
+            )
             or self._poll_timer.isActive()
         )
 

@@ -36,11 +36,11 @@ from src.utils.i18n import strings
 
 logger = logging.getLogger(__name__)
 
+
 def _mw():
     import src.ui.main_window as main_window_module
 
     return main_window_module
-
 
 
 class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
@@ -48,7 +48,7 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         self._render_results(results, selected_paths=[])
 
     def format_size(self: Any, size):
-        for unit in ['B', 'KB', 'MB', 'GB']:
+        for unit in ["B", "KB", "MB", "GB"]:
             if size < 1024:
                 return f"{size:.2f} {unit}"
             size /= 1024
@@ -57,19 +57,23 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
     def open_file(self: Any, item, column):
         path = item.data(0, Qt.ItemDataRole.UserRole)
         if path and os.path.exists(path):
-            if platform.system() == 'Windows':
+            if platform.system() == "Windows":
                 os.startfile(path)
-            elif platform.system() == 'Darwin':
-                subprocess.call(('open', path))
+            elif platform.system() == "Darwin":
+                subprocess.call(("open", path))
             else:
-                subprocess.call(('xdg-open', path))
+                subprocess.call(("xdg-open", path))
 
     def export_results(self: Any):
         if not self.scan_results:
-            _mw().QMessageBox.warning(self, strings.tr("app_title"), strings.tr("msg_no_results"))
+            _mw().QMessageBox.warning(
+                self, strings.tr("app_title"), strings.tr("msg_no_results")
+            )
             return
 
-        path, _ = QFileDialog.getSaveFileName(self, strings.tr("btn_export"), "duplicates.csv", "CSV Files (*.csv)")
+        path, _ = QFileDialog.getSaveFileName(
+            self, strings.tr("btn_export"), "duplicates.csv", "CSV Files (*.csv)"
+        )
         if not path:
             return
 
@@ -92,9 +96,15 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                 review_state_map=self._current_review_state_map,
                 collection_role_map=self._current_collection_role_map,
             )
-            _mw().QMessageBox.information(self, strings.tr("status_done"), strings.tr("status_done") + f":\n{path}")
+            _mw().QMessageBox.information(
+                self,
+                strings.tr("status_done"),
+                strings.tr("status_done") + f":\n{path}",
+            )
         except Exception as e:
-            _mw().QMessageBox.critical(self, strings.tr("app_title"), strings.tr("err_save").format(e))
+            _mw().QMessageBox.critical(
+                self, strings.tr("app_title"), strings.tr("err_save").format(e)
+            )
 
     def _group_entries_with_items(self: Any, group):
         entries = []
@@ -111,7 +121,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                 pass
             if not mtime:
                 try:
-                    mtime = float((self._current_result_meta.get(path) or (0, 0.0))[1] or 0.0)
+                    mtime = float(
+                        (self._current_result_meta.get(path) or (0, 0.0))[1] or 0.0
+                    )
                 except Exception:
                     mtime = 0.0
             entries.append(
@@ -120,14 +132,18 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                         path=path,
                         mtime=mtime,
                         extension=os.path.splitext(path)[1].lower().lstrip("."),
-                        collection_role=str((self._current_collection_role_map or {}).get(path) or ""),
+                        collection_role=str(
+                            (self._current_collection_role_map or {}).get(path) or ""
+                        ),
                         explicit_keep=False,
                         explicit_delete=False,
                         safelisted=normalize_exemption_status(
                             (self._current_exemption_status_map or {}).get(path)
                         )
                         == EXEMPTION_STATUS_SAFELISTED,
-                        readonly=not os.access(path, os.W_OK) if os.path.exists(path) else False,
+                        readonly=not os.access(path, os.W_OK)
+                        if os.path.exists(path)
+                        else False,
                     ),
                     item,
                 )
@@ -174,7 +190,12 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             p = item.data(0, Qt.ItemDataRole.UserRole)
             if not p:
                 continue
-            item.setCheckState(0, Qt.CheckState.Unchecked if str(p) in keep_set else Qt.CheckState.Checked)
+            item.setCheckState(
+                0,
+                Qt.CheckState.Unchecked
+                if str(p) in keep_set
+                else Qt.CheckState.Checked,
+            )
 
     def select_paths_in_results(self: Any, paths):
         target = {str(p) for p in (paths or []) if p}
@@ -218,7 +239,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             for i in range(root.childCount()):
                 group = root.child(i)
                 entries = [e for e, _ in self._group_entries_with_items(group)]
-                decision = self.results_controller.build_selection_decision(entries, strategy="smart")
+                decision = self.results_controller.build_selection_decision(
+                    entries, strategy="smart"
+                )
                 self._remember_selection_reasons(decision)
                 self._apply_keep_set_to_group(group, decision.keep_set)
         finally:
@@ -232,7 +255,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             for i in range(root.childCount()):
                 group = root.child(i)
                 entries = [e for e, _ in self._group_entries_with_items(group)]
-                decision = self.results_controller.build_selection_decision(entries, strategy="oldest")
+                decision = self.results_controller.build_selection_decision(
+                    entries, strategy="oldest"
+                )
                 self._remember_selection_reasons(decision)
                 self._apply_keep_set_to_group(group, decision.keep_set)
         finally:
@@ -246,7 +271,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             for i in range(root.childCount()):
                 group = root.child(i)
                 entries = [e for e, _ in self._group_entries_with_items(group)]
-                decision = self.results_controller.build_selection_decision(entries, strategy="newest")
+                decision = self.results_controller.build_selection_decision(
+                    entries, strategy="newest"
+                )
                 self._remember_selection_reasons(decision)
                 self._apply_keep_set_to_group(group, decision.keep_set)
         finally:
@@ -254,14 +281,17 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
 
     def select_duplicates_by_pattern(self: Any):
         """Select files matching a text pattern"""
-        text, ok = QInputDialog.getText(self, strings.tr("ctx_select_pattern_title"), 
-                                      strings.tr("ctx_select_pattern_msg"))
+        text, ok = QInputDialog.getText(
+            self,
+            strings.tr("ctx_select_pattern_title"),
+            strings.tr("ctx_select_pattern_msg"),
+        )
         if not ok or not text:
             return
-        
+
         pattern = text.lower()
         root = self.tree_widget.invisibleRootItem()
-        
+
         count = 0
         self.tree_widget.begin_bulk_check_update()
         try:
@@ -276,7 +306,7 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                         count += 1
         finally:
             self.tree_widget.end_bulk_check_update()
-        
+
         self.status_label.setText(
             strings.tr("msg_selected_pattern").format(count=count, pattern=text)
         )
@@ -296,13 +326,17 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                 delta_filter = str(self.cmb_delta_filter.currentData() or "")
             except Exception:
                 delta_filter = ""
-        visible_files, total_files = self.tree_widget.apply_filter(text, delta_filter=delta_filter)
+        visible_files, total_files = self.tree_widget.apply_filter(
+            text, delta_filter=delta_filter
+        )
         if hasattr(self, "lbl_filter_count"):
             if total_files == 0:
                 self.lbl_filter_count.setText("")
             else:
                 self.lbl_filter_count.setText(
-                    strings.tr("msg_filter_count").format(visible=visible_files, total=total_files)
+                    strings.tr("msg_filter_count").format(
+                        visible=visible_files, total=total_files
+                    )
                 )
         if hasattr(self, "btn_session_compare"):
             self.btn_session_compare.setEnabled(bool(self._current_baseline_delta_map))
@@ -338,7 +372,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         self._saved_selected_paths = set(selected)
         self._pending_selected_add.clear()
         self._pending_selected_remove.clear()
-        self._pending_filter_text = self.txt_result_filter.text() if hasattr(self, "txt_result_filter") else ""
+        self._pending_filter_text = (
+            self.txt_result_filter.text() if hasattr(self, "txt_result_filter") else ""
+        )
         self.filter_results_tree(self._pending_filter_text)
         self._set_results_view(bool(results))
         if selected_count is None:
@@ -369,11 +405,21 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         entries: dict[str, dict[str, Any]] = {}
         for path in sorted(paths):
             row: dict[str, Any] = {
-                "selection_reason": str((self._current_selection_reason_map or {}).get(path) or ""),
-                "exemption_status": normalize_exemption_status((self._current_exemption_status_map or {}).get(path)),
-                "review_state": str((self._current_review_state_map or {}).get(path) or ""),
-                "collection_role": str((self._current_collection_role_map or {}).get(path) or ""),
-                "baseline_delta": str((self._current_baseline_delta_map or {}).get(path) or ""),
+                "selection_reason": str(
+                    (self._current_selection_reason_map or {}).get(path) or ""
+                ),
+                "exemption_status": normalize_exemption_status(
+                    (self._current_exemption_status_map or {}).get(path)
+                ),
+                "review_state": str(
+                    (self._current_review_state_map or {}).get(path) or ""
+                ),
+                "collection_role": str(
+                    (self._current_collection_role_map or {}).get(path) or ""
+                ),
+                "baseline_delta": str(
+                    (self._current_baseline_delta_map or {}).get(path) or ""
+                ),
             }
             try:
                 meta = (self._current_result_meta or {}).get(path)
@@ -413,11 +459,15 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
     def open_session_compare_dialog(self: Any):
         delta_map = dict(self._current_baseline_delta_map or {})
         if not delta_map:
-            _mw().QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_session_compare_empty"))
+            _mw().QMessageBox.information(
+                self, strings.tr("app_title"), strings.tr("msg_session_compare_empty")
+            )
             return
         baseline_session_id = 0
         try:
-            baseline_session_id = int((self._last_incremental_stats or {}).get("base_session_id") or 0)
+            baseline_session_id = int(
+                (self._last_incremental_stats or {}).get("base_session_id") or 0
+            )
         except Exception:
             baseline_session_id = 0
         dlg = SessionCompareDialog(
@@ -460,7 +510,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                 group_rows.append((group.text(0), group_sel, group_bytes, risk))
 
         if not targets:
-            _mw().QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_no_files_selected"))
+            _mw().QMessageBox.information(
+                self, strings.tr("app_title"), strings.tr("msg_no_files_selected")
+            )
             return
 
         # Check file locks before delete
@@ -470,8 +522,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             if len(locked_files) > 5:
                 locked_list += f"\n... and {len(locked_files) - 5} more"
             _mw().QMessageBox.warning(
-                self, strings.tr("app_title"),
-                f"{strings.tr('msg_file_locked')}\n\n{locked_list}"
+                self,
+                strings.tr("app_title"),
+                f"{strings.tr('msg_file_locked')}\n\n{locked_list}",
             )
             # Exclude locked targets
             targets = [t for t in targets if t not in locked_files]
@@ -482,22 +535,35 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         use_trash = self.chk_use_trash.isChecked()
 
         # Use persistent quarantine for undoable deletes if enabled.
-        quarantine_enabled = str(self.settings.value("quarantine/enabled", True)).lower() == "true"
+        quarantine_enabled = (
+            str(self.settings.value("quarantine/enabled", True)).lower() == "true"
+        )
         if use_trash:
             op_type = "delete_trash"
         else:
             op_type = "delete_quarantine" if quarantine_enabled else "delete_trash"
             if not quarantine_enabled:
-                _mw().QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_quarantine_disabled_fallback"))
+                _mw().QMessageBox.information(
+                    self,
+                    strings.tr("app_title"),
+                    strings.tr("msg_quarantine_disabled_fallback"),
+                )
 
         # Dry-run simulation summary before destructive flow.
-        self._show_delete_dry_run(group_rows, total_selected=len(targets), visible_checked=visible_checked, filter_active=filter_active)
+        self._show_delete_dry_run(
+            group_rows,
+            total_selected=len(targets),
+            visible_checked=visible_checked,
+            filter_active=filter_active,
+        )
 
         # Preflight dialog is the confirmation surface; include filter warning in status bar/toast.
         if filter_active:
             try:
                 self.status_label.setText(
-                    strings.tr("confirm_delete_selected_counts").format(total=len(targets), visible=visible_checked)
+                    strings.tr("confirm_delete_selected_counts").format(
+                        total=len(targets), visible=visible_checked
+                    )
                 )
             except Exception:
                 pass
@@ -506,14 +572,24 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             Operation(
                 op_type,
                 paths=targets,
-                options={"filter_active": filter_active, "visible_checked": visible_checked},
+                options={
+                    "filter_active": filter_active,
+                    "visible_checked": visible_checked,
+                },
             )
         )
 
-    def _show_delete_dry_run(self: Any, group_rows, *, total_selected: int, visible_checked: int, filter_active: bool):
+    def _show_delete_dry_run(
+        self: Any,
+        group_rows,
+        *,
+        total_selected: int,
+        visible_checked: int,
+        filter_active: bool,
+    ):
         try:
             total_bytes = 0
-            for row in (group_rows or []):
+            for row in group_rows or []:
                 _name, _count, b = row[:3]
                 total_bytes += int(b or 0)
 
@@ -552,7 +628,11 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                     )
                 )
             if len(group_rows) > limit:
-                lines.append(strings.tr("msg_delete_dry_run_more").format(count=len(group_rows) - limit))
+                lines.append(
+                    strings.tr("msg_delete_dry_run_more").format(
+                        count=len(group_rows) - limit
+                    )
+                )
 
             _mw().QMessageBox.information(
                 self,
@@ -575,7 +655,7 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         removed = {str(p) for p in (deleted_paths or []) if p}
         if not removed:
             return
-        
+
         keys_to_remove = []
         for key, paths in self.scan_results.items():
             # Remove deleted paths from this group
@@ -585,7 +665,7 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                 keys_to_remove.append(key)
             else:
                 self.scan_results[key] = remaining
-        
+
         for key in keys_to_remove:
             del self.scan_results[key]
 
@@ -637,7 +717,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         )
         self.cache_manager.save_scan_results(self.current_session_id, self.scan_results)
         self.cache_manager.save_selected_paths(self.current_session_id, selected_paths)
-        self.cache_manager.save_scan_file_state(self.current_session_id, self._build_current_file_state_entries())
+        self.cache_manager.save_scan_file_state(
+            self.current_session_id, self._build_current_file_state_entries()
+        )
 
     def update_undo_redo_buttons(self: Any):
         self.action_undo.setEnabled(bool(self.history_manager.undo_stack))
@@ -662,7 +744,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         try:
             self.preview_controller.request_preview(path, request_id)
         except Exception:
-            self.show_preview_info(strings.tr("msg_preview_unavailable"), keep_info=True)
+            self.show_preview_info(
+                strings.tr("msg_preview_unavailable"), keep_info=True
+            )
 
     def _on_preview_ready(self: Any, payload):
         try:
@@ -679,7 +763,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
 
         if kind == "folder":
             self._set_preview_info(path, is_folder=True, size=size, mtime=mtime)
-            self.show_preview_info(strings.tr("msg_preview_folder_hint"), keep_info=True)
+            self.show_preview_info(
+                strings.tr("msg_preview_folder_hint"), keep_info=True
+            )
             return
 
         if kind == "image":
@@ -772,11 +858,15 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
 
         if mtime_val is not None:
             try:
-                mtime_str = datetime.fromtimestamp(float(mtime_val)).strftime('%Y-%m-%d %H:%M')
+                mtime_str = datetime.fromtimestamp(float(mtime_val)).strftime(
+                    "%Y-%m-%d %H:%M"
+                )
             except Exception:
                 pass
 
-        self.lbl_preview_meta.setText(strings.tr("msg_preview_meta").format(size=size_str, mtime=mtime_str))
+        self.lbl_preview_meta.setText(
+            strings.tr("msg_preview_meta").format(size=size_str, mtime=mtime_str)
+        )
         self.preview_info.show()
 
     def on_checked_files_changed(self: Any, paths):
@@ -786,7 +876,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         removed = sorted(self._saved_selected_paths - new_set)
         self.on_checked_files_delta(added, removed, len(new_set), full_snapshot=new_set)
 
-    def on_checked_files_delta(self: Any, added, removed, selected_count: int, full_snapshot=None):
+    def on_checked_files_delta(
+        self: Any, added, removed, selected_count: int, full_snapshot=None
+    ):
         self._update_results_summary(int(selected_count or 0))
         self._update_action_buttons_state(selected_count=int(selected_count or 0))
         if not self.current_session_id:
@@ -840,10 +932,16 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         if not hasattr(self, "lbl_results_meta"):
             return
         groups = len(self.scan_results) if self.scan_results else 0
-        files = sum(len(paths) for paths in self.scan_results.values()) if self.scan_results else 0
+        files = (
+            sum(len(paths) for paths in self.scan_results.values())
+            if self.scan_results
+            else 0
+        )
         if selected_count is None:
             selected_count = len(self.tree_widget.get_checked_files()) if groups else 0
-        summary = strings.tr("msg_results_summary").format(groups=groups, files=files, selected=selected_count)
+        summary = strings.tr("msg_results_summary").format(
+            groups=groups, files=files, selected=selected_count
+        )
         self.lbl_results_meta.setText(summary)
 
         # Scan page: show last summary + enable CTA when results exist.
@@ -861,23 +959,32 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                 selected_count = 0
 
         has_results = bool(self.scan_results)
-        is_scanning = bool(getattr(self, "btn_stop_scan", None) and self.btn_stop_scan.isEnabled())
+        is_scanning = bool(
+            getattr(self, "btn_stop_scan", None) and self.btn_stop_scan.isEnabled()
+        )
         is_interactive = not is_scanning
 
         if hasattr(self, "btn_delete"):
             self.btn_delete.setEnabled(is_interactive and selected_count > 0)
             base = strings.tr("btn_delete_selected")
-            self.btn_delete.setText(f"{base} ({selected_count})" if selected_count > 0 else base)
+            self.btn_delete.setText(
+                f"{base} ({selected_count})" if selected_count > 0 else base
+            )
         if hasattr(self, "btn_export"):
             self.btn_export.setEnabled(is_interactive and has_results)
         if hasattr(self, "btn_select_smart"):
             self.btn_select_smart.setEnabled(is_interactive and has_results)
         if hasattr(self, "btn_select_rules"):
-            self.btn_select_rules.setEnabled(is_interactive and has_results and bool(self.selection_rules))
+            self.btn_select_rules.setEnabled(
+                is_interactive and has_results and bool(self.selection_rules)
+            )
 
         if hasattr(self, "lbl_action_meta"):
             parts = [strings.tr("msg_selected_count").format(count=selected_count)]
-            if hasattr(self, "txt_result_filter") and self.txt_result_filter.text().strip():
+            if (
+                hasattr(self, "txt_result_filter")
+                and self.txt_result_filter.text().strip()
+            ):
                 parts.append(strings.tr("msg_filter_active"))
             self.lbl_action_meta.setText("  |  ".join(parts) if parts else "")
 
@@ -885,20 +992,28 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         item = self.tree_widget.itemAt(position)
         if not item:
             return
-        
+
         path = item.data(0, Qt.ItemDataRole.UserRole)
         menu = QMenu()
 
         # File item context (path is stored on leaf items).
         if path:
             path = str(path)
-            action_open = QAction(self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon), strings.tr("ctx_open"), self)
+            action_open = QAction(
+                self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon),
+                strings.tr("ctx_open"),
+                self,
+            )
             action_open.setEnabled(os.path.exists(path) and os.path.isfile(path))
             action_open.triggered.connect(lambda: self.open_file(item, 0))
             menu.addAction(action_open)
 
             folder = os.path.dirname(path)
-            action_folder = QAction(self.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon), strings.tr("ctx_open_folder"), self)
+            action_folder = QAction(
+                self.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon),
+                strings.tr("ctx_open_folder"),
+                self,
+            )
             action_folder.setEnabled(bool(folder) and os.path.isdir(folder))
             action_folder.triggered.connect(lambda: self.open_containing_folder(path))
             menu.addAction(action_folder)
@@ -923,7 +1038,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             menu.addAction(action_review_delete)
 
             action_review_clear = QAction(strings.tr("ctx_review_clear"), self)
-            action_review_clear.triggered.connect(lambda: self._set_review_state([path], ""))
+            action_review_clear.triggered.connect(
+                lambda: self._set_review_state([path], "")
+            )
             menu.addAction(action_review_clear)
 
             menu.addSeparator()
@@ -952,7 +1069,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             action_ignore_glob = QAction(strings.tr("ctx_ignore_path_glob"), self)
 
             def ignore_glob():
-                default_glob = os.path.join(os.path.dirname(path), "*").replace("\\", "/")
+                default_glob = os.path.join(os.path.dirname(path), "*").replace(
+                    "\\", "/"
+                )
                 pattern, ok = QInputDialog.getText(
                     self,
                     strings.tr("ctx_ignore_path_glob"),
@@ -1002,29 +1121,41 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             key = item.data(0, Qt.ItemDataRole.UserRole + 1)
 
             act_check_all = QAction(strings.tr("ctx_group_check_all"), self)
-            act_check_all.triggered.connect(lambda: self.tree_widget.set_group_checked(item, True))
+            act_check_all.triggered.connect(
+                lambda: self.tree_widget.set_group_checked(item, True)
+            )
             menu.addAction(act_check_all)
 
             act_uncheck_all = QAction(strings.tr("ctx_group_uncheck_all"), self)
-            act_uncheck_all.triggered.connect(lambda: self.tree_widget.set_group_checked(item, False))
+            act_uncheck_all.triggered.connect(
+                lambda: self.tree_widget.set_group_checked(item, False)
+            )
             menu.addAction(act_uncheck_all)
 
             menu.addSeparator()
             act_group_review_keep = QAction(strings.tr("ctx_group_review_keep"), self)
             act_group_review_keep.triggered.connect(
-                lambda: self._set_review_state(self.tree_widget.get_group_paths(item), "reviewed_keep")
+                lambda: self._set_review_state(
+                    self.tree_widget.get_group_paths(item), "reviewed_keep"
+                )
             )
             menu.addAction(act_group_review_keep)
 
-            act_group_review_delete = QAction(strings.tr("ctx_group_review_delete_later"), self)
+            act_group_review_delete = QAction(
+                strings.tr("ctx_group_review_delete_later"), self
+            )
             act_group_review_delete.triggered.connect(
-                lambda: self._set_review_state(self.tree_widget.get_group_paths(item), "reviewed_delete_later")
+                lambda: self._set_review_state(
+                    self.tree_widget.get_group_paths(item), "reviewed_delete_later"
+                )
             )
             menu.addAction(act_group_review_delete)
 
             act_group_review_clear = QAction(strings.tr("ctx_group_review_clear"), self)
             act_group_review_clear.triggered.connect(
-                lambda: self._set_review_state(self.tree_widget.get_group_paths(item), "")
+                lambda: self._set_review_state(
+                    self.tree_widget.get_group_paths(item), ""
+                )
             )
             menu.addAction(act_group_review_clear)
 
@@ -1033,7 +1164,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
 
                 def apply_rules():
                     entries = [e for e, _ in self._group_entries_with_items(item)]
-                    decision = self.results_controller.build_selection_decision(entries, strategy="smart", rules=self.selection_rules)
+                    decision = self.results_controller.build_selection_decision(
+                        entries, strategy="smart", rules=self.selection_rules
+                    )
                     keep_set = set(decision.keep_set or [])
                     self._remember_selection_reasons(decision)
                     self.tree_widget.begin_bulk_check_update()
@@ -1043,7 +1176,12 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                             p = child.data(0, Qt.ItemDataRole.UserRole)
                             if not p:
                                 continue
-                            child.setCheckState(0, Qt.CheckState.Unchecked if p in keep_set else Qt.CheckState.Checked)
+                            child.setCheckState(
+                                0,
+                                Qt.CheckState.Unchecked
+                                if p in keep_set
+                                else Qt.CheckState.Checked,
+                            )
                     finally:
                         self.tree_widget.end_bulk_check_update()
 
@@ -1052,7 +1190,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
 
             # Hardlink group (advanced)
             try:
-                enabled = bool(self.chk_enable_hardlink.isChecked()) and self._is_group_key_hardlink_eligible(key)
+                enabled = bool(
+                    self.chk_enable_hardlink.isChecked()
+                ) and self._is_group_key_hardlink_eligible(key)
             except Exception:
                 enabled = False
             if enabled:
@@ -1077,13 +1217,22 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                     canonical = unchecked[0] if unchecked else None
                     if not canonical:
                         try:
-                            canonical = min(paths, key=lambda p: self._mtime_for_path(p))
+                            canonical = min(
+                                paths, key=lambda p: self._mtime_for_path(p)
+                            )
                         except Exception:
                             canonical = paths[0]
-                    targets = checked if checked else [p for p in paths if p != canonical]
+                    targets = (
+                        checked if checked else [p for p in paths if p != canonical]
+                    )
                     if not targets:
                         return
-                    self._start_operation(Operation("hardlink_consolidate", options={"canonical": canonical, "targets": targets}))
+                    self._start_operation(
+                        Operation(
+                            "hardlink_consolidate",
+                            options={"canonical": canonical, "targets": targets},
+                        )
+                    )
 
                 act_hardlink.triggered.connect(hardlink_group)
                 menu.addAction(act_hardlink)
@@ -1094,15 +1243,16 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         if not os.path.exists(path):
             return
         folder = os.path.dirname(path)
-        if platform.system() == 'Windows':
+        if platform.system() == "Windows":
             os.startfile(folder)
-        elif platform.system() == 'Darwin':
-            subprocess.call(('open', folder))
+        elif platform.system() == "Darwin":
+            subprocess.call(("open", folder))
         else:
-            subprocess.call(('xdg-open', folder))
+            subprocess.call(("xdg-open", folder))
 
     def copy_to_clipboard(self: Any, text):
         from PySide6.QtWidgets import QApplication
+
         QApplication.clipboard().setText(text)
 
     def _operation_plan_entries_for_paths(self: Any, paths) -> list[dict[str, Any]]:
@@ -1137,7 +1287,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         except Exception:
             selected_paths = []
         if not selected_paths:
-            _mw().QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_no_files_selected"))
+            _mw().QMessageBox.information(
+                self, strings.tr("app_title"), strings.tr("msg_no_files_selected")
+            )
             return
         path, _ = QFileDialog.getSaveFileName(
             self,
@@ -1157,9 +1309,13 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         try:
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(payload, f, ensure_ascii=False, indent=2)
-            self.status_label.setText(strings.tr("msg_operation_plan_saved").format(path=path))
+            self.status_label.setText(
+                strings.tr("msg_operation_plan_saved").format(path=path)
+            )
         except Exception as e:
-            _mw().QMessageBox.critical(self, strings.tr("app_title"), strings.tr("err_save").format(e))
+            _mw().QMessageBox.critical(
+                self, strings.tr("app_title"), strings.tr("err_save").format(e)
+            )
 
     def load_operation_plan(self: Any):
         path, _ = QFileDialog.getOpenFileName(
@@ -1173,7 +1329,11 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         try:
             with open(path, encoding="utf-8") as f:
                 payload = json.load(f)
-            if not isinstance(payload, dict) or payload.get("type") != "operation_plan" or int(payload.get("version") or 0) != 1:
+            if (
+                not isinstance(payload, dict)
+                or payload.get("type") != "operation_plan"
+                or int(payload.get("version") or 0) != 1
+            ):
                 raise ValueError("Unsupported operation_plan")
             result_paths = {
                 str(p)
@@ -1188,17 +1348,26 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                     skipped += 1
                     continue
                 item_path = str(entry.get("path") or "")
-                if not item_path or item_path not in result_paths or not os.path.exists(item_path):
+                if (
+                    not item_path
+                    or item_path not in result_paths
+                    or not os.path.exists(item_path)
+                ):
                     skipped += 1
                     continue
                 try:
                     st = os.stat(item_path)
                     expected_size = entry.get("size")
                     expected_mtime = entry.get("mtime")
-                    if expected_size is not None and int(expected_size) != int(st.st_size):
+                    if expected_size is not None and int(expected_size) != int(
+                        st.st_size
+                    ):
                         skipped += 1
                         continue
-                    if expected_mtime is not None and abs(float(expected_mtime) - float(st.st_mtime)) > 0.001:
+                    if (
+                        expected_mtime is not None
+                        and abs(float(expected_mtime) - float(st.st_mtime)) > 0.001
+                    ):
                         skipped += 1
                         continue
                 except Exception:
@@ -1214,15 +1383,21 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                 selected_count=len(selected),
             )
             self.status_label.setText(
-                strings.tr("msg_operation_plan_loaded").format(loaded=len(selected), skipped=skipped)
+                strings.tr("msg_operation_plan_loaded").format(
+                    loaded=len(selected), skipped=skipped
+                )
             )
         except Exception as e:
-            _mw().QMessageBox.critical(self, strings.tr("app_title"), strings.tr("err_load").format(e))
+            _mw().QMessageBox.critical(
+                self, strings.tr("app_title"), strings.tr("err_load").format(e)
+            )
 
     def save_scan_results(self: Any):
         """Save current scan results to JSON."""
         if not self.scan_results:
-            _mw().QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_no_files_selected"))
+            _mw().QMessageBox.information(
+                self, strings.tr("app_title"), strings.tr("msg_no_files_selected")
+            )
             return
 
         path, _ = QFileDialog.getSaveFileName(
@@ -1257,13 +1432,17 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             payload_meta["metrics"] = dict(self._last_scan_metrics or {})
             payload_meta["warnings"] = list(self._last_scan_warnings or [])
             payload_meta["groups"] = int(len(self.scan_results or {}))
-            payload_meta["files"] = int(sum(len(v or []) for v in (self.scan_results or {}).values()))
+            payload_meta["files"] = int(
+                sum(len(v or []) for v in (self.scan_results or {}).values())
+            )
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(payload, f, ensure_ascii=False, indent=2)
-            
+
             self.status_label.setText(strings.tr("msg_results_saved").format(path))
         except Exception as e:
-            _mw().QMessageBox.critical(self, strings.tr("app_title"), strings.tr("err_save").format(e))
+            _mw().QMessageBox.critical(
+                self, strings.tr("app_title"), strings.tr("err_save").format(e)
+            )
 
     def load_scan_results(self: Any):
         """Load scan results from JSON (new and legacy formats)."""
@@ -1324,10 +1503,14 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                 existence_map=existence_map,
                 selected_count=len(selected_paths),
             )
-            self.status_label.setText(strings.tr("msg_results_loaded").format(len(self.scan_results)))
+            self.status_label.setText(
+                strings.tr("msg_results_loaded").format(len(self.scan_results))
+            )
             try:
                 self._navigate_to("results")
             except Exception:
                 pass
         except Exception as e:
-            _mw().QMessageBox.critical(self, strings.tr("app_title"), strings.tr("err_load").format(e))
+            _mw().QMessageBox.critical(
+                self, strings.tr("app_title"), strings.tr("err_load").format(e)
+            )

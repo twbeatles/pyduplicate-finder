@@ -104,7 +104,11 @@ class OperationLogDialog(QDialog):
     def _load(self):
         op_id = int(self.op_row.get("id") or 0)
         created_at = self.op_row.get("created_at") or 0
-        dt = datetime.fromtimestamp(float(created_at)).strftime("%Y-%m-%d %H:%M") if created_at else "—"
+        dt = (
+            datetime.fromtimestamp(float(created_at)).strftime("%Y-%m-%d %H:%M")
+            if created_at
+            else "—"
+        )
         title = strings.tr("msg_operation_title").format(
             id=op_id,
             op_type=str(self.op_row.get("op_type") or ""),
@@ -156,14 +160,24 @@ class OperationLogDialog(QDialog):
 
         op_type = str(self.op_row.get("op_type") or "")
         status = str(self.op_row.get("status") or "")
-        if status in ("partial", "failed") and op_type in ("delete_quarantine", "delete_trash", "hardlink_consolidate", "restore", "purge"):
+        if status in ("partial", "failed") and op_type in (
+            "delete_quarantine",
+            "delete_trash",
+            "hardlink_consolidate",
+            "restore",
+            "purge",
+        ):
             self.btn_retry_failed.setVisible(True)
 
     def _prepare_retry(self):
         op_type = str(self.op_row.get("op_type") or "")
-        failed_items = [it for it in (self.items or []) if str(it.get("result") or "") == "fail"]
+        failed_items = [
+            it for it in (self.items or []) if str(it.get("result") or "") == "fail"
+        ]
         if not failed_items:
-            QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_no_items"))
+            QMessageBox.information(
+                self, strings.tr("app_title"), strings.tr("msg_no_items")
+            )
             return
 
         if op_type in ("delete_quarantine", "delete_trash"):
@@ -187,30 +201,56 @@ class OperationLogDialog(QDialog):
                         pass
             item_ids = [i for i in item_ids if i]
             if item_ids:
-                self.retry_payload = {"op_type": op_type, "options": {"item_ids": item_ids}}
+                self.retry_payload = {
+                    "op_type": op_type,
+                    "options": {"item_ids": item_ids},
+                }
                 self.accept()
                 return
 
         if op_type == "hardlink_consolidate":
             opts = self.op_row.get("options") or {}
             canonical = str(opts.get("canonical") or "")
-            targets = [str(it.get("path") or "") for it in failed_items if it.get("path")]
+            targets = [
+                str(it.get("path") or "") for it in failed_items if it.get("path")
+            ]
             if canonical and targets:
-                self.retry_payload = {"op_type": op_type, "options": {"canonical": canonical, "targets": targets}}
+                self.retry_payload = {
+                    "op_type": op_type,
+                    "options": {"canonical": canonical, "targets": targets},
+                }
                 self.accept()
                 return
 
-        QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_retry_unavailable"))
+        QMessageBox.information(
+            self, strings.tr("app_title"), strings.tr("msg_retry_unavailable")
+        )
 
     def _export_csv(self):
         op_id = int(self.op_row.get("id") or 0)
-        path, _ = QFileDialog.getSaveFileName(self, strings.tr("btn_export_csv2"), f"operation_{op_id}.csv", "CSV Files (*.csv)")
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            strings.tr("btn_export_csv2"),
+            f"operation_{op_id}.csv",
+            "CSV Files (*.csv)",
+        )
         if not path:
             return
         try:
             with open(path, "w", newline="", encoding="utf-8-sig") as f:
                 w = csv.writer(f)
-                w.writerow(["path", "action", "result", "detail", "size", "mtime", "quarantine_path", "created_at"])
+                w.writerow(
+                    [
+                        "path",
+                        "action",
+                        "result",
+                        "detail",
+                        "size",
+                        "mtime",
+                        "quarantine_path",
+                        "created_at",
+                    ]
+                )
                 for it in self.items:
                     w.writerow(
                         [
@@ -224,19 +264,32 @@ class OperationLogDialog(QDialog):
                             it.get("created_at") or "",
                         ]
                     )
-            QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_export_done").format(path))
+            QMessageBox.information(
+                self,
+                strings.tr("app_title"),
+                strings.tr("msg_export_done").format(path),
+            )
         except Exception as e:
             QMessageBox.warning(self, strings.tr("app_title"), str(e))
 
     def _export_json(self):
         op_id = int(self.op_row.get("id") or 0)
-        path, _ = QFileDialog.getSaveFileName(self, strings.tr("btn_export_json"), f"operation_{op_id}.json", "JSON Files (*.json)")
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            strings.tr("btn_export_json"),
+            f"operation_{op_id}.json",
+            "JSON Files (*.json)",
+        )
         if not path:
             return
         try:
             data = {"operation": self.op_row, "items": self.items}
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2, default=str)
-            QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_export_done").format(path))
+            QMessageBox.information(
+                self,
+                strings.tr("app_title"),
+                strings.tr("msg_export_done").format(path),
+            )
         except Exception as e:
             QMessageBox.warning(self, strings.tr("app_title"), str(e))

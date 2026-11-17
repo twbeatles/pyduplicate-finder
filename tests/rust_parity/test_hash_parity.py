@@ -16,6 +16,7 @@ class DummyCacheManager:
 class DummyWorker(ScanHashingMixin):
     def __init__(self):
         import threading
+
         self.cache_manager = DummyCacheManager()
         self._stop_event = threading.Event()
         self.scan_backend = "python"
@@ -47,7 +48,9 @@ class TestHashParity:
             (100, "unicode_🚀_test.bin"),
         ],
     )
-    def test_full_and_partial_hash_parity(self, tmp_path, python_worker, file_size, name):
+    def test_full_and_partial_hash_parity(
+        self, tmp_path, python_worker, file_size, name
+    ):
         fp = tmp_path / name
         data = bytearray(os.urandom(file_size)) if file_size > 0 else b""
         fp.write_bytes(data)
@@ -57,13 +60,17 @@ class TestHashParity:
         py_full, _ = python_worker.get_file_hash(filepath, partial=False)
         rust_full, err = hash_file(filepath, partial=False)
         assert err is None
-        assert py_full == rust_full, f"Full hash mismatch for size {file_size}: {py_full} != {rust_full}"
+        assert py_full == rust_full, (
+            f"Full hash mismatch for size {file_size}: {py_full} != {rust_full}"
+        )
 
         # 2. Partial hash parity
         py_partial, _ = python_worker.get_file_hash(filepath, partial=True)
         rust_partial, err = hash_file(filepath, partial=True)
         assert err is None
-        assert py_partial == rust_partial, f"Partial hash mismatch for size {file_size}: {py_partial} != {rust_partial}"
+        assert py_partial == rust_partial, (
+            f"Partial hash mismatch for size {file_size}: {py_partial} != {rust_partial}"
+        )
 
     def test_partial_collision_full_mismatch(self, tmp_path, python_worker):
         """Two files with identical head 4096 and tail 4096, but different middle bytes."""
@@ -108,7 +115,9 @@ class TestHashParity:
             fp.write_bytes(data)
             stat = fp.stat()
             items.append((str(fp), stat.st_size, stat.st_mtime))
-            py_h, _ = python_worker.get_file_hash(str(fp), size=stat.st_size, mtime=stat.st_mtime, partial=False)
+            py_h, _ = python_worker.get_file_hash(
+                str(fp), size=stat.st_size, mtime=stat.st_mtime, partial=False
+            )
             expected.append(py_h)
 
         results = hash_files_batch(items, partial=False, max_workers=4)

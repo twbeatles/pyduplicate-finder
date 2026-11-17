@@ -45,10 +45,18 @@ def test_strict_mode_threshold_status_persisted(
             return {1: ["a.bin", "b.bin"]}
 
         worker._scan_files = fake_scan_files
-        setattr(worker, "_calculate_hashes_parallel", lambda _candidates, is_quick_scan=True, seed_session_id=None: {(1, "full", "FULL"): ["a.bin", "b.bin"]})  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
+        setattr(  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
+            worker,
+            "_calculate_hashes_parallel",
+            lambda _candidates, is_quick_scan=True, seed_session_id=None: {
+                (1, "full", "FULL"): ["a.bin", "b.bin"]
+            },
+        )
 
         finished = {"flag": False}
-        worker.scan_finished.connect(lambda _results: finished.__setitem__("flag", True))
+        worker.scan_finished.connect(
+            lambda _results: finished.__setitem__("flag", True)
+        )
         worker.run()
 
         latest = cm.get_latest_session()

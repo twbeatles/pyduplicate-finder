@@ -32,7 +32,9 @@ class TestOperationLogging(unittest.TestCase):
                 ("b", "moved_to_quarantine", "fail", "missing", None, None, ""),
             ],
         )
-        self.cache.finish_operation(op_id, "partial", "done", bytes_total=1, bytes_saved_est=0)
+        self.cache.finish_operation(
+            op_id, "partial", "done", bytes_total=1, bytes_saved_est=0
+        )
 
         ops = self.cache.list_operations(limit=10, offset=0)
         self.assertTrue(any(int(o["id"]) == op_id for o in ops))
@@ -41,8 +43,12 @@ class TestOperationLogging(unittest.TestCase):
         self.assertEqual(len(items), 2)
 
     def test_get_quarantine_items_by_ids(self):
-        id1 = self.cache.insert_quarantine_item("o1", "q1", size=1, mtime=1.0, status="quarantined")
-        id2 = self.cache.insert_quarantine_item("o2", "q2", size=2, mtime=2.0, status="quarantined")
+        id1 = self.cache.insert_quarantine_item(
+            "o1", "q1", size=1, mtime=1.0, status="quarantined"
+        )
+        id2 = self.cache.insert_quarantine_item(
+            "o2", "q2", size=2, mtime=2.0, status="quarantined"
+        )
         out = self.cache.get_quarantine_items_by_ids([id1, id2, 999999])
         self.assertIn(id1, out)
         self.assertIn(id2, out)
@@ -78,11 +84,15 @@ class TestOperationLogging(unittest.TestCase):
             output_csv=False,
             config_json="{}",
         )
-        run_id = self.cache.create_scan_job_run("default", session_id=0, status="running")
+        run_id = self.cache.create_scan_job_run(
+            "default", session_id=0, status="running"
+        )
         self.assertTrue(run_id > 0)
         self.cache.update_scan_job_run_session(run_id, session_id=123)
 
         conn = self.cache._get_conn()
-        row = conn.execute("SELECT session_id FROM scan_job_runs WHERE id=?", (run_id,)).fetchone()
+        row = conn.execute(
+            "SELECT session_id FROM scan_job_runs WHERE id=?", (run_id,)
+        ).fetchone()
         self.assertIsNotNone(row)
         self.assertEqual(int(row[0] or 0), 123)

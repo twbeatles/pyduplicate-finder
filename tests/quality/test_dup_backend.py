@@ -60,7 +60,10 @@ def test_dup04_python_backend_real_scan_and_rust_unavailable_is_blocked(
     # Real end-to-end scan on the forced-python backend.
     paths = build_case_set(quality_root)
     worker = worker_factory(
-        [str(quality_root / "data")], quality_root, scan_backend="python", byte_compare=True
+        [str(quality_root / "data")],
+        quality_root,
+        scan_backend="python",
+        byte_compare=True,
     )
     assert worker._use_rust_hashing() is False
     assert worker._use_rust_discovery() is False
@@ -70,7 +73,9 @@ def test_dup04_python_backend_real_scan_and_rust_unavailable_is_blocked(
     assert find_group_containing(groups, paths["dup_a"], paths["dup_b"]) is not None
 
 
-def test_dup04_auto_backend_matches_forced_python_on_same_manifest(quality_root, worker_factory):
+def test_dup04_auto_backend_matches_forced_python_on_same_manifest(
+    quality_root, worker_factory
+):
     """Result-set equality under backend selection normalisation.
 
     In this env both resolve to the Python engine; the test pins that the
@@ -82,15 +87,19 @@ def test_dup04_auto_backend_matches_forced_python_on_same_manifest(quality_root,
     if bool(is_rust_available()):
         pytest.skip("rust backend present: covered by dedicated parity run")
     build_case_set(quality_root)
-    auto_worker = worker_factory([str(quality_root / "data")], quality_root, scan_backend="auto")
+    auto_worker = worker_factory(
+        [str(quality_root / "data")], quality_root, scan_backend="auto"
+    )
     auto_groups = sorted(
-        sorted(g) for g in group_key_members(_run_exact_scan(auto_worker, byte_compare=True))
+        sorted(g)
+        for g in group_key_members(_run_exact_scan(auto_worker, byte_compare=True))
     )
     py_worker = worker_factory(
         [str(quality_root / "data")], quality_root, scan_backend="python"
     )
     py_groups = sorted(
-        sorted(g) for g in group_key_members(_run_exact_scan(py_worker, byte_compare=True))
+        sorted(g)
+        for g in group_key_members(_run_exact_scan(py_worker, byte_compare=True))
     )
     assert auto_groups == py_groups
     assert len(auto_groups) >= 1
@@ -117,7 +126,9 @@ def test_dup06_cancel_then_clean_rescan_matches(quality_root, worker_factory):
     assert len(first) >= 1
 
 
-def test_dup06_stale_session_hash_with_changed_size_is_rehashed(quality_root, worker_factory):
+def test_dup06_stale_session_hash_with_changed_size_is_rehashed(
+    quality_root, worker_factory
+):
     """Seeded session hashes with outdated (size, mtime) must not be trusted.
 
     Seeds scan_hashes for a session, then changes the file's bytes+size, and
@@ -147,7 +158,13 @@ def test_dup06_stale_session_hash_with_changed_size_is_rehashed(quality_root, wo
         seeder.save_scan_hashes_batch(
             session_id,
             [
-                (str(victim), int(st_v.st_size), float(st_v.st_mtime), "FULL", digest_v1),
+                (
+                    str(victim),
+                    int(st_v.st_size),
+                    float(st_v.st_mtime),
+                    "FULL",
+                    digest_v1,
+                ),
                 (str(twin), int(st_t.st_size), float(st_t.st_mtime), "FULL", digest_v1),
             ],
         )
@@ -179,7 +196,10 @@ def test_dup06_stale_session_hash_with_changed_size_is_rehashed(quality_root, wo
         # Changed file must NOT group with its stale twin.
         assert find_group_containing(groups, str(victim), str(twin)) is None
         # Fresh digest recorded, not the seeded stale one.
-        assert worker._full_hash_values.get(str(victim)) == _hl.blake2b(v2, digest_size=32).hexdigest()
+        assert (
+            worker._full_hash_values.get(str(victim))
+            == _hl.blake2b(v2, digest_size=32).hexdigest()
+        )
     finally:
         worker.session_id = None
 
@@ -194,10 +214,14 @@ def test_dup06_corrupt_hash_cache_is_not_trusted(quality_root, worker_factory):
     worker = worker_factory([str(quality_root / "data")], quality_root)
     # Poison the cache with a bogus digest for the right path but stale coords.
     worker.cache_manager.update_cache(
-        str(target), int(st.st_size) + 999, float(st.st_mtime) - 999.0,
+        str(target),
+        int(st.st_size) + 999,
+        float(st.st_mtime) - 999.0,
         full="0" * 64,
     )
-    digest, _fresh = worker.get_file_hash(str(target), int(st.st_size), float(st.st_mtime))
+    digest, _fresh = worker.get_file_hash(
+        str(target), int(st.st_size), float(st.st_mtime)
+    )
     expected = hashlib.blake2b(payload, digest_size=32).hexdigest()
     assert digest == expected
 
@@ -208,4 +232,6 @@ def test_dup06_corrupt_hash_cache_is_not_trusted(quality_root, worker_factory):
     worker._scan_files()
     assert str(target) in worker._file_meta and str(other) in worker._file_meta
     final = _run_exact_scan(worker, byte_compare=True)
-    assert find_group_containing(group_key_members(final), str(target), str(other)) is None
+    assert (
+        find_group_containing(group_key_members(final), str(target), str(other)) is None
+    )

@@ -20,4 +20,3 @@ class PageContract(Translatable, Themeable, Protocol):
     """
 
     pass
-

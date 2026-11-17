@@ -57,12 +57,20 @@ class CacheDatabaseMixin(CacheManagerHost):
             return override
 
         if os.name == "nt":
-            base = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA") or os.path.expanduser("~")
+            base = (
+                os.environ.get("LOCALAPPDATA")
+                or os.environ.get("APPDATA")
+                or os.path.expanduser("~")
+            )
             base = os.path.join(base, "PyDuplicateFinderPro")
         elif platform.system() == "Darwin":
-            base = os.path.join(os.path.expanduser("~"), "Library", "Caches", "PyDuplicateFinderPro")
+            base = os.path.join(
+                os.path.expanduser("~"), "Library", "Caches", "PyDuplicateFinderPro"
+            )
         else:
-            base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+            base = os.environ.get("XDG_CACHE_HOME") or os.path.join(
+                os.path.expanduser("~"), ".cache"
+            )
             base = os.path.join(base, "pyduplicatefinderpro")
 
         os.makedirs(base, exist_ok=True)

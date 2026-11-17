@@ -207,10 +207,20 @@ def main() -> int:
             old_use = old_b.replace(b"\n", b"\r\n")
             new_use = new_b.replace(b"\n", b"\r\n")
         else:
-            print(f"{m['id']}: anchor count != expected {m['expect_count']}; marking ERROR")
-            results.append({**m, "outcome": "ERROR", "original_sha": original_sha,
-                            "revert_sha": original_sha, "exit": None, "log": "anchor mismatch",
-                            "diff": ""})
+            print(
+                f"{m['id']}: anchor count != expected {m['expect_count']}; marking ERROR"
+            )
+            results.append(
+                {
+                    **m,
+                    "outcome": "ERROR",
+                    "original_sha": original_sha,
+                    "revert_sha": original_sha,
+                    "exit": None,
+                    "log": "anchor mismatch",
+                    "diff": "",
+                }
+            )
             continue
         mutated_bytes = original_bytes.replace(old_use, new_use)
         with open(fpath, "wb") as f:
@@ -219,11 +229,21 @@ def main() -> int:
         mutated_text = mutated_bytes.decode("utf-8")
         diff = "".join(
             difflib.unified_diff(
-                original_text.splitlines(True), mutated_text.splitlines(True),
-                fromfile="a/" + m["file"], tofile="b/" + m["file"],
+                original_text.splitlines(True),
+                mutated_text.splitlines(True),
+                fromfile="a/" + m["file"],
+                tofile="b/" + m["file"],
             )
         )
-        cmd = [sys.executable, "-m", "pytest", m["killer"], "-q", "-p", "no:cacheprovider"]
+        cmd = [
+            sys.executable,
+            "-m",
+            "pytest",
+            m["killer"],
+            "-q",
+            "-p",
+            "no:cacheprovider",
+        ]
         proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
         tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-8:])
         killed = proc.returncode != 0
@@ -231,10 +251,20 @@ def main() -> int:
             f.write(original_bytes)
         revert_sha = _sha(fpath)
         status = "KILLED" if killed else "SURVIVED"
-        print(f"{m['id']}: exit={proc.returncode} -> {status} (revert_ok={revert_sha == original_sha})")
-        results.append({**m, "outcome": status, "original_sha": original_sha,
-                        "revert_sha": revert_sha, "exit": proc.returncode, "log": tail,
-                        "diff": diff})
+        print(
+            f"{m['id']}: exit={proc.returncode} -> {status} (revert_ok={revert_sha == original_sha})"
+        )
+        results.append(
+            {
+                **m,
+                "outcome": status,
+                "original_sha": original_sha,
+                "revert_sha": revert_sha,
+                "exit": proc.returncode,
+                "log": tail,
+                "diff": diff,
+            }
+        )
         if revert_sha != original_sha:
             print(f"{m['id']}: REVERT MISMATCH — aborting")
             return 3

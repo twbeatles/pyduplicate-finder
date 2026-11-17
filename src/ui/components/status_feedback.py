@@ -48,9 +48,11 @@ class StatusFeedback:
         toast = getattr(self._window, "toast_manager", None)
         try:
             if toast is not None:
-                kind = {"success": "success", "warning": "warning", "error": "error"}.get(
-                    severity, "info"
-                )
+                kind = {
+                    "success": "success",
+                    "warning": "warning",
+                    "error": "error",
+                }.get(severity, "info")
                 getattr(toast, kind)(f"{title} {message}".strip())
                 return True
         except Exception:

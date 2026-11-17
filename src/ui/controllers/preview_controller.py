@@ -53,7 +53,9 @@ class PreviewController(QObject):
         ".csv",
     }
 
-    def __init__(self, parent=None, *, max_items: int = 48, max_bytes: int = 64 * 1024 * 1024):
+    def __init__(
+        self, parent=None, *, max_items: int = 48, max_bytes: int = 64 * 1024 * 1024
+    ):
         super().__init__(parent)
         self._executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="preview")
         self._cache: OrderedDict[str, dict[str, Any]] = OrderedDict()
@@ -71,7 +73,14 @@ class PreviewController(QObject):
     def request_preview(self, path: str, request_id: int) -> None:
         p = str(path or "")
         if not p:
-            self.preview_ready.emit({"request_id": request_id, "path": p, "kind": "info", "message": "empty_path"})
+            self.preview_ready.emit(
+                {
+                    "request_id": request_id,
+                    "path": p,
+                    "kind": "info",
+                    "message": "empty_path",
+                }
+            )
             return
 
         cached = self._cache_get(p)
@@ -87,7 +96,13 @@ class PreviewController(QObject):
             try:
                 payload = f.result()
             except Exception as e:
-                payload = {"path": p, "kind": "info", "message": f"preview_error:{e}", "size": None, "mtime": None}
+                payload = {
+                    "path": p,
+                    "kind": "info",
+                    "message": f"preview_error:{e}",
+                    "size": None,
+                    "mtime": None,
+                }
             self._cache_put(p, payload)
             out = dict(payload)
             out["request_id"] = int(request_id)
@@ -113,7 +128,10 @@ class PreviewController(QObject):
             self._cache_bytes += self._estimate_payload_size(payload)
             self._cache.move_to_end(path)
 
-            while len(self._cache) > self._max_items or self._cache_bytes > self._max_bytes:
+            while (
+                len(self._cache) > self._max_items
+                or self._cache_bytes > self._max_bytes
+            ):
                 k, v = self._cache.popitem(last=False)
                 _ = k
                 self._cache_bytes -= self._estimate_payload_size(v)
@@ -144,10 +162,23 @@ class PreviewController(QObject):
             size = int(st.st_size)
             mtime = float(st.st_mtime)
         except Exception:
-            return {"path": path, "kind": "info", "message": "missing", "size": None, "mtime": None}
+            return {
+                "path": path,
+                "kind": "info",
+                "message": "missing",
+                "size": None,
+                "mtime": None,
+            }
 
         if os.path.isdir(path):
-            return {"path": path, "kind": "folder", "size": size, "mtime": mtime, "text": None, "image": None}
+            return {
+                "path": path,
+                "kind": "folder",
+                "size": size,
+                "mtime": mtime,
+                "text": None,
+                "image": None,
+            }
 
         _, ext = os.path.splitext(path)
         ext = ext.lower()
@@ -164,17 +195,27 @@ class PreviewController(QObject):
                     "image": img,
                     "message": None,
                 }
-            return {"path": path, "kind": "info", "message": "image_unavailable", "size": size, "mtime": mtime}
+            return {
+                "path": path,
+                "kind": "info",
+                "message": "image_unavailable",
+                "size": size,
+                "mtime": mtime,
+            }
 
         if ext in cls.TEXT_EXTS:
             max_chars = 200_000
-            read_all_json = bool(ext == ".json" and size is not None and size <= 1_000_000)
+            read_all_json = bool(
+                ext == ".json" and size is not None and size <= 1_000_000
+            )
             try:
                 with open(path, encoding="utf-8", errors="ignore") as f:
                     content = f.read() if read_all_json else f.read(max_chars)
                 if ext == ".json" and read_all_json:
                     try:
-                        content = json.dumps(json.loads(content), indent=4, ensure_ascii=False)
+                        content = json.dumps(
+                            json.loads(content), indent=4, ensure_ascii=False
+                        )
                     except Exception:
                         pass
                 return {
@@ -187,6 +228,18 @@ class PreviewController(QObject):
                     "message": None,
                 }
             except Exception:
-                return {"path": path, "kind": "info", "message": "text_unavailable", "size": size, "mtime": mtime}
+                return {
+                    "path": path,
+                    "kind": "info",
+                    "message": "text_unavailable",
+                    "size": size,
+                    "mtime": mtime,
+                }
 
-        return {"path": path, "kind": "info", "message": "preview_unavailable", "size": size, "mtime": mtime}
+        return {
+            "path": path,
+            "kind": "info",
+            "message": "preview_unavailable",
+            "size": size,
+            "mtime": mtime,
+        }

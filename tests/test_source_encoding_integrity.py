@@ -3,7 +3,17 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TEXT_EXTENSIONS = {".py", ".md", ".txt", ".ini", ".json", ".toml", ".yaml", ".yml", ".spec"}
+TEXT_EXTENSIONS = {
+    ".py",
+    ".md",
+    ".txt",
+    ".ini",
+    ".json",
+    ".toml",
+    ".yaml",
+    ".yml",
+    ".spec",
+}
 EXCLUDED_DIRS = {".git", "__pycache__", ".pytest_cache", "build", "dist", ".venv"}
 BROKEN_TEXT_PATTERNS = ("?뵇", "以鍮꾨맖")
 
@@ -34,7 +44,9 @@ def test_repository_text_files_are_valid_utf8_without_replacement_chars():
         if "\ufffd" in text:
             replacement_char_paths.append(path)
 
-    assert not invalid_utf8, f"Invalid UTF-8 files: {[str(p.relative_to(ROOT)) for p in invalid_utf8]}"
+    assert not invalid_utf8, (
+        f"Invalid UTF-8 files: {[str(p.relative_to(ROOT)) for p in invalid_utf8]}"
+    )
     assert not replacement_char_paths, (
         "Files containing Unicode replacement character: "
         f"{[str(p.relative_to(ROOT)) for p in replacement_char_paths]}"

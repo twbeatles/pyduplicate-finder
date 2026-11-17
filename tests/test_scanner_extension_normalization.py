@@ -2,7 +2,9 @@ from src.core.scanner import ScanWorker
 
 
 def _scan_with_extensions(root: str, extensions):
-    worker = ScanWorker([root], protect_system=False, extensions=extensions, max_workers=1)
+    worker = ScanWorker(
+        [root], protect_system=False, extensions=extensions, max_workers=1
+    )
     try:
         worker._scan_files()
         return set(worker._file_meta.keys()), set(worker.extensions or set())

@@ -24,11 +24,11 @@ from src.utils.i18n import strings
 
 logger = logging.getLogger(__name__)
 
+
 def _mw():
     import src.ui.main_window as main_window_module
 
     return main_window_module
-
 
 
 class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
@@ -46,7 +46,9 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
             logger.warning("Failed to sync watch mode", exc_info=True)
 
     def _on_watch_state_changed(self: Any, state: str):
-        if bool(getattr(self, "btn_stop_scan", None) and self.btn_stop_scan.isEnabled()):
+        if bool(
+            getattr(self, "btn_stop_scan", None) and self.btn_stop_scan.isEnabled()
+        ):
             return
         if state == "watchdog":
             self.status_label.setText(strings.tr("msg_watch_armed"))
@@ -56,9 +58,13 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
     def _trigger_watch_rerun(self: Any):
         if not self._watch_last_folders:
             return
-        pending_paths = sorted(set(str(p) for p in (self._watch_pending_paths or []) if p))
+        pending_paths = sorted(
+            set(str(p) for p in (self._watch_pending_paths or []) if p)
+        )
         watch_event_count = len(pending_paths)
-        config_override = dict(self._watch_last_config or self._get_current_config() or {})
+        config_override = dict(
+            self._watch_last_config or self._get_current_config() or {}
+        )
         config_override["folders"] = list(self._watch_last_folders)
         config_override["watch_mode"] = True
         if watch_event_count > 0:
@@ -79,7 +85,9 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         merged_paths = set(str(p) for p in (self._watch_pending_paths or []) if p)
         merged_paths.update(str(p) for p in (paths or []) if p)
         self._watch_pending_paths = sorted(merged_paths)
-        if bool(getattr(self, "btn_stop_scan", None) and self.btn_stop_scan.isEnabled()):
+        if bool(
+            getattr(self, "btn_stop_scan", None) and self.btn_stop_scan.isEnabled()
+        ):
             self._watch_pending_rerun = True
             self.status_label.setText(strings.tr("msg_watch_pending_rerun"))
             return
@@ -100,34 +108,48 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         # Tools page: show a clearer hint + CTA when folders aren't selected yet.
         if hasattr(self, "lbl_tools_hint"):
             self.lbl_tools_hint.setText(
-                strings.tr("msg_tools_page_hint") if has_folders else strings.tr("msg_tools_no_folders")
+                strings.tr("msg_tools_page_hint")
+                if has_folders
+                else strings.tr("msg_tools_no_folders")
             )
         if hasattr(self, "btn_tools_go_scan"):
             self.btn_tools_go_scan.setVisible(not has_folders)
         if hasattr(self, "lbl_tools_target"):
             self.lbl_tools_target.setVisible(has_folders)
 
-        is_scanning = bool(getattr(self, "btn_stop_scan", None) and self.btn_stop_scan.isEnabled())
+        is_scanning = bool(
+            getattr(self, "btn_stop_scan", None) and self.btn_stop_scan.isEnabled()
+        )
 
         # Scan button should reflect real availability.
         if hasattr(self, "btn_start_scan"):
             self.btn_start_scan.setEnabled((not is_scanning) and has_folders)
-            self.btn_start_scan.setToolTip("" if has_folders else strings.tr("msg_add_folder_first"))
+            self.btn_start_scan.setToolTip(
+                "" if has_folders else strings.tr("msg_add_folder_first")
+            )
 
         # Results empty-state CTAs
         if hasattr(self, "btn_results_empty_start_scan"):
-            self.btn_results_empty_start_scan.setEnabled((not is_scanning) and has_folders)
-            self.btn_results_empty_start_scan.setToolTip("" if has_folders else strings.tr("msg_add_folder_first"))
+            self.btn_results_empty_start_scan.setEnabled(
+                (not is_scanning) and has_folders
+            )
+            self.btn_results_empty_start_scan.setToolTip(
+                "" if has_folders else strings.tr("msg_add_folder_first")
+            )
         if hasattr(self, "btn_results_empty_add_folder"):
             self.btn_results_empty_add_folder.setEnabled(not is_scanning)
 
         # Tools depend on folders.
         if hasattr(self, "btn_empty_tools"):
             self.btn_empty_tools.setEnabled(has_folders)
-            self.btn_empty_tools.setToolTip("" if has_folders else strings.tr("msg_tools_no_locations"))
+            self.btn_empty_tools.setToolTip(
+                "" if has_folders else strings.tr("msg_tools_no_locations")
+            )
         if hasattr(self, "action_empty_finder"):
             self.action_empty_finder.setEnabled(has_folders)
-            self.action_empty_finder.setToolTip("" if has_folders else strings.tr("msg_tools_no_locations"))
+            self.action_empty_finder.setToolTip(
+                "" if has_folders else strings.tr("msg_tools_no_locations")
+            )
 
         # Keep action buttons consistent with current results/selection.
         try:
@@ -137,7 +159,11 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
 
     def _normalize_folder_role(self: Any, role: object) -> str:
         token = str(role or "").strip()
-        return token if token in {COLLECTION_ROLE_PRIMARY, COLLECTION_ROLE_SECONDARY} else COLLECTION_ROLE_NONE
+        return (
+            token
+            if token in {COLLECTION_ROLE_PRIMARY, COLLECTION_ROLE_SECONDARY}
+            else COLLECTION_ROLE_NONE
+        )
 
     def _folder_roles_from_table(self: Any) -> dict[str, str]:
         roles: dict[str, str] = {}
@@ -146,7 +172,11 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         try:
             for row in range(self.tbl_folders.rowCount()):
                 item = self.tbl_folders.item(row, 0)
-                path = str(item.data(Qt.ItemDataRole.UserRole) or item.text() or "") if item else ""
+                path = (
+                    str(item.data(Qt.ItemDataRole.UserRole) or item.text() or "")
+                    if item
+                    else ""
+                )
                 combo = self.tbl_folders.cellWidget(row, 1)
                 role = ""
                 if combo is not None and hasattr(combo, "currentData"):
@@ -179,7 +209,9 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
                 role = self._normalize_folder_role(roles.get(path))
                 idx = combo.findData(role)
                 combo.setCurrentIndex(idx if idx >= 0 else 0)
-                combo.currentIndexChanged.connect(lambda _idx: self._on_folder_role_changed())
+                combo.currentIndexChanged.connect(
+                    lambda _idx: self._on_folder_role_changed()
+                )
                 self.tbl_folders.setCellWidget(row, 1, combo)
         finally:
             self.tbl_folders.blockSignals(False)
@@ -215,11 +247,13 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
                 if bitmask & 1:
                     drives.append(f"{letter}:\\")
                 bitmask >>= 1
-            
+
             menu = QMenu(self)
             for d in drives:
                 action = QAction(d, self)
-                action.triggered.connect(lambda checked, drv=d: self.add_path_to_list(drv))
+                action.triggered.connect(
+                    lambda checked, drv=d: self.add_path_to_list(drv)
+                )
                 menu.addAction(action)
             menu.exec(QCursor.pos())
         else:
@@ -285,13 +319,19 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         if not effective_folders:
             if self._scheduled_run_context and self._scheduled_job_run_id:
                 logger.warning("Scheduled scan skipped: no valid folders at start_scan")
-                self._finish_scheduled_run("skipped", {}, message_override="no_valid_folders")
+                self._finish_scheduled_run(
+                    "skipped", {}, message_override="no_valid_folders"
+                )
                 return
-            _mw().QMessageBox.warning(cast(Any, self), strings.tr("app_title"), strings.tr("err_no_folder"))
+            _mw().QMessageBox.warning(
+                cast(Any, self), strings.tr("app_title"), strings.tr("err_no_folder")
+            )
             return
 
         raw_ext = str(current_config.get("extensions") or "").strip()
-        extensions = [x.strip() for x in raw_ext.split(',') if x.strip()] if raw_ext else None
+        extensions = (
+            [x.strip() for x in raw_ext.split(",") if x.strip()] if raw_ext else None
+        )
         min_size = max(0, int(current_config.get("min_size_kb") or 0))
 
         hash_config = self._get_scan_hash_config(current_config)
@@ -301,22 +341,35 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         if incremental_rescan and not isinstance(config_override, dict):
             self.refresh_incremental_baselines()
             current_config["baseline_session_id"] = (
-                self._get_selected_baseline_session_id() or current_config.get("baseline_session_id") or 0
+                self._get_selected_baseline_session_id()
+                or current_config.get("baseline_session_id")
+                or 0
             )
         baseline_session_id = int(current_config.get("baseline_session_id") or 0)
         if incremental_rescan and baseline_session_id <= 0:
             try:
-                latest_completed = self.cache_manager.get_latest_completed_session_by_hash(config_hash)
+                latest_completed = (
+                    self.cache_manager.get_latest_completed_session_by_hash(config_hash)
+                )
                 baseline_session_id = int((latest_completed or {}).get("id") or 0)
                 current_config["baseline_session_id"] = baseline_session_id
             except Exception:
-                logger.warning("Failed to resolve baseline session for incremental scan", exc_info=True)
+                logger.warning(
+                    "Failed to resolve baseline session for incremental scan",
+                    exc_info=True,
+                )
                 baseline_session_id = 0
         if incremental_rescan and baseline_session_id <= 0:
             if self._scheduled_run_context:
-                logger.info("Scheduled scan: disabling incremental mode because baseline session is unavailable")
+                logger.info(
+                    "Scheduled scan: disabling incremental mode because baseline session is unavailable"
+                )
             else:
-                _mw().QMessageBox.information(cast(Any, self), strings.tr("app_title"), strings.tr("msg_incremental_no_baseline"))
+                _mw().QMessageBox.information(
+                    cast(Any, self),
+                    strings.tr("app_title"),
+                    strings.tr("msg_incremental_no_baseline"),
+                )
             incremental_rescan = False
             current_config["incremental_rescan"] = False
             current_config["baseline_session_id"] = 0
@@ -335,22 +388,36 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
             exclude_patterns=list(current_config.get("exclude_patterns") or []),
             use_similar_image=bool(current_config.get("use_similar_image")),
             use_mixed_mode=bool(current_config.get("use_mixed_mode", False)),
-            detect_duplicate_folders=bool(current_config.get("detect_duplicate_folders", False)),
+            detect_duplicate_folders=bool(
+                current_config.get("detect_duplicate_folders", False)
+            ),
             incremental_rescan=bool(incremental_rescan),
-            baseline_session_id=int(baseline_session_id) if baseline_session_id > 0 else None,
-            similarity_threshold=float(current_config.get("similarity_threshold") or 0.9),
+            baseline_session_id=int(baseline_session_id)
+            if baseline_session_id > 0
+            else None,
+            similarity_threshold=float(
+                current_config.get("similarity_threshold") or 0.9
+            ),
             selection_policy=str(current_config.get("selection_policy") or "smart"),
             compare_mode=str(current_config.get("compare_mode") or "none"),
             folder_roles=dict(current_config.get("folder_roles") or {}),
             use_similar_document=bool(current_config.get("use_similar_document")),
-            document_similarity_threshold=float(current_config.get("document_similarity_threshold") or 0.9),
+            document_similarity_threshold=float(
+                current_config.get("document_similarity_threshold") or 0.9
+            ),
             watch_mode=bool(current_config.get("watch_mode", False)),
             apply_exemptions=bool(current_config.get("apply_exemptions", True)),
-            post_cleanup_empty_dirs=bool(current_config.get("post_cleanup_empty_dirs", False)),
+            post_cleanup_empty_dirs=bool(
+                current_config.get("post_cleanup_empty_dirs", False)
+            ),
             strict_mode=bool(current_config.get("strict_mode", False)),
             strict_max_errors=int(current_config.get("strict_max_errors") or 0),
         )
-        if scan_cfg.compare_mode == "collections" and len(scan_cfg.folders) >= 2 and not scan_cfg.folder_roles:
+        if (
+            scan_cfg.compare_mode == "collections"
+            and len(scan_cfg.folders) >= 2
+            and not scan_cfg.folder_roles
+        ):
             scan_cfg.folder_roles = {
                 str(scan_cfg.folders[0]): "primary",
                 str(scan_cfg.folders[1]): "secondary",
@@ -361,7 +428,9 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         if dep_error_key:
             msg = strings.tr(dep_error_key)
             if self._scheduled_run_context and self._scheduled_job_run_id:
-                self._finish_scheduled_run("failed", {}, message_override="similar_dependency_missing")
+                self._finish_scheduled_run(
+                    "failed", {}, message_override="similar_dependency_missing"
+                )
                 return
             _mw().QMessageBox.warning(cast(Any, self), strings.tr("app_title"), msg)
             return
@@ -374,7 +443,11 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
 
         if resumable:
             session_id = self._to_int(resumable.get("id"), 0) or None
-            use_cached_files = resumable.get("stage") in ("collected", "hashing", "completed")
+            use_cached_files = resumable.get("stage") in (
+                "collected",
+                "hashing",
+                "completed",
+            )
             if not use_cached_files and session_id is not None:
                 self.cache_manager.clear_scan_files(session_id)
 
@@ -383,13 +456,22 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
                 if session_id is not None:
                     self.cache_manager.update_scan_session(
                         session_id,
-                        config_json=json.dumps(current_config, ensure_ascii=False, sort_keys=True, default=str),
+                        config_json=json.dumps(
+                            current_config,
+                            ensure_ascii=False,
+                            sort_keys=True,
+                            default=str,
+                        ),
                         config_hash=config_hash,
                     )
             except Exception:
-                logger.warning("Failed to update resumable session metadata", exc_info=True)
+                logger.warning(
+                    "Failed to update resumable session metadata", exc_info=True
+                )
         else:
-            session_id = self.cache_manager.create_scan_session(current_config, config_hash=config_hash)
+            session_id = self.cache_manager.create_scan_session(
+                current_config, config_hash=config_hash
+            )
             self.cache_manager.clear_selected_paths(session_id)
 
         if not session_id:
@@ -416,7 +498,9 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         self._previous_results = self.scan_results
         self._previous_selected_paths = self.tree_widget.get_checked_files()
         self._previous_result_meta = dict(self._current_result_meta or {})
-        self._previous_result_existence_map = dict(self._current_result_existence_map or {})
+        self._previous_result_existence_map = dict(
+            self._current_result_existence_map or {}
+        )
         self._previous_baseline_delta_map = dict(self._current_baseline_delta_map or {})
         self._last_incremental_stats = {}
 
@@ -453,7 +537,7 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         self.worker.start()
 
     def stop_scan(self: Any):
-        if hasattr(self, 'worker'):
+        if hasattr(self, "worker"):
             self.worker.stop()
             self.status_label.setText(strings.tr("status_stopping"))
             self._set_scan_stage(strings.tr("status_stopping"))
@@ -470,7 +554,9 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         self.btn_select_smart.setEnabled(not scanning)
         self.btn_export.setEnabled(not scanning)
         if hasattr(self, "btn_results_empty_start_scan"):
-            self.btn_results_empty_start_scan.setEnabled((not scanning) and bool(self.selected_folders))
+            self.btn_results_empty_start_scan.setEnabled(
+                (not scanning) and bool(self.selected_folders)
+            )
         if hasattr(self, "btn_results_empty_add_folder"):
             self.btn_results_empty_add_folder.setEnabled(not scanning)
         # Issue #22: Disable folder buttons during scan
@@ -480,7 +566,9 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         self.btn_remove_folder.setEnabled(not scanning)
         self.btn_empty_tools.setEnabled((not scanning) and bool(self.selected_folders))
         if hasattr(self, "action_empty_finder"):
-            self.action_empty_finder.setEnabled((not scanning) and bool(self.selected_folders))
+            self.action_empty_finder.setEnabled(
+                (not scanning) and bool(self.selected_folders)
+            )
         self._update_action_buttons_state()
 
     def update_progress(self: Any, val, msg):
@@ -502,10 +590,16 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         self._previous_result_meta = {}
         self._previous_result_existence_map = {}
         self._previous_baseline_delta_map = {}
-        scan_status = str(getattr(self.worker, "latest_scan_status", "completed") or "completed")
+        scan_status = str(
+            getattr(self.worker, "latest_scan_status", "completed") or "completed"
+        )
         self._last_scan_status = scan_status
-        self._last_scan_metrics = dict(getattr(self.worker, "latest_scan_metrics", {}) or {})
-        self._last_scan_warnings = list(getattr(self.worker, "latest_scan_warnings", []) or [])
+        self._last_scan_metrics = dict(
+            getattr(self.worker, "latest_scan_metrics", {}) or {}
+        )
+        self._last_scan_warnings = list(
+            getattr(self.worker, "latest_scan_warnings", []) or []
+        )
         self._set_scan_stage_code("completed")
         self.toggle_ui_state(scanning=False)
         self.progress_bar.setValue(100)
@@ -544,28 +638,44 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         except Exception:
             file_meta = {}
         try:
-            self._current_baseline_delta_map = dict(getattr(self.worker, "latest_baseline_delta_map", {}) or {})
+            self._current_baseline_delta_map = dict(
+                getattr(self.worker, "latest_baseline_delta_map", {}) or {}
+            )
         except Exception:
             self._current_baseline_delta_map = {}
         try:
-            self._current_selection_reason_map = dict(getattr(self.worker, "latest_selection_reason_map", {}) or {})
+            self._current_selection_reason_map = dict(
+                getattr(self.worker, "latest_selection_reason_map", {}) or {}
+            )
         except Exception:
             self._current_selection_reason_map = {}
         try:
-            self._current_exemption_status_map = dict(getattr(self.worker, "latest_exemption_status_map", {}) or {})
+            self._current_exemption_status_map = dict(
+                getattr(self.worker, "latest_exemption_status_map", {}) or {}
+            )
         except Exception:
             self._current_exemption_status_map = {}
         try:
-            self._current_review_state_map = dict(getattr(self.worker, "latest_result_review_state_map", {}) or {})
+            self._current_review_state_map = dict(
+                getattr(self.worker, "latest_result_review_state_map", {}) or {}
+            )
         except Exception:
             self._current_review_state_map = {}
         try:
-            self._current_collection_role_map = dict(getattr(self.worker, "latest_collection_role_map", {}) or {})
+            self._current_collection_role_map = dict(
+                getattr(self.worker, "latest_collection_role_map", {}) or {}
+            )
         except Exception:
             self._current_collection_role_map = {}
         existence_map = {p: True for p in file_meta.keys()} if file_meta else None
         self._current_result_existence_map = dict(existence_map or {})
-        self._render_results(results, selected_paths=[], file_meta=file_meta, existence_map=existence_map, selected_count=0)
+        self._render_results(
+            results,
+            selected_paths=[],
+            file_meta=file_meta,
+            existence_map=existence_map,
+            selected_count=0,
+        )
         # UX: bring user to focused results page after scan completes.
         try:
             self._navigate_to("results")
@@ -579,7 +689,10 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
                 self._build_current_file_state_entries(),
             )
             try:
-                watch_event_count = int((self._watch_last_config or {}).get("watch_coalesced_event_count") or 0)
+                watch_event_count = int(
+                    (self._watch_last_config or {}).get("watch_coalesced_event_count")
+                    or 0
+                )
             except Exception:
                 watch_event_count = 0
             if watch_event_count > 0:
@@ -589,18 +702,29 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
                         progress_message=f"{base_msg};watch_events:{watch_event_count}",
                     )
                 except Exception:
-                    logger.warning("Failed to persist watch coalesced event count", exc_info=True)
+                    logger.warning(
+                        "Failed to persist watch coalesced event count", exc_info=True
+                    )
 
         # Scheduler post-actions (auto export + job run bookkeeping).
         self._finish_scheduled_run(scan_status, results)
         self._sync_watch_mode(
-            enabled=bool((self._watch_last_config or {}).get("watch_mode")) and not bool(self._scheduled_run_context),
+            enabled=bool((self._watch_last_config or {}).get("watch_mode"))
+            and not bool(self._scheduled_run_context),
             folders=list(self._watch_last_folders or []),
         )
-        if self._watch_pending_rerun and bool((self._watch_last_config or {}).get("watch_mode")):
+        if self._watch_pending_rerun and bool(
+            (self._watch_last_config or {}).get("watch_mode")
+        ):
             QTimer.singleShot(0, self._trigger_watch_rerun)
-        if scan_status == "partial" and hasattr(self, "toast_manager") and self.toast_manager:
-            self.toast_manager.warning(strings.tr("msg_scan_partial_warning"), duration=4000)
+        if (
+            scan_status == "partial"
+            and hasattr(self, "toast_manager")
+            and self.toast_manager
+        ):
+            self.toast_manager.warning(
+                strings.tr("msg_scan_partial_warning"), duration=4000
+            )
         # Fluent InfoBar: keep the partial-scan notice visible on the results page.
         with suppress(Exception):
             if hasattr(self, "scan_notice_bar") and self.scan_notice_bar is not None:
@@ -622,7 +746,9 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         self.status_label.setText(strings.tr("status_stopped"))
         if getattr(self, "_previous_results", None):
             self.scan_results = self._previous_results
-            self._current_baseline_delta_map = dict(self._previous_baseline_delta_map or {})
+            self._current_baseline_delta_map = dict(
+                self._previous_baseline_delta_map or {}
+            )
             self._render_results(
                 self.scan_results,
                 selected_paths=self._previous_selected_paths,
@@ -646,7 +772,9 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         self.status_label.setText(err_msg)
         if getattr(self, "_previous_results", None):
             self.scan_results = self._previous_results
-            self._current_baseline_delta_map = dict(self._previous_baseline_delta_map or {})
+            self._current_baseline_delta_map = dict(
+                self._previous_baseline_delta_map or {}
+            )
             self._render_results(
                 self.scan_results,
                 selected_paths=self._previous_selected_paths,
@@ -705,22 +833,40 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         hash_config.pop("baseline_session_id", None)
         hash_config.pop("incremental_rescan", None)
 
-        hash_config["folders"] = self._normalize_path_list(hash_config.get("folders") or [])
-        hash_config["extensions"] = self._normalize_extension_tokens(hash_config.get("extensions"))
-        hash_config["include_patterns"] = self._normalize_pattern_list(hash_config.get("include_patterns") or [])
-        hash_config["exclude_patterns"] = self._normalize_pattern_list(hash_config.get("exclude_patterns") or [])
-        hash_config["selection_policy"] = str(hash_config.get("selection_policy") or "smart")
+        hash_config["folders"] = self._normalize_path_list(
+            hash_config.get("folders") or []
+        )
+        hash_config["extensions"] = self._normalize_extension_tokens(
+            hash_config.get("extensions")
+        )
+        hash_config["include_patterns"] = self._normalize_pattern_list(
+            hash_config.get("include_patterns") or []
+        )
+        hash_config["exclude_patterns"] = self._normalize_pattern_list(
+            hash_config.get("exclude_patterns") or []
+        )
+        hash_config["selection_policy"] = str(
+            hash_config.get("selection_policy") or "smart"
+        )
         hash_config["compare_mode"] = str(hash_config.get("compare_mode") or "none")
         hash_config["folder_roles"] = {
             str(k): str(v)
             for k, v in sorted(dict(hash_config.get("folder_roles") or {}).items())
             if k
         }
-        hash_config["use_similar_document"] = bool(hash_config.get("use_similar_document"))
-        hash_config["document_similarity_threshold"] = float(hash_config.get("document_similarity_threshold") or 0.9)
+        hash_config["use_similar_document"] = bool(
+            hash_config.get("use_similar_document")
+        )
+        hash_config["document_similarity_threshold"] = float(
+            hash_config.get("document_similarity_threshold") or 0.9
+        )
         hash_config["watch_mode"] = bool(hash_config.get("watch_mode"))
-        hash_config["apply_exemptions"] = bool(hash_config.get("apply_exemptions", True))
-        hash_config["post_cleanup_empty_dirs"] = bool(hash_config.get("post_cleanup_empty_dirs"))
+        hash_config["apply_exemptions"] = bool(
+            hash_config.get("apply_exemptions", True)
+        )
+        hash_config["post_cleanup_empty_dirs"] = bool(
+            hash_config.get("post_cleanup_empty_dirs")
+        )
 
         if not hash_config.get("use_similar_image"):
             hash_config.pop("similarity_threshold", None)

@@ -47,7 +47,9 @@ class FluentThemeManager:
 
     def follow_system(self) -> bool:
         return normalize_bool(
-            read_setting(self._settings, KEY_FOLLOW_SYSTEM, DEFAULTS[KEY_FOLLOW_SYSTEM]),
+            read_setting(
+                self._settings, KEY_FOLLOW_SYSTEM, DEFAULTS[KEY_FOLLOW_SYSTEM]
+            ),
             True,
         )
 

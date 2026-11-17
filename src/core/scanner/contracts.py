@@ -8,4 +8,3 @@ class ScanWorkerHost:
 
     def __getattr__(self, name: str) -> Any:
         raise AttributeError(name)
-

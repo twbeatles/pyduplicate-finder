@@ -11,7 +11,7 @@ from src.utils.i18n import strings
 def _safe_filename(name: str) -> str:
     # Keep it simple and filesystem-friendly.
     keep = []
-    for ch in (name or ""):
+    for ch in name or "":
         if ch.isalnum() or ch in (" ", ".", "-", "_", "(", ")", "[", "]"):
             keep.append(ch)
         else:
@@ -57,7 +57,11 @@ class QuarantineManager:
         if self._quarantine_dir:
             qdir = self._quarantine_dir
         else:
-            base = os.path.dirname(os.path.abspath(getattr(self.cache_manager, "db_path", "") or os.getcwd()))
+            base = os.path.dirname(
+                os.path.abspath(
+                    getattr(self.cache_manager, "db_path", "") or os.getcwd()
+                )
+            )
             qdir = os.path.join(base, "quarantine")
         os.makedirs(qdir, exist_ok=True)
         return qdir
@@ -169,11 +173,17 @@ class QuarantineManager:
             if os.path.exists(dest):
                 # Optional: if dest is a hardlink to the given canonical file, replace it (undo hardlink).
                 replaced = False
-                if allow_replace_hardlink_to and os.path.exists(allow_replace_hardlink_to):
+                if allow_replace_hardlink_to and os.path.exists(
+                    allow_replace_hardlink_to
+                ):
                     try:
                         st_dest = os.stat(dest)
                         st_can = os.stat(allow_replace_hardlink_to)
-                        if (st_dest.st_ino and st_can.st_ino) and (st_dest.st_ino == st_can.st_ino) and (st_dest.st_dev == st_can.st_dev):
+                        if (
+                            (st_dest.st_ino and st_can.st_ino)
+                            and (st_dest.st_ino == st_can.st_ino)
+                            and (st_dest.st_dev == st_can.st_dev)
+                        ):
                             os.remove(dest)
                             replaced = True
                     except Exception:
@@ -194,7 +204,9 @@ class QuarantineManager:
                 pending = locals().get("dest")
                 if pending and os.path.exists(pending):
                     try:
-                        same_size = int(os.path.getsize(pending)) == int(item.get("size") or -1)
+                        same_size = int(os.path.getsize(pending)) == int(
+                            item.get("size") or -1
+                        )
                     except (OSError, ValueError, TypeError):
                         same_size = False
                     if same_size:
@@ -232,9 +244,14 @@ class QuarantineManager:
             return purged
 
         now = time.time()
-        current_total = int(self.cache_manager.get_quarantine_total_size(status_filter="quarantined") or 0)
+        current_total = int(
+            self.cache_manager.get_quarantine_total_size(status_filter="quarantined")
+            or 0
+        )
 
-        for it in self.cache_manager.iter_quarantine_items_oldest(status_filter="quarantined", batch_size=500):
+        for it in self.cache_manager.iter_quarantine_items_oldest(
+            status_filter="quarantined", batch_size=500
+        ):
             created = float(it.get("created_at") or 0.0)
             age_days = (now - created) / 86400.0 if created else 0.0
             over_age = (max_days > 0) and (age_days > max_days)

@@ -13,7 +13,9 @@ def test_cleanup_empty_parent_folders_deletes_only_newly_empty_dirs(tmp_path):
     target.write_text("data", encoding="utf-8")
     target.unlink()
 
-    deleted, failed = cleanup_empty_parent_folders([str(target)], stop_roots=[str(root)])
+    deleted, failed = cleanup_empty_parent_folders(
+        [str(target)], stop_roots=[str(root)]
+    )
 
     assert failed == []
     assert str(leaf) in deleted
@@ -31,7 +33,9 @@ def test_cleanup_empty_parent_folders_keeps_stop_root(tmp_path):
     target.write_text("data", encoding="utf-8")
     target.unlink()
 
-    deleted, failed = cleanup_empty_parent_folders([str(target)], stop_roots=[str(root)])
+    deleted, failed = cleanup_empty_parent_folders(
+        [str(target)], stop_roots=[str(root)]
+    )
 
     assert failed == []
     assert str(nested) in deleted

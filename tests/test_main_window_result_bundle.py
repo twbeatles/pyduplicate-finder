@@ -24,7 +24,9 @@ def _setup_window(tmp_path, monkeypatch):
     return w
 
 
-def test_load_scan_results_restores_selected_meta_and_missing_state(tmp_path, monkeypatch, qapp):
+def test_load_scan_results_restores_selected_meta_and_missing_state(
+    tmp_path, monkeypatch, qapp
+):
     w = _setup_window(tmp_path, monkeypatch)
     try:
         payload_path = tmp_path / "saved_results.json"
@@ -54,7 +56,11 @@ def test_load_scan_results_restores_selected_meta_and_missing_state(tmp_path, mo
             encoding="utf-8",
         )
 
-        monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args, **kwargs: (str(payload_path), "JSON Files (*.json)"))
+        monkeypatch.setattr(
+            QFileDialog,
+            "getOpenFileName",
+            lambda *args, **kwargs: (str(payload_path), "JSON Files (*.json)"),
+        )
 
         w.load_scan_results()
         qapp.processEvents()
@@ -70,7 +76,9 @@ def test_load_scan_results_restores_selected_meta_and_missing_state(tmp_path, mo
         }
         assert set(w.tree_widget.get_checked_files()) == {"C:/saved/b.txt"}
         group = w.tree_widget.invisibleRootItem().child(0)
-        assert "[Missing]" in group.child(1).text(0) or "[누락]" in group.child(1).text(0)
+        assert "[Missing]" in group.child(1).text(0) or "[누락]" in group.child(1).text(
+            0
+        )
     finally:
         w.close()
 
@@ -80,7 +88,14 @@ def test_scan_cancelled_restores_previous_result_metadata(tmp_path, monkeypatch,
     try:
         rendered = {}
 
-        def fake_render(results, *, selected_paths=None, file_meta=None, existence_map=None, selected_count=None):
+        def fake_render(
+            results,
+            *,
+            selected_paths=None,
+            file_meta=None,
+            existence_map=None,
+            selected_count=None,
+        ):
             rendered["results"] = results
             rendered["selected_paths"] = list(selected_paths or [])
             rendered["file_meta"] = dict(file_meta or {})
@@ -112,7 +127,14 @@ def test_scan_failed_restores_previous_result_metadata(tmp_path, monkeypatch, qa
     try:
         rendered = {}
 
-        def fake_render(results, *, selected_paths=None, file_meta=None, existence_map=None, selected_count=None):
+        def fake_render(
+            results,
+            *,
+            selected_paths=None,
+            file_meta=None,
+            existence_map=None,
+            selected_count=None,
+        ):
             rendered["results"] = results
             rendered["selected_paths"] = list(selected_paths or [])
             rendered["file_meta"] = dict(file_meta or {})
@@ -121,7 +143,11 @@ def test_scan_failed_restores_previous_result_metadata(tmp_path, monkeypatch, qa
             w._current_result_meta = dict(file_meta or {})
             w._current_result_existence_map = dict(existence_map or {})
 
-        monkeypatch.setattr(QMessageBox, "critical", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
+        monkeypatch.setattr(
+            QMessageBox,
+            "critical",
+            lambda *args, **kwargs: QMessageBox.StandardButton.Ok,
+        )
         w._render_results = fake_render
         w._previous_results = {("hash_prev", 1): ["x", "y"]}
         w._previous_selected_paths = ["x"]
@@ -157,19 +183,42 @@ def test_operation_plan_load_validates_path_size_and_mtime(tmp_path, monkeypatch
                     "version": 1,
                     "op_type": "delete_selected",
                     "entries": [
-                        {"path": str(valid), "size": valid_stat.st_size, "mtime": valid_stat.st_mtime},
-                        {"path": str(stale), "size": stale_stat.st_size + 1, "mtime": stale_stat.st_mtime},
-                        {"path": str(tmp_path / "missing.bin"), "size": 1, "mtime": 1.0},
+                        {
+                            "path": str(valid),
+                            "size": valid_stat.st_size,
+                            "mtime": valid_stat.st_mtime,
+                        },
+                        {
+                            "path": str(stale),
+                            "size": stale_stat.st_size + 1,
+                            "mtime": stale_stat.st_mtime,
+                        },
+                        {
+                            "path": str(tmp_path / "missing.bin"),
+                            "size": 1,
+                            "mtime": 1.0,
+                        },
                     ],
                 }
             ),
             encoding="utf-8",
         )
-        monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args, **kwargs: (str(plan_path), "JSON Files (*.json)"))
+        monkeypatch.setattr(
+            QFileDialog,
+            "getOpenFileName",
+            lambda *args, **kwargs: (str(plan_path), "JSON Files (*.json)"),
+        )
 
         captured = {}
 
-        def fake_render(results, *, selected_paths=None, file_meta=None, existence_map=None, selected_count=None):
+        def fake_render(
+            results,
+            *,
+            selected_paths=None,
+            file_meta=None,
+            existence_map=None,
+            selected_count=None,
+        ):
             captured["selected_paths"] = list(selected_paths or [])
             captured["selected_count"] = selected_count
 
@@ -184,6 +233,8 @@ def test_operation_plan_load_validates_path_size_and_mtime(tmp_path, monkeypatch
 
         assert captured["selected_paths"] == [str(valid)]
         assert captured["selected_count"] == 1
-        assert "1개 선택" in w.status_label.text() or "1 selected" in w.status_label.text()
+        assert (
+            "1개 선택" in w.status_label.text() or "1 selected" in w.status_label.text()
+        )
     finally:
         w.close()

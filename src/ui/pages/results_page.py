@@ -67,7 +67,9 @@ def build_results_page(window) -> QWidget:
     tree_layout.addWidget(header_wrap)
 
     # Fluent InfoBar: persistent partial-scan notice (hidden until needed).
-    window.scan_notice_bar = create_info_bar("warning", "", "", parent=window.tree_container)
+    window.scan_notice_bar = create_info_bar(
+        "warning", "", "", parent=window.tree_container
+    )
     tree_layout.addWidget(window.scan_notice_bar)
 
     # Filter rows: search + scope on row 1, actions + count on row 2.
@@ -77,7 +79,9 @@ def build_results_page(window) -> QWidget:
     window.txt_result_filter.setPlaceholderText(strings.tr("ph_filter_results"))
     window.txt_result_filter.setClearButtonEnabled(True)
     if hasattr(window, "on_result_filter_text_changed"):
-        window.txt_result_filter.textChanged.connect(window.on_result_filter_text_changed)
+        window.txt_result_filter.textChanged.connect(
+            window.on_result_filter_text_changed
+        )
     else:
         window.txt_result_filter.textChanged.connect(window.filter_results_tree)
     filter_row1.addWidget(window.txt_result_filter, 1)
@@ -86,7 +90,9 @@ def build_results_page(window) -> QWidget:
     window.cmb_delta_filter.addItem(strings.tr("opt_delta_new"), "new")
     window.cmb_delta_filter.addItem(strings.tr("opt_delta_changed"), "changed")
     window.cmb_delta_filter.addItem(strings.tr("opt_delta_revalidated"), "revalidated")
-    window.cmb_delta_filter.currentIndexChanged.connect(lambda _i: window.filter_results_tree(window.txt_result_filter.text()))
+    window.cmb_delta_filter.currentIndexChanged.connect(
+        lambda _i: window.filter_results_tree(window.txt_result_filter.text())
+    )
     filter_row1.addWidget(window.cmb_delta_filter)
     tree_layout.addLayout(filter_row1)
 
@@ -133,14 +139,18 @@ def build_results_page(window) -> QWidget:
     window.btn_results_empty_add_folder = QPushButton(strings.tr("btn_add_folder"))
     window.btn_results_empty_add_folder.setMinimumHeight(40)
     window.btn_results_empty_add_folder.setCursor(Qt.CursorShape.PointingHandCursor)
-    window.btn_results_empty_add_folder.clicked.connect(lambda: window._navigate_to("scan"))
+    window.btn_results_empty_add_folder.clicked.connect(
+        lambda: window._navigate_to("scan")
+    )
     empty_btn_row.addWidget(window.btn_results_empty_add_folder)
 
     window.btn_results_empty_start_scan = QPushButton(strings.tr("btn_start_scan"))
     window.btn_results_empty_start_scan.setMinimumHeight(40)
     window.btn_results_empty_start_scan.setCursor(Qt.CursorShape.PointingHandCursor)
     window.btn_results_empty_start_scan.setObjectName("btn_primary")
-    window.btn_results_empty_start_scan.clicked.connect(lambda: window._navigate_to("scan"))
+    window.btn_results_empty_start_scan.clicked.connect(
+        lambda: window._navigate_to("scan")
+    )
     empty_btn_row.addWidget(window.btn_results_empty_start_scan)
     empty_layout.addLayout(empty_btn_row)
     empty_layout.addStretch()
@@ -235,7 +245,9 @@ def build_results_page(window) -> QWidget:
     window.btn_select_smart.setMinimumHeight(44)
     window.btn_select_smart.setObjectName("btn_secondary")
     window.btn_select_smart.setCursor(Qt.CursorShape.PointingHandCursor)
-    window.btn_select_smart.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+    window.btn_select_smart.setPopupMode(
+        QToolButton.ToolButtonPopupMode.MenuButtonPopup
+    )
     window.btn_select_smart.clicked.connect(window.select_duplicates_smart)
 
     window.menu_smart_select = QMenu(window)

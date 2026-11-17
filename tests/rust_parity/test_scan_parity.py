@@ -10,7 +10,7 @@ from src.core.scanner import ScanWorker
 
 def _create_test_dataset(root: Path) -> None:
     root.mkdir(parents=True, exist_ok=True)
-    
+
     # 1. Exact duplicate group 1 (small files)
     d1 = root / "dir1"
     d1.mkdir(exist_ok=True)
@@ -47,14 +47,18 @@ class TestScanParity:
         # 1. Run Python backend scan
         w_py = ScanWorker([str(data_dir)], scan_backend="python", max_workers=2)
         holder_py = {}
-        w_py.scan_finished.connect(lambda r: holder_py.__setitem__("res", dict(r or {})))
+        w_py.scan_finished.connect(
+            lambda r: holder_py.__setitem__("res", dict(r or {}))
+        )
         w_py.run()
         res_py = holder_py.get("res", {})
 
         # 2. Run Rust backend scan
         w_rust = ScanWorker([str(data_dir)], scan_backend="rust", max_workers=2)
         holder_rust = {}
-        w_rust.scan_finished.connect(lambda r: holder_rust.__setitem__("res", dict(r or {})))
+        w_rust.scan_finished.connect(
+            lambda r: holder_rust.__setitem__("res", dict(r or {}))
+        )
         w_rust.run()
         res_rust = holder_rust.get("res", {})
 
@@ -68,21 +72,31 @@ class TestScanParity:
         c_py = canonicalize(res_py)
         c_rust = canonicalize(res_rust)
 
-        assert c_py == c_rust, f"Scan result parity mismatch:\nPython: {c_py}\nRust:   {c_rust}"
+        assert c_py == c_rust, (
+            f"Scan result parity mismatch:\nPython: {c_py}\nRust:   {c_rust}"
+        )
 
     def test_byte_compare_scan_parity(self, tmp_path):
         data_dir = tmp_path / "data_bc"
         _create_test_dataset(data_dir)
 
-        w_py = ScanWorker([str(data_dir)], scan_backend="python", byte_compare=True, max_workers=2)
+        w_py = ScanWorker(
+            [str(data_dir)], scan_backend="python", byte_compare=True, max_workers=2
+        )
         holder_py = {}
-        w_py.scan_finished.connect(lambda r: holder_py.__setitem__("res", dict(r or {})))
+        w_py.scan_finished.connect(
+            lambda r: holder_py.__setitem__("res", dict(r or {}))
+        )
         w_py.run()
         res_py = holder_py.get("res", {})
 
-        w_rust = ScanWorker([str(data_dir)], scan_backend="rust", byte_compare=True, max_workers=2)
+        w_rust = ScanWorker(
+            [str(data_dir)], scan_backend="rust", byte_compare=True, max_workers=2
+        )
         holder_rust = {}
-        w_rust.scan_finished.connect(lambda r: holder_rust.__setitem__("res", dict(r or {})))
+        w_rust.scan_finished.connect(
+            lambda r: holder_rust.__setitem__("res", dict(r or {}))
+        )
         w_rust.run()
         res_rust = holder_rust.get("res", {})
 

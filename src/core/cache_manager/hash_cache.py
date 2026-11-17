@@ -30,7 +30,10 @@ class CacheHashMixin(CacheManagerHost):
             conn = self._get_conn()
             with conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT hash_partial, hash_full FROM file_hashes WHERE path=?", (path,))
+                cursor.execute(
+                    "SELECT hash_partial, hash_full FROM file_hashes WHERE path=?",
+                    (path,),
+                )
                 row = cursor.fetchone()
 
                 current_partial = partial
@@ -91,13 +94,22 @@ class CacheHashMixin(CacheManagerHost):
             conn = self._get_conn()
             with conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT COUNT(*) FROM file_hashes WHERE last_seen < ?", (cutoff_time,))
+                cursor.execute(
+                    "SELECT COUNT(*) FROM file_hashes WHERE last_seen < ?",
+                    (cutoff_time,),
+                )
                 count = cursor.fetchone()[0]
 
                 if count > 0:
-                    cursor.execute("DELETE FROM file_hashes WHERE last_seen < ?", (cutoff_time,))
+                    cursor.execute(
+                        "DELETE FROM file_hashes WHERE last_seen < ?", (cutoff_time,)
+                    )
                     conn.commit()
-                    logger.info("Cache cleanup: removed %s entries older than %s days", count, days_old)
+                    logger.info(
+                        "Cache cleanup: removed %s entries older than %s days",
+                        count,
+                        days_old,
+                    )
 
                 return count
         except Exception:

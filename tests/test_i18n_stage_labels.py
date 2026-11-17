@@ -94,12 +94,16 @@ def test_resume_dialog_stage_label_uses_i18n_keys(tmp_path, monkeypatch, qapp):
     try:
         strings.set_language("ko")
         monkeypatch.setattr(main_window_module, "QMessageBox", _DummyMessageBox)
-        w._prompt_resume_session({"stage": "abandoned", "updated_at": None, "progress_message": ""})
+        w._prompt_resume_session(
+            {"stage": "abandoned", "updated_at": None, "progress_message": ""}
+        )
         assert _DummyMessageBox.last_instance is not None
         assert "중단됨" in _DummyMessageBox.last_instance.informative_text
 
         strings.set_language("en")
-        w._prompt_resume_session({"stage": "error", "updated_at": None, "progress_message": ""})
+        w._prompt_resume_session(
+            {"stage": "error", "updated_at": None, "progress_message": ""}
+        )
         assert _DummyMessageBox.last_instance is not None
         assert "Error" in _DummyMessageBox.last_instance.informative_text
     finally:

@@ -78,7 +78,9 @@ class FileLockChecker:
         """Return only unlocked files from the provided list."""
         return [path for path, locked in self.check_files(paths) if not locked]
 
-    def get_locking_processes(self, path: str, max_results: int = 5, timeout_seconds: float = 2.0) -> list[str]:
+    def get_locking_processes(
+        self, path: str, max_results: int = 5, timeout_seconds: float = 2.0
+    ) -> list[str]:
         """Best-effort process listing for Windows lock holders."""
         if not self.is_windows:
             return []
@@ -102,9 +104,15 @@ class FileLockChecker:
                 try:
                     for f in proc.open_files():
                         if f.path.lower() == abs_path:
-                            locking_procs.append(f"{proc.info['name']} (PID: {proc.info['pid']})")
+                            locking_procs.append(
+                                f"{proc.info['name']} (PID: {proc.info['pid']})"
+                            )
                             break
-                except (psutil.AccessDenied, psutil.NoSuchProcess, psutil.ZombieProcess):
+                except (
+                    psutil.AccessDenied,
+                    psutil.NoSuchProcess,
+                    psutil.ZombieProcess,
+                ):
                     continue
 
             return locking_procs

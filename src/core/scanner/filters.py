@@ -47,7 +47,9 @@ class ScanFilterMixin(ScanWorkerHost):
                     "/usr",
                     "/var",
                 ]
-            self.protected_paths = [self._normalize_path(p) for p in self.protected_paths]
+            self.protected_paths = [
+                self._normalize_path(p) for p in self.protected_paths
+            ]
 
     def _normalize_path(self, path: str) -> str:
         path = os.path.abspath(path)
@@ -160,7 +162,10 @@ class ScanFilterMixin(ScanWorkerHost):
         for folder, role in (self.folder_roles or {}).items():
             try:
                 norm_folder = self._normalize_path(folder)
-                if os.path.commonpath([norm_path, norm_folder]) == norm_folder and len(norm_folder) > best_len:
+                if (
+                    os.path.commonpath([norm_path, norm_folder]) == norm_folder
+                    and len(norm_folder) > best_len
+                ):
                     best_role = str(role or COLLECTION_ROLE_NONE)
                     best_len = len(norm_folder)
             except Exception:
@@ -173,11 +178,19 @@ class ScanFilterMixin(ScanWorkerHost):
         norm_path = self._normalize_path(path)
         base = os.path.basename(norm_path)
         for rule in self._exemption_rules or []:
-            if rule.kind == EXEMPTION_KIND_EXACT_PATH and self._normalize_path(rule.value) == norm_path:
+            if (
+                rule.kind == EXEMPTION_KIND_EXACT_PATH
+                and self._normalize_path(rule.value) == norm_path
+            ):
                 return rule
             if rule.kind == EXEMPTION_KIND_PATH_GLOB:
                 pat = self._normalize_match(rule.value)
-                if fnmatch.fnmatchcase(self._normalize_match(norm_path), pat) or fnmatch.fnmatchcase(base.lower() if os.name == "nt" else base, rule.value.lower() if os.name == "nt" else rule.value):
+                if fnmatch.fnmatchcase(
+                    self._normalize_match(norm_path), pat
+                ) or fnmatch.fnmatchcase(
+                    base.lower() if os.name == "nt" else base,
+                    rule.value.lower() if os.name == "nt" else rule.value,
+                ):
                     return rule
         return None
 
@@ -185,7 +198,11 @@ class ScanFilterMixin(ScanWorkerHost):
         rule = self._match_path_exemption(path)
         if not rule:
             return False
-        status = EXEMPTION_STATUS_SAFELISTED if rule.action == EXEMPTION_ACTION_SAFELIST else EXEMPTION_STATUS_IGNORE
+        status = (
+            EXEMPTION_STATUS_SAFELISTED
+            if rule.action == EXEMPTION_ACTION_SAFELIST
+            else EXEMPTION_STATUS_IGNORE
+        )
         self._path_exemption_status[str(path)] = status
         return rule.action == EXEMPTION_ACTION_IGNORE
 
@@ -194,5 +211,7 @@ class ScanFilterMixin(ScanWorkerHost):
         if not rule:
             return
         self._path_exemption_status[str(path)] = (
-            EXEMPTION_STATUS_SAFELISTED if rule.action == EXEMPTION_ACTION_SAFELIST else EXEMPTION_STATUS_IGNORE
+            EXEMPTION_STATUS_SAFELISTED
+            if rule.action == EXEMPTION_ACTION_SAFELIST
+            else EXEMPTION_STATUS_IGNORE
         )

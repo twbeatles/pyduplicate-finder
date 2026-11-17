@@ -67,7 +67,9 @@ class OperationWorker(QThread):
     def _check_cancel(self) -> bool:
         return not self._running
 
-    def _emit_progress_throttled(self, idx: int, total: int, msg: str, *, step: int = 1):
+    def _emit_progress_throttled(
+        self, idx: int, total: int, msg: str, *, step: int = 1
+    ):
         if total <= 0:
             self.progress_updated.emit(0, msg)
             return
@@ -92,7 +94,9 @@ class OperationWorker(QThread):
 
         # Create op log row early.
         try:
-            res.op_id = self.cache_manager.create_operation(op.op_type, op.options or {}, status="running")
+            res.op_id = self.cache_manager.create_operation(
+                op.op_type, op.options or {}, status="running"
+            )
         except Exception:
             res.op_id = 0
 
@@ -165,10 +169,22 @@ class OperationWorker(QThread):
         for m in moved:
             res.succeeded.append(m.orig_path)
             bytes_total += int(m.size or 0)
-            items_batch.append((m.orig_path, "moved_to_quarantine", "ok", "", m.size, m.mtime, m.quarantine_path))
+            items_batch.append(
+                (
+                    m.orig_path,
+                    "moved_to_quarantine",
+                    "ok",
+                    "",
+                    m.size,
+                    m.mtime,
+                    m.quarantine_path,
+                )
+            )
         for p, reason in failures:
             res.failed.append((p, reason))
-            items_batch.append((p, "moved_to_quarantine", "fail", reason, None, None, ""))
+            items_batch.append(
+                (p, "moved_to_quarantine", "fail", reason, None, None, "")
+            )
 
         res.bytes_total = bytes_total
         if self._check_cancel():
@@ -181,7 +197,9 @@ class OperationWorker(QThread):
                 res.status = "failed"
             else:
                 res.status = "completed"
-            res.message = strings.tr("op_moved_quarantine").format(ok=len(res.succeeded), total=total)
+            res.message = strings.tr("op_moved_quarantine").format(
+                ok=len(res.succeeded), total=total
+            )
 
         if items_batch and res.op_id:
             self.cache_manager.append_operation_items(res.op_id, items_batch)
@@ -201,10 +219,14 @@ class OperationWorker(QThread):
         for idx, p in enumerate(paths):
             if self._check_cancel():
                 break
-            self._emit_progress_throttled(idx + 1, total, f"{idx + 1}/{total}", step=progress_step)
+            self._emit_progress_throttled(
+                idx + 1, total, f"{idx + 1}/{total}", step=progress_step
+            )
             if not p:
                 res.skipped.append((p, "missing_or_dir"))
-                items_batch.append((p, "delete_trash", "fail", "missing_or_dir", None, None, ""))
+                items_batch.append(
+                    (p, "delete_trash", "fail", "missing_or_dir", None, None, "")
+                )
                 continue
             try:
                 try:
@@ -215,7 +237,9 @@ class OperationWorker(QThread):
                     mtime = float(st.st_mtime)
                 except Exception:
                     res.skipped.append((p, "missing_or_dir"))
-                    items_batch.append((p, "delete_trash", "fail", "missing_or_dir", None, None, ""))
+                    items_batch.append(
+                        (p, "delete_trash", "fail", "missing_or_dir", None, None, "")
+                    )
                     continue
                 _send_to_trash(p)
                 ok += 1
@@ -230,7 +254,9 @@ class OperationWorker(QThread):
             res.message = strings.tr("op_cancelled")
         else:
             res.status = self._resolve_status(res)
-            res.message = strings.tr("op_moved_trash").format(ok=len(res.succeeded), total=total)
+            res.message = strings.tr("op_moved_trash").format(
+                ok=len(res.succeeded), total=total
+            )
 
         if items_batch and res.op_id:
             self.cache_manager.append_operation_items(res.op_id, items_batch)
@@ -256,7 +282,9 @@ class OperationWorker(QThread):
         for idx, item_id in enumerate(item_ids):
             if self._check_cancel():
                 break
-            self._emit_progress_throttled(idx + 1, total, f"{idx + 1}/{total}", step=progress_step)
+            self._emit_progress_throttled(
+                idx + 1, total, f"{idx + 1}/{total}", step=progress_step
+            )
             try:
                 item = preloaded.get(int(item_id), {}) or {}
                 if not item:
@@ -271,11 +299,23 @@ class OperationWorker(QThread):
                 )
                 if ok:
                     res.succeeded.append(restored_path or orig)
-                    items_batch.append((orig, "restored", "ok", restored_path or "", size, mtime, qpath))
+                    items_batch.append(
+                        (
+                            orig,
+                            "restored",
+                            "ok",
+                            restored_path or "",
+                            size,
+                            mtime,
+                            qpath,
+                        )
+                    )
                 else:
                     res.failed.append((orig, msg))
                     failed_item_ids.append(int(item_id))
-                    items_batch.append((orig, "restored", "fail", msg, size, mtime, qpath))
+                    items_batch.append(
+                        (orig, "restored", "fail", msg, size, mtime, qpath)
+                    )
             except Exception as e:
                 orig = str(item_id)
                 qpath = ""
@@ -283,7 +323,9 @@ class OperationWorker(QThread):
                 mtime = None
                 res.failed.append((orig, str(e)))
                 failed_item_ids.append(int(item_id))
-                items_batch.append((orig, "restored", "fail", str(e), size, mtime, qpath))
+                items_batch.append(
+                    (orig, "restored", "fail", str(e), size, mtime, qpath)
+                )
 
         if self._check_cancel():
             res.status = "cancelled"
@@ -295,7 +337,9 @@ class OperationWorker(QThread):
                 res.status = "failed"
             else:
                 res.status = "completed"
-            res.message = strings.tr("op_restored").format(ok=len(res.succeeded), total=total)
+            res.message = strings.tr("op_restored").format(
+                ok=len(res.succeeded), total=total
+            )
 
         if items_batch and res.op_id:
             self.cache_manager.append_operation_items(res.op_id, items_batch)
@@ -324,7 +368,9 @@ class OperationWorker(QThread):
         for idx, item_id in enumerate(item_ids):
             if self._check_cancel():
                 break
-            self._emit_progress_throttled(idx + 1, total, f"{idx + 1}/{total}", step=progress_step)
+            self._emit_progress_throttled(
+                idx + 1, total, f"{idx + 1}/{total}", step=progress_step
+            )
             item = preloaded.get(int(item_id), {}) or {}
             if not item:
                 item = self.cache_manager.get_quarantine_item(int(item_id)) or {}
@@ -341,7 +387,9 @@ class OperationWorker(QThread):
                 else:
                     res.failed.append((orig, msg))
                     failed_item_ids.append(int(item_id))
-                    items_batch.append((orig, "purged", "fail", msg, size, mtime, qpath))
+                    items_batch.append(
+                        (orig, "purged", "fail", msg, size, mtime, qpath)
+                    )
             except Exception as e:
                 res.failed.append((orig, str(e)))
                 failed_item_ids.append(int(item_id))
@@ -359,7 +407,9 @@ class OperationWorker(QThread):
                 res.status = "failed"
             else:
                 res.status = "completed"
-            res.message = strings.tr("op_purged").format(ok=len(res.succeeded), total=total)
+            res.message = strings.tr("op_purged").format(
+                ok=len(res.succeeded), total=total
+            )
 
         if items_batch and res.op_id:
             self.cache_manager.append_operation_items(res.op_id, items_batch)
@@ -396,11 +446,15 @@ class OperationWorker(QThread):
         for idx, t in enumerate(targets):
             if self._check_cancel():
                 break
-            self._emit_progress_throttled(idx + 1, total, f"{idx + 1}/{total}", step=progress_step)
+            self._emit_progress_throttled(
+                idx + 1, total, f"{idx + 1}/{total}", step=progress_step
+            )
 
             if not t:
                 res.skipped.append((t, "missing_or_dir"))
-                items_batch.append((t, "hardlinked", "fail", "missing_or_dir", None, None, ""))
+                items_batch.append(
+                    (t, "hardlinked", "fail", "missing_or_dir", None, None, "")
+                )
                 continue
             try:
                 target_stat = os.stat(t)
@@ -408,7 +462,9 @@ class OperationWorker(QThread):
                     raise OSError("target_is_dir")
             except Exception:
                 res.skipped.append((t, "missing_or_dir"))
-                items_batch.append((t, "hardlinked", "fail", "missing_or_dir", None, None, ""))
+                items_batch.append(
+                    (t, "hardlinked", "fail", "missing_or_dir", None, None, "")
+                )
                 continue
 
             # Ensure same volume on Windows (hardlink constraint).
@@ -417,19 +473,25 @@ class OperationWorker(QThread):
                 dt = os.path.splitdrive(os.path.abspath(t))[0].lower()
                 if da != dt:
                     res.skipped.append((t, "cross_volume"))
-                    items_batch.append((t, "hardlinked", "fail", "cross_volume", None, None, ""))
+                    items_batch.append(
+                        (t, "hardlinked", "fail", "cross_volume", None, None, "")
+                    )
                     continue
 
             try:
                 size = int(target_stat.st_size)
                 mtime = float(target_stat.st_mtime)
 
-                moved, failures = self.quarantine_manager.move_to_quarantine([t], check_cancel=self._check_cancel)
+                moved, failures = self.quarantine_manager.move_to_quarantine(
+                    [t], check_cancel=self._check_cancel
+                )
                 if not moved:
                     reason = failures[0][1] if failures else "move_failed"
                     res.failed.append((t, reason))
                     failed_targets.append(str(t))
-                    items_batch.append((t, "hardlinked", "fail", reason, size, mtime, ""))
+                    items_batch.append(
+                        (t, "hardlinked", "fail", reason, size, mtime, "")
+                    )
                     continue
 
                 m = moved[0]
@@ -438,16 +500,38 @@ class OperationWorker(QThread):
                     os.link(canonical, t)
                     res.succeeded.append(t)
                     saved += size
-                    items_batch.append((t, "hardlinked", "ok", canonical, size, mtime, m.quarantine_path))
+                    items_batch.append(
+                        (
+                            t,
+                            "hardlinked",
+                            "ok",
+                            canonical,
+                            size,
+                            mtime,
+                            m.quarantine_path,
+                        )
+                    )
                 except Exception as e:
                     # Roll back: restore the quarantined original (best effort).
                     try:
-                        self.quarantine_manager.restore_item(m.item_id, allow_replace_hardlink_to=None)
+                        self.quarantine_manager.restore_item(
+                            m.item_id, allow_replace_hardlink_to=None
+                        )
                     except Exception:
                         pass
                     res.failed.append((t, str(e)))
                     failed_targets.append(str(t))
-                    items_batch.append((t, "hardlinked", "fail", str(e), size, mtime, m.quarantine_path))
+                    items_batch.append(
+                        (
+                            t,
+                            "hardlinked",
+                            "fail",
+                            str(e),
+                            size,
+                            mtime,
+                            m.quarantine_path,
+                        )
+                    )
             except Exception as e:
                 res.failed.append((t, str(e)))
                 failed_targets.append(str(t))
@@ -459,7 +543,9 @@ class OperationWorker(QThread):
             res.message = strings.tr("op_cancelled")
         else:
             res.status = self._resolve_status(res)
-            res.message = strings.tr("op_hardlinked").format(ok=len(res.succeeded), total=total)
+            res.message = strings.tr("op_hardlinked").format(
+                ok=len(res.succeeded), total=total
+            )
 
         if items_batch and res.op_id:
             self.cache_manager.append_operation_items(res.op_id, items_batch)
@@ -482,7 +568,9 @@ class OperationWorker(QThread):
         res.succeeded = list(restored_paths or [])
         if failed_count:
             res.status = "partial"
-            res.message = strings.tr("op_undo_partial").format(ok=len(res.succeeded), failed=failed_count)
+            res.message = strings.tr("op_undo_partial").format(
+                ok=len(res.succeeded), failed=failed_count
+            )
         else:
             res.status = "completed"
             res.message = strings.tr("op_undo_done").format(ok=len(res.succeeded))
@@ -502,7 +590,9 @@ class OperationWorker(QThread):
         res.succeeded = list(deleted_paths or [])
         if failed_count:
             res.status = "partial"
-            res.message = strings.tr("op_redo_partial").format(ok=len(res.succeeded), failed=failed_count)
+            res.message = strings.tr("op_redo_partial").format(
+                ok=len(res.succeeded), failed=failed_count
+            )
         else:
             res.status = "completed"
             res.message = strings.tr("op_redo_done").format(ok=len(res.succeeded))

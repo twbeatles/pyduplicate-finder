@@ -13,7 +13,9 @@ class ScanStateMixin(ScanWorkerHost):
             except Exception:
                 pass
 
-    def _set_stage(self, stage: str, *, status=None, progress=None, progress_message=None):
+    def _set_stage(
+        self, stage: str, *, status=None, progress=None, progress_message=None
+    ):
         if not stage:
             return
 
@@ -46,13 +48,17 @@ class ScanStateMixin(ScanWorkerHost):
 
         current_time = time.time()
         with QMutexLocker(self._progress_mutex):
-            should_emit_ui = force or (current_time - self._last_progress_update_time >= self._progress_update_interval)
+            should_emit_ui = force or (
+                current_time - self._last_progress_update_time
+                >= self._progress_update_interval
+            )
             if should_emit_ui:
                 self.progress_updated.emit(value, message)
                 self._last_progress_update_time = current_time
             if self.session_id:
                 should_persist = force or (
-                    current_time - self._last_session_progress_time >= self._session_progress_update_interval
+                    current_time - self._last_session_progress_time
+                    >= self._session_progress_update_interval
                 )
                 if should_persist:
                     self.cache_manager.update_scan_session(

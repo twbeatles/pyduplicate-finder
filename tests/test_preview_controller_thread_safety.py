@@ -22,7 +22,9 @@ def test_preview_controller_cache_thread_safety_under_load(monkeypatch):
             "message": None,
         }
 
-    monkeypatch.setattr(PreviewController, "_load_preview_payload", classmethod(fake_loader))
+    monkeypatch.setattr(
+        PreviewController, "_load_preview_payload", classmethod(fake_loader)
+    )
 
     total = 160
     c = PreviewController(max_items=24, max_bytes=4096)

@@ -19,7 +19,9 @@ def test_hash_errors_are_counted_in_telemetry(tmp_path, monkeypatch):
             st = os.stat(path)
             candidates.append((str(path), int(st.st_size), float(st.st_mtime)))
 
-        def fake_get_file_hash(filepath, size=None, mtime=None, block_size=0, partial=False):
+        def fake_get_file_hash(
+            filepath, size=None, mtime=None, block_size=0, partial=False
+        ):
             _ = (size, mtime, block_size, partial)
             if filepath.endswith("locked.bin"):
                 raise PermissionError("locked")
@@ -55,7 +57,9 @@ def test_similar_image_hash_errors_are_counted_in_telemetry(tmp_path):
             return "abc123"
 
         @staticmethod
-        def group_similar_images(hash_results, threshold=0.9, progress_callback=None, check_cancel=None):
+        def group_similar_images(
+            hash_results, threshold=0.9, progress_callback=None, check_cancel=None
+        ):
             _ = (threshold, check_cancel)
             if progress_callback:
                 progress_callback(1, max(1, len(hash_results)))
@@ -65,7 +69,9 @@ def test_similar_image_hash_errors_are_counted_in_telemetry(tmp_path):
     worker.use_similar_image = True
     setattr(worker, "image_hasher", DummyHasher())  # noqa: B010  # test double: type differs from declared attr; setattr bypasses the checker
     try:
-        worker._run_similar_image_scan(image_files=[str(ok), str(bad)], emit_result=False)
+        worker._run_similar_image_scan(
+            image_files=[str(ok), str(bad)], emit_result=False
+        )
         metrics = worker._snapshot_metrics()
         assert int(metrics.get("files_hashed", 0)) == 1
         assert int(metrics.get("files_skipped_locked", 0)) == 1
@@ -80,9 +86,13 @@ def test_zero_byte_duplicates_are_detected_when_min_size_is_zero(tmp_path):
     left.write_bytes(b"")
     right.write_bytes(b"")
 
-    worker = ScanWorker([str(tmp_path)], protect_system=False, max_workers=1, min_size_kb=0)
+    worker = ScanWorker(
+        [str(tmp_path)], protect_system=False, max_workers=1, min_size_kb=0
+    )
     captured = {"results": None}
-    worker.scan_finished.connect(lambda results: captured.__setitem__("results", results))
+    worker.scan_finished.connect(
+        lambda results: captured.__setitem__("results", results)
+    )
     try:
         worker.run()
         results = dict(captured["results"] or {})
@@ -99,7 +109,9 @@ def test_zero_byte_duplicates_are_kept_in_cached_file_collection(tmp_path, monke
     left.write_bytes(b"")
     right.write_bytes(b"")
 
-    worker = ScanWorker([str(tmp_path)], protect_system=False, max_workers=1, min_size_kb=0)
+    worker = ScanWorker(
+        [str(tmp_path)], protect_system=False, max_workers=1, min_size_kb=0
+    )
     try:
         size_map = worker._scan_files_from_cache(
             [

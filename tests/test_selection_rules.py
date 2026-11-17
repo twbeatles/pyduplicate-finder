@@ -71,24 +71,34 @@ class SelectionRulesTests(unittest.TestCase):
 
     def test_selection_policy_precedence_explicit_keep_then_safelist_then_policy(self):
         candidates = [
-            SelectionCandidate(path="/scan/keep-a.txt", mtime=300.0, explicit_keep=True),
+            SelectionCandidate(
+                path="/scan/keep-a.txt", mtime=300.0, explicit_keep=True
+            ),
             SelectionCandidate(path="/scan/safe-b.txt", mtime=100.0, safelisted=True),
             SelectionCandidate(path="/scan/c.txt", mtime=50.0),
         ]
-        decision = decide_selection_for_candidates(candidates, rules=[], policy=SelectionPolicy(mode="oldest"))
+        decision = decide_selection_for_candidates(
+            candidates, rules=[], policy=SelectionPolicy(mode="oldest")
+        )
         self.assertEqual(decision.keep_set, {"/scan/keep-a.txt"})
         self.assertIn("/scan/safe-b.txt", decision.delete_set)
         self.assertEqual(decision.reasons["/scan/keep-a.txt"], "explicit_keep")
 
     def test_selection_policy_primary_collection_preferred(self):
         candidates = [
-            SelectionCandidate(path="/secondary/a.txt", mtime=10.0, collection_role="secondary"),
-            SelectionCandidate(path="/primary/b.txt", mtime=20.0, collection_role="primary"),
+            SelectionCandidate(
+                path="/secondary/a.txt", mtime=10.0, collection_role="secondary"
+            ),
+            SelectionCandidate(
+                path="/primary/b.txt", mtime=20.0, collection_role="primary"
+            ),
         ]
         decision = decide_selection_for_candidates(
             candidates,
             rules=[],
-            policy=SelectionPolicy(mode="primary_keep", collection_preference="primary"),
+            policy=SelectionPolicy(
+                mode="primary_keep", collection_preference="primary"
+            ),
         )
         self.assertEqual(decision.keep_set, {"/primary/b.txt"})
         self.assertEqual(decision.reasons["/primary/b.txt"], "collection_primary_keep")
@@ -105,7 +115,11 @@ class SelectionRulesTests(unittest.TestCase):
 
             worker = ScanWorker([td], protect_system=False, apply_exemptions=True)
             worker._exemption_rules = [
-                ExemptionRule(kind=EXEMPTION_KIND_EXACT_PATH, value=p2, action=EXEMPTION_ACTION_SAFELIST)
+                ExemptionRule(
+                    kind=EXEMPTION_KIND_EXACT_PATH,
+                    value=p2,
+                    action=EXEMPTION_ACTION_SAFELIST,
+                )
             ]
             worker._scan_files()
             status_map = dict(worker._path_exemption_status or {})
@@ -114,7 +128,11 @@ class SelectionRulesTests(unittest.TestCase):
             decision = ResultsController().build_selection_decision(
                 [
                     ResultEntry(path=p1, mtime=2.0),
-                    ResultEntry(path=p2, mtime=1.0, safelisted=status_map.get(p2) == EXEMPTION_STATUS_SAFELISTED),
+                    ResultEntry(
+                        path=p2,
+                        mtime=1.0,
+                        safelisted=status_map.get(p2) == EXEMPTION_STATUS_SAFELISTED,
+                    ),
                 ],
                 strategy="newest",
             )

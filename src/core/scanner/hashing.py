@@ -40,7 +40,9 @@ class ScanHashingMixin(ScanWorkerHost):
         except Exception:
             return False
 
-    def get_file_hash(self, filepath, size=None, mtime=None, block_size=BUFFER_SIZE, partial=False):
+    def get_file_hash(
+        self, filepath, size=None, mtime=None, block_size=BUFFER_SIZE, partial=False
+    ):
         if size is None or mtime is None:
             try:
                 stat = os.stat(filepath)
@@ -82,7 +84,10 @@ class ScanHashingMixin(ScanWorkerHost):
 
     def compare_files_byte_by_byte(self, file1, file2):
         if self._use_rust_hashing() and native_compare_files is not None:
-            if getattr(self, "_rust_cancel_token", None) is None and RustCancellationToken is not None:
+            if (
+                getattr(self, "_rust_cancel_token", None) is None
+                and RustCancellationToken is not None
+            ):
                 self._rust_cancel_token = RustCancellationToken()
             if self._rust_cancel_token is not None and not self._stop_event.is_set():
                 try:
@@ -90,7 +95,13 @@ class ScanHashingMixin(ScanWorkerHost):
                 except Exception:
                     pass
             try:
-                return bool(native_compare_files(file1, file2, cancel_token=getattr(self, "_rust_cancel_token", None)))
+                return bool(
+                    native_compare_files(
+                        file1,
+                        file2,
+                        cancel_token=getattr(self, "_rust_cancel_token", None),
+                    )
+                )
             except Exception:
                 pass
 
@@ -109,7 +120,9 @@ class ScanHashingMixin(ScanWorkerHost):
         except OSError:
             return False
 
-    def _calculate_hashes_parallel(self, candidates, is_quick_scan=True, seed_session_id=None):
+    def _calculate_hashes_parallel(
+        self, candidates, is_quick_scan=True, seed_session_id=None
+    ):
         if self._use_rust_hashing():
             try:
                 return self._calculate_hashes_rust(
@@ -118,7 +131,9 @@ class ScanHashingMixin(ScanWorkerHost):
                     seed_session_id=seed_session_id,
                 )
             except Exception as e:
-                logger.warning("Rust hashing error (%s); falling back to Python hashing", e)
+                logger.warning(
+                    "Rust hashing error (%s); falling back to Python hashing", e
+                )
 
         return self._calculate_hashes_python(
             candidates,
@@ -126,7 +141,9 @@ class ScanHashingMixin(ScanWorkerHost):
             seed_session_id=seed_session_id,
         )
 
-    def _calculate_hashes_rust(self, candidates, is_quick_scan=True, seed_session_id=None):
+    def _calculate_hashes_rust(
+        self, candidates, is_quick_scan=True, seed_session_id=None
+    ):
         quick_scan_threshold = 10 * 1024 * 1024
         hash_chunk_size = 800
         batch_size = 100
@@ -138,7 +155,10 @@ class ScanHashingMixin(ScanWorkerHost):
         if total <= 0:
             return hash_map
 
-        if getattr(self, "_rust_cancel_token", None) is None and RustCancellationToken is not None:
+        if (
+            getattr(self, "_rust_cancel_token", None) is None
+            and RustCancellationToken is not None
+        ):
             self._rust_cancel_token = RustCancellationToken()
         if self._rust_cancel_token is not None and not self._stop_event.is_set():
             try:
@@ -153,7 +173,10 @@ class ScanHashingMixin(ScanWorkerHost):
         def emit_hash_progress(force=False):
             if force or (processed % progress_step == 0) or processed == total:
                 percent = int((processed / total) * 40) + (0 if is_quick_scan else 50)
-                self._emit_progress(percent, strings.tr("status_hashing_progress").format(processed, total))
+                self._emit_progress(
+                    percent,
+                    strings.tr("status_hashing_progress").format(processed, total),
+                )
 
         for chunk_start in range(0, total, hash_chunk_size):
             if self._stop_event.is_set():
@@ -161,13 +184,15 @@ class ScanHashingMixin(ScanWorkerHost):
                     self._rust_cancel_token.cancel()
                 break
 
-            chunk = candidates[chunk_start:chunk_start + hash_chunk_size]
+            chunk = candidates[chunk_start : chunk_start + hash_chunk_size]
             chunk_paths = [p for p, _s, _m in chunk]
 
             session_hashes = {}
             if self.session_id:
                 if is_quick_scan:
-                    session_hashes = self.cache_manager.load_scan_hashes_for_paths(self.session_id, chunk_paths)
+                    session_hashes = self.cache_manager.load_scan_hashes_for_paths(
+                        self.session_id, chunk_paths
+                    )
                 else:
                     session_hashes = self.cache_manager.load_scan_hashes_for_paths(
                         self.session_id,
@@ -179,7 +204,9 @@ class ScanHashingMixin(ScanWorkerHost):
             if seed_session_id and int(seed_session_id) != int(self.session_id or 0):
                 try:
                     if is_quick_scan:
-                        seed_hashes = self.cache_manager.load_scan_hashes_for_paths(seed_session_id, chunk_paths)
+                        seed_hashes = self.cache_manager.load_scan_hashes_for_paths(
+                            seed_session_id, chunk_paths
+                        )
                     else:
                         seed_hashes = self.cache_manager.load_scan_hashes_for_paths(
                             seed_session_id,
@@ -214,7 +241,13 @@ class ScanHashingMixin(ScanWorkerHost):
                             self._full_hash_values[filepath] = digest
                         self._inc_metric("files_hashed", 1)
                         if self.session_id:
-                            session_hash_batch[(filepath, type_str)] = (filepath, size, mtime, type_str, digest)
+                            session_hash_batch[(filepath, type_str)] = (
+                                filepath,
+                                size,
+                                mtime,
+                                type_str,
+                                digest,
+                            )
                     processed += 1
                     emit_hash_progress()
                 else:
@@ -227,7 +260,9 @@ class ScanHashingMixin(ScanWorkerHost):
             if miss_items and hash_files_batch is not None:
                 # Group misses by partial flag so we can pass uniform partial mode to Rust batch
                 partial_misses = [item for item in miss_items if miss_types[item[0]][0]]
-                full_misses = [item for item in miss_items if not miss_types[item[0]][0]]
+                full_misses = [
+                    item for item in miss_items if not miss_types[item[0]][0]
+                ]
 
                 batches_to_run = []
                 if partial_misses:
@@ -259,7 +294,13 @@ class ScanHashingMixin(ScanWorkerHost):
                                 self._full_hash_values[filepath] = digest
                             self._inc_metric("files_hashed", 1)
                             if self.session_id:
-                                session_hash_batch[(filepath, type_str)] = (filepath, size, mtime, type_str, digest)
+                                session_hash_batch[(filepath, type_str)] = (
+                                    filepath,
+                                    size,
+                                    mtime,
+                                    type_str,
+                                    digest,
+                                )
                             db_batch.append(
                                 (
                                     filepath,
@@ -271,11 +312,19 @@ class ScanHashingMixin(ScanWorkerHost):
                             )
                         elif r.status == "error":
                             err_msg = r.error or "Rust hash error"
-                            if "Access is denied" in err_msg or "Permission denied" in err_msg:
+                            if (
+                                "Access is denied" in err_msg
+                                or "Permission denied" in err_msg
+                            ):
                                 exc = PermissionError(err_msg)
                             else:
                                 exc = OSError(err_msg)
-                            self._record_scan_error(path=filepath, exc=exc, stage="hashing", operation="rust_hash")
+                            self._record_scan_error(
+                                path=filepath,
+                                exc=exc,
+                                stage="hashing",
+                                operation="rust_hash",
+                            )
 
                         processed += 1
                         emit_hash_progress()
@@ -283,18 +332,27 @@ class ScanHashingMixin(ScanWorkerHost):
                         if len(db_batch) >= batch_size:
                             self.cache_manager.update_cache_batch(db_batch)
                             db_batch.clear()
-                        if self.session_id and len(session_hash_batch) >= session_batch_size:
-                            self.cache_manager.save_scan_hashes_batch(self.session_id, list(session_hash_batch.values()))
+                        if (
+                            self.session_id
+                            and len(session_hash_batch) >= session_batch_size
+                        ):
+                            self.cache_manager.save_scan_hashes_batch(
+                                self.session_id, list(session_hash_batch.values())
+                            )
                             session_hash_batch.clear()
 
         if db_batch:
             self.cache_manager.update_cache_batch(db_batch)
         if self.session_id and session_hash_batch:
-            self.cache_manager.save_scan_hashes_batch(self.session_id, list(session_hash_batch.values()))
+            self.cache_manager.save_scan_hashes_batch(
+                self.session_id, list(session_hash_batch.values())
+            )
         emit_hash_progress(force=True)
         return hash_map
 
-    def _calculate_hashes_python(self, candidates, is_quick_scan=True, seed_session_id=None):
+    def _calculate_hashes_python(
+        self, candidates, is_quick_scan=True, seed_session_id=None
+    ):
         quick_scan_threshold = 10 * 1024 * 1024
         hash_chunk_size = 800
         batch_size = 100
@@ -314,10 +372,19 @@ class ScanHashingMixin(ScanWorkerHost):
         def emit_hash_progress(force=False):
             if force or (processed % progress_step == 0) or processed == total:
                 percent = int((processed / total) * 40) + (0 if is_quick_scan else 50)
-                self._emit_progress(percent, strings.tr("status_hashing_progress").format(processed, total))
+                self._emit_progress(
+                    percent,
+                    strings.tr("status_hashing_progress").format(processed, total),
+                )
 
         def task_wrapper(fp, s, m, p):
-            return fp, s, m, p, self.get_file_hash(fp, s, m, block_size=BUFFER_SIZE, partial=p)
+            return (
+                fp,
+                s,
+                m,
+                p,
+                self.get_file_hash(fp, s, m, block_size=BUFFER_SIZE, partial=p),
+            )
 
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
             for chunk_start in range(0, total, hash_chunk_size):
@@ -325,13 +392,15 @@ class ScanHashingMixin(ScanWorkerHost):
                     executor.shutdown(wait=False, cancel_futures=True)
                     break
 
-                chunk = candidates[chunk_start:chunk_start + hash_chunk_size]
+                chunk = candidates[chunk_start : chunk_start + hash_chunk_size]
                 chunk_paths = [p for p, _s, _m in chunk]
 
                 session_hashes = {}
                 if self.session_id:
                     if is_quick_scan:
-                        session_hashes = self.cache_manager.load_scan_hashes_for_paths(self.session_id, chunk_paths)
+                        session_hashes = self.cache_manager.load_scan_hashes_for_paths(
+                            self.session_id, chunk_paths
+                        )
                     else:
                         session_hashes = self.cache_manager.load_scan_hashes_for_paths(
                             self.session_id,
@@ -340,10 +409,14 @@ class ScanHashingMixin(ScanWorkerHost):
                         )
 
                 seed_hashes = {}
-                if seed_session_id and int(seed_session_id) != int(self.session_id or 0):
+                if seed_session_id and int(seed_session_id) != int(
+                    self.session_id or 0
+                ):
                     try:
                         if is_quick_scan:
-                            seed_hashes = self.cache_manager.load_scan_hashes_for_paths(seed_session_id, chunk_paths)
+                            seed_hashes = self.cache_manager.load_scan_hashes_for_paths(
+                                seed_session_id, chunk_paths
+                            )
                         else:
                             seed_hashes = self.cache_manager.load_scan_hashes_for_paths(
                                 seed_session_id,
@@ -382,12 +455,20 @@ class ScanHashingMixin(ScanWorkerHost):
                                 self._full_hash_values[filepath] = digest
                             self._inc_metric("files_hashed", 1)
                             if self.session_id:
-                                session_hash_batch[(filepath, type_str)] = (filepath, size, mtime, type_str, digest)
+                                session_hash_batch[(filepath, type_str)] = (
+                                    filepath,
+                                    size,
+                                    mtime,
+                                    type_str,
+                                    digest,
+                                )
                         processed += 1
                         emit_hash_progress()
                         return True
 
-                    future = executor.submit(task_wrapper, filepath, size, mtime, partial)
+                    future = executor.submit(
+                        task_wrapper, filepath, size, mtime, partial
+                    )
                     active_futures.add(future)
                     return True
 
@@ -405,7 +486,9 @@ class ScanHashingMixin(ScanWorkerHost):
                         active_futures.remove(future)
                         path_hint = ""
                         try:
-                            filepath, size, mtime, partial, result_tuple = future.result()
+                            filepath, size, mtime, partial, result_tuple = (
+                                future.result()
+                            )
                             path_hint = filepath
                             digest, is_newly_calculated = result_tuple
                             if digest:
@@ -415,7 +498,13 @@ class ScanHashingMixin(ScanWorkerHost):
                                     self._full_hash_values[filepath] = digest
                                 self._inc_metric("files_hashed", 1)
                                 if self.session_id:
-                                    session_hash_batch[(filepath, type_str)] = (filepath, size, mtime, type_str, digest)
+                                    session_hash_batch[(filepath, type_str)] = (
+                                        filepath,
+                                        size,
+                                        mtime,
+                                        type_str,
+                                        digest,
+                                    )
                                 if is_newly_calculated:
                                     db_batch.append(
                                         (
@@ -427,13 +516,23 @@ class ScanHashingMixin(ScanWorkerHost):
                                         )
                                     )
                         except Exception as e:
-                            self._record_scan_error(path=path_hint, exc=e, stage="hashing", operation="future_result")
+                            self._record_scan_error(
+                                path=path_hint,
+                                exc=e,
+                                stage="hashing",
+                                operation="future_result",
+                            )
 
                         if len(db_batch) >= batch_size:
                             self.cache_manager.update_cache_batch(db_batch)
                             db_batch.clear()
-                        if self.session_id and len(session_hash_batch) >= session_batch_size:
-                            self.cache_manager.save_scan_hashes_batch(self.session_id, list(session_hash_batch.values()))
+                        if (
+                            self.session_id
+                            and len(session_hash_batch) >= session_batch_size
+                        ):
+                            self.cache_manager.save_scan_hashes_batch(
+                                self.session_id, list(session_hash_batch.values())
+                            )
                             session_hash_batch.clear()
 
                         processed += 1
@@ -443,6 +542,8 @@ class ScanHashingMixin(ScanWorkerHost):
         if db_batch:
             self.cache_manager.update_cache_batch(db_batch)
         if self.session_id and session_hash_batch:
-            self.cache_manager.save_scan_hashes_batch(self.session_id, list(session_hash_batch.values()))
+            self.cache_manager.save_scan_hashes_batch(
+                self.session_id, list(session_hash_batch.values())
+            )
         emit_hash_progress(force=True)
         return hash_map

@@ -100,7 +100,10 @@ def test_destructive_summary_states_visible_vs_checked_mismatch():
     assert "3개" in same
     assert "주의" not in same
     mismatch = summarize_destructive_target(
-        checked_count=10, visible_count=4, group_count=2, recoverable="격리함에서 복원 가능"
+        checked_count=10,
+        visible_count=4,
+        group_count=2,
+        recoverable="격리함에서 복원 가능",
     )
     assert "10개" in mismatch and "4개" in mismatch
     assert "필터" in mismatch

@@ -36,7 +36,16 @@ class CacheSignatureMixin(CacheManagerHost):
             try:
                 path, size, mtime, sig_type, sig_value = entry
                 if path and sig_type and sig_value:
-                    rows.append((str(path), int(size or 0), float(mtime or 0.0), str(sig_type), str(sig_value), time.time()))
+                    rows.append(
+                        (
+                            str(path),
+                            int(size or 0),
+                            float(mtime or 0.0),
+                            str(sig_type),
+                            str(sig_value),
+                            time.time(),
+                        )
+                    )
             except Exception:
                 continue
         if not rows:

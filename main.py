@@ -26,20 +26,23 @@ if __name__ == "__main__":
         app.setStyle("Fusion")
 
     font = app.font()
-    font.setFamily("Malgun Gothic" if platform.system()=="Windows" else "AppleGothic")
+    font.setFamily("Malgun Gothic" if platform.system() == "Windows" else "AppleGothic")
     font.setPointSize(10)
     app.setFont(font)
-    
+
     def exception_hook(exctype, value, traceback):
         import traceback as tb
 
         from PySide6.QtWidgets import QMessageBox
+
         error_msg = "".join(tb.format_exception(exctype, value, traceback))
         print(error_msg, file=sys.stderr)
         # Issue #24: i18n applied to error message
         title = strings.tr("err_critical_title")
         msg = strings.tr("err_unexpected")
-        QMessageBox.critical(None, title, f"{msg}:\n{value}\n\n{strings.tr('status_ready')}")
+        QMessageBox.critical(
+            None, title, f"{msg}:\n{value}\n\n{strings.tr('status_ready')}"
+        )
         sys.exit(1)
 
     sys.excepthook = exception_hook

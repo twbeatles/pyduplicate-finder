@@ -130,7 +130,9 @@ def test_sidebar_fluent_pill(qapp):
     sidebar = Sidebar()
     try:
         sidebar.apply_theme("light")
-        assert sidebar.buttons["scan"]._accent_pill == fluent.accent_for("light")["rest"]
+        assert (
+            sidebar.buttons["scan"]._accent_pill == fluent.accent_for("light")["rest"]
+        )
         sidebar.apply_theme("dark")
         assert sidebar.buttons["scan"]._accent_pill == fluent.accent_for("dark")["rest"]
     finally:

@@ -229,11 +229,15 @@ class CacheJobMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             with conn:
-                conn.execute(f"UPDATE scan_jobs SET {', '.join(fields)} WHERE name=?", values)
+                conn.execute(
+                    f"UPDATE scan_jobs SET {', '.join(fields)} WHERE name=?", values
+                )
         except Exception:
             logger.exception("Update scan job runtime error")
 
-    def create_scan_job_run(self, job_name: str, *, session_id: int | None = None, status: str = "running") -> int:
+    def create_scan_job_run(
+        self, job_name: str, *, session_id: int | None = None, status: str = "running"
+    ) -> int:
         if not job_name:
             return 0
         now = time.time()
@@ -246,20 +250,31 @@ class CacheJobMixin(CacheManagerHost):
                     INSERT INTO scan_job_runs (job_name, created_at, started_at, status, session_id)
                     VALUES (?, ?, ?, ?, ?)
                     """,
-                    (str(job_name), now, now, str(status or "running"), int(session_id or 0)),
+                    (
+                        str(job_name),
+                        now,
+                        now,
+                        str(status or "running"),
+                        int(session_id or 0),
+                    ),
                 )
                 return int(cursor.lastrowid or 0)
         except Exception:
             logger.exception("Create scan job run error")
             return 0
 
-    def update_scan_job_run_session(self, run_id: int, *, session_id: int | None) -> None:
+    def update_scan_job_run_session(
+        self, run_id: int, *, session_id: int | None
+    ) -> None:
         if not run_id:
             return
         try:
             conn = self._get_conn()
             with conn:
-                conn.execute("UPDATE scan_job_runs SET session_id=? WHERE id=?", (int(session_id or 0), int(run_id)))
+                conn.execute(
+                    "UPDATE scan_job_runs SET session_id=? WHERE id=?",
+                    (int(session_id or 0), int(run_id)),
+                )
         except Exception:
             logger.exception("Update scan job run session error")
 

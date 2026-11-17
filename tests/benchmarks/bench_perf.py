@@ -47,9 +47,13 @@ def run_bench(files: int, groups: int, output: str, backend: str = "auto") -> di
         _make_dataset(root, files=files, groups=groups)
 
         t0 = time.perf_counter()
-        worker = ScanWorker([str(root)], max_workers=max(1, os.cpu_count() or 4), scan_backend=backend)
+        worker = ScanWorker(
+            [str(root)], max_workers=max(1, os.cpu_count() or 4), scan_backend=backend
+        )
         holder = {"results": {}}
-        worker.scan_finished.connect(lambda r: holder.__setitem__("results", dict(r or {})))
+        worker.scan_finished.connect(
+            lambda r: holder.__setitem__("results", dict(r or {}))
+        )
         worker.run()
         scan_time = time.perf_counter() - t0
         results = dict(holder.get("results", {}) or {})
@@ -57,7 +61,12 @@ def run_bench(files: int, groups: int, output: str, backend: str = "auto") -> di
 
         tree = ResultsTreeWidget()
         t1 = time.perf_counter()
-        tree.populate(results, selected_paths=[], file_meta=file_meta, existence_map={p: True for p in file_meta})
+        tree.populate(
+            results,
+            selected_paths=[],
+            file_meta=file_meta,
+            existence_map={p: True for p in file_meta},
+        )
         _drain_tree(tree)
         render_time = time.perf_counter() - t1
 
@@ -75,16 +84,22 @@ def run_bench(files: int, groups: int, output: str, backend: str = "auto") -> di
             "result_groups": int(len(results)),
             "result_files_meta": int(len(file_meta)),
         }
-        Path(output).write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+        Path(output).write_text(
+            json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         return out
 
 
 def main():
-    p = argparse.ArgumentParser(description="Local performance benchmark for PyDuplicate Finder Pro")
+    p = argparse.ArgumentParser(
+        description="Local performance benchmark for PyDuplicate Finder Pro"
+    )
     p.add_argument("--files", type=int, default=200000)
     p.add_argument("--groups", type=int, default=5000)
     p.add_argument("--output", type=str, default="bench_perf.json")
-    p.add_argument("--backend", type=str, default="auto", choices=["auto", "python", "rust"])
+    p.add_argument(
+        "--backend", type=str, default="auto", choices=["auto", "python", "rust"]
+    )
     args = p.parse_args()
 
     out = run_bench(

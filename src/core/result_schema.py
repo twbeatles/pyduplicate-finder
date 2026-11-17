@@ -38,7 +38,11 @@ def _normalize_group_key(raw_key: Any) -> tuple[Any, ...]:
 
 
 def _serialize_group_key(key: Any) -> str:
-    parts = key if isinstance(key, tuple) else (tuple(key) if isinstance(key, list) else (key,))
+    parts = (
+        key
+        if isinstance(key, tuple)
+        else (tuple(key) if isinstance(key, list) else (key,))
+    )
     return str(tuple(parts))
 
 
@@ -57,7 +61,9 @@ def _normalize_paths(raw_paths: Any) -> list[str]:
     return []
 
 
-def _serialize_results(scan_results: Mapping[Any, Sequence[str]]) -> dict[str, list[str]]:
+def _serialize_results(
+    scan_results: Mapping[Any, Sequence[str]],
+) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for key, paths in (scan_results or {}).items():
         out[_serialize_group_key(key)] = _normalize_paths(paths)
@@ -73,7 +79,9 @@ def _collect_result_paths(results_map: Mapping[str, Sequence[str]]) -> set[str]:
     return out
 
 
-def _normalize_selected_paths(raw_paths: Any, *, allowed_paths: set[str] | None = None) -> list[str]:
+def _normalize_selected_paths(
+    raw_paths: Any, *, allowed_paths: set[str] | None = None
+) -> list[str]:
     out: list[str] = []
     seen: set[str] = set()
     for path in _normalize_paths(raw_paths):
@@ -128,7 +136,9 @@ def _serialize_meta_file_map(
     return out
 
 
-def _normalize_meta_file_map(raw: Any) -> tuple[dict[str, tuple[int, float]], dict[str, bool]]:
+def _normalize_meta_file_map(
+    raw: Any,
+) -> tuple[dict[str, tuple[int, float]], dict[str, bool]]:
     file_meta: dict[str, tuple[int, float]] = {}
     existence_map: dict[str, bool] = {}
     if not isinstance(raw, dict):
@@ -168,7 +178,9 @@ def dump_results_v2(
         "groups": int(groups),
         "files": int(files),
         "folders": [str(p) for p in (folders or []) if p],
-        "generated_at": float(generated_at if generated_at is not None else time.time()),
+        "generated_at": float(
+            generated_at if generated_at is not None else time.time()
+        ),
         "source": str(source or "gui"),
     }
     selected = _normalize_selected_paths(selected_paths, allowed_paths=result_paths)
@@ -236,7 +248,9 @@ def dump_results_v3(
     for path in sorted(keys):
         state_rows[path] = {
             "selection_reason": str((selection_reason_map or {}).get(path) or ""),
-            "exemption_status": normalize_exemption_status((exemption_status_map or {}).get(path)),
+            "exemption_status": normalize_exemption_status(
+                (exemption_status_map or {}).get(path)
+            ),
             "review_state": str((review_state_map or {}).get(path) or ""),
             "collection_role": str((collection_role_map or {}).get(path) or ""),
             "baseline_delta": str((baseline_delta_map or {}).get(path) or ""),
@@ -286,12 +300,22 @@ def load_results_bundle_any(payload: Any) -> dict[str, Any]:
             delta = _normalize_delta(value)
             if delta:
                 baseline_delta_map[norm_path] = delta
-    selected_paths = _normalize_selected_paths(meta.get("selected_paths"), allowed_paths=result_paths)
+    selected_paths = _normalize_selected_paths(
+        meta.get("selected_paths"), allowed_paths=result_paths
+    )
     return {
         "results": results,
         "selected_paths": selected_paths,
-        "file_meta": {path: meta_tuple for path, meta_tuple in file_meta.items() if path in result_paths},
-        "existence_map": {path: exists for path, exists in existence_map.items() if path in result_paths},
+        "file_meta": {
+            path: meta_tuple
+            for path, meta_tuple in file_meta.items()
+            if path in result_paths
+        },
+        "existence_map": {
+            path: exists
+            for path, exists in existence_map.items()
+            if path in result_paths
+        },
         "baseline_delta_map": baseline_delta_map,
         "scan_status": str(meta.get("scan_status") or "completed"),
         "metrics": dict(meta.get("metrics") or {}),

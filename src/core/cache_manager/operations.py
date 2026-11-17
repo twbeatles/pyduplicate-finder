@@ -10,7 +10,12 @@ logger = logging.getLogger(__name__)
 
 
 class CacheOperationMixin(CacheManagerHost):
-    def create_operation(self, op_type: str, options: dict[str, Any] | None = None, status: str = "running") -> int:
+    def create_operation(
+        self,
+        op_type: str,
+        options: dict[str, Any] | None = None,
+        status: str = "running",
+    ) -> int:
         try:
             now = time.time()
             options_json = self._normalize_config(options or {})
@@ -35,9 +40,29 @@ class CacheOperationMixin(CacheManagerHost):
         try:
             now = time.time()
             rows = []
-            for idx, (path, action, result, detail, size, mtime, quarantine_path) in enumerate(items_batch):
+            for idx, (
+                path,
+                action,
+                result,
+                detail,
+                size,
+                mtime,
+                quarantine_path,
+            ) in enumerate(items_batch):
                 created_at = now + (idx * 1e-6)
-                rows.append((op_id, path, action, result, detail, size, mtime, quarantine_path, created_at))
+                rows.append(
+                    (
+                        op_id,
+                        path,
+                        action,
+                        result,
+                        detail,
+                        size,
+                        mtime,
+                        quarantine_path,
+                        created_at,
+                    )
+                )
             conn = self._get_conn()
             has_id = self._foi_has_id
             if has_id is None:
@@ -74,7 +99,13 @@ class CacheOperationMixin(CacheManagerHost):
                     SET status=?, message=?, bytes_total=?, bytes_saved_est=?
                     WHERE id=?
                     """,
-                    (status, message or "", int(bytes_total or 0), int(bytes_saved_est or 0), op_id),
+                    (
+                        status,
+                        message or "",
+                        int(bytes_total or 0),
+                        int(bytes_saved_est or 0),
+                        op_id,
+                    ),
                 )
         except Exception:
             logger.exception("Finish operation error")

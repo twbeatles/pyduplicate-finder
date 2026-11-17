@@ -71,20 +71,32 @@ def parse_exemption_rules(rules_json: Iterable[dict]) -> list[ExemptionRule]:
             value = str(r.get("value") or "").strip()
             action = str(r.get("action") or "").strip().lower()
             note = str(r.get("note") or "").strip()
-            if kind not in (EXEMPTION_KIND_EXACT_PATH, EXEMPTION_KIND_PATH_GLOB, EXEMPTION_KIND_CONTENT_HASH):
+            if kind not in (
+                EXEMPTION_KIND_EXACT_PATH,
+                EXEMPTION_KIND_PATH_GLOB,
+                EXEMPTION_KIND_CONTENT_HASH,
+            ):
                 continue
             if action not in (EXEMPTION_ACTION_SAFELIST, EXEMPTION_ACTION_IGNORE):
                 continue
             if not value:
                 continue
-            normalized_value = normalize_path(value) if kind == EXEMPTION_KIND_EXACT_PATH else value
-            out.append(ExemptionRule(kind=kind, value=normalized_value, action=action, note=note))
+            normalized_value = (
+                normalize_path(value) if kind == EXEMPTION_KIND_EXACT_PATH else value
+            )
+            out.append(
+                ExemptionRule(
+                    kind=kind, value=normalized_value, action=action, note=note
+                )
+            )
         except Exception:
             continue
     return out
 
 
-def match_exemption_rule(path: str, rules: Iterable[ExemptionRule], *, content_hash: str = "") -> ExemptionRule | None:
+def match_exemption_rule(
+    path: str, rules: Iterable[ExemptionRule], *, content_hash: str = ""
+) -> ExemptionRule | None:
     npath = normalize_path(path)
     base = os.path.basename(npath)
     for rule in rules or []:
@@ -117,7 +129,9 @@ def _fallback_keep_oldest(paths: list[str]) -> str | None:
     return best
 
 
-def decide_keep_delete_for_group(paths: list[str], rules: list[SelectionRule]) -> tuple[set[str], set[str]]:
+def decide_keep_delete_for_group(
+    paths: list[str], rules: list[SelectionRule]
+) -> tuple[set[str], set[str]]:
     """
     Returns (keep_set, delete_set).
 
@@ -180,10 +194,14 @@ def _is_readonly(path: str) -> bool:
         return False
 
 
-def _candidate_sort_key(candidate: SelectionCandidate, policy: SelectionPolicy) -> tuple:
+def _candidate_sort_key(
+    candidate: SelectionCandidate, policy: SelectionPolicy
+) -> tuple:
     path = str(candidate.path or "")
     readonly_rank = 0 if (policy.prefer_readonly and candidate.readonly) else 1
-    collection_rank = 0 if candidate.collection_role == str(policy.collection_preference or "") else 1
+    collection_rank = (
+        0 if candidate.collection_role == str(policy.collection_preference or "") else 1
+    )
     ext_rank = _extension_rank(path, tuple(policy.preferred_extensions or ()))
     path_length = len(normalize_path(path))
     basename_length = len(os.path.basename(path))
@@ -191,17 +209,53 @@ def _candidate_sort_key(candidate: SelectionCandidate, policy: SelectionPolicy) 
     newest_first = -float(candidate.mtime or 0.0)
 
     if policy.mode == SELECTION_POLICY_OLDEST:
-        return (readonly_rank, collection_rank, oldest_first, path_length, basename_length, path)
+        return (
+            readonly_rank,
+            collection_rank,
+            oldest_first,
+            path_length,
+            basename_length,
+            path,
+        )
     if policy.mode == SELECTION_POLICY_NEWEST:
-        return (readonly_rank, collection_rank, newest_first, path_length, basename_length, path)
+        return (
+            readonly_rank,
+            collection_rank,
+            newest_first,
+            path_length,
+            basename_length,
+            path,
+        )
     if policy.mode == SELECTION_POLICY_PATH_SHORTEST:
-        return (readonly_rank, collection_rank, path_length, basename_length, oldest_first, path)
+        return (
+            readonly_rank,
+            collection_rank,
+            path_length,
+            basename_length,
+            oldest_first,
+            path,
+        )
     if policy.mode == SELECTION_POLICY_EXTENSION_PRIORITY:
-        return (readonly_rank, collection_rank, ext_rank, path_length, oldest_first, path)
+        return (
+            readonly_rank,
+            collection_rank,
+            ext_rank,
+            path_length,
+            oldest_first,
+            path,
+        )
     if policy.mode == SELECTION_POLICY_PRIMARY_KEEP:
         return (collection_rank, readonly_rank, path_length, oldest_first, path)
     # smart
-    return (collection_rank, readonly_rank, ext_rank, path_length, basename_length, oldest_first, path)
+    return (
+        collection_rank,
+        readonly_rank,
+        ext_rank,
+        path_length,
+        basename_length,
+        oldest_first,
+        path,
+    )
 
 
 def decide_selection_for_candidates(
@@ -265,7 +319,9 @@ def decide_selection_for_candidates(
         SelectionCandidate(
             path=c.path,
             mtime=float(c.mtime or 0.0),
-            extension=str(c.extension or os.path.splitext(c.path)[1].lower().lstrip(".")),
+            extension=str(
+                c.extension or os.path.splitext(c.path)[1].lower().lstrip(".")
+            ),
             collection_role=str(c.collection_role or ""),
             explicit_keep=c.explicit_keep,
             explicit_delete=c.explicit_delete,
@@ -274,12 +330,17 @@ def decide_selection_for_candidates(
         )
         for c in remaining
     ]
-    keep_one = min(enriched_remaining, key=lambda item: _candidate_sort_key(item, selected_policy))
+    keep_one = min(
+        enriched_remaining, key=lambda item: _candidate_sort_key(item, selected_policy)
+    )
     decision.keep_set = {keep_one.path}
     decision.delete_set = {c.path for c in entries if c.path != keep_one.path}
     decision.reasons[keep_one.path] = f"policy:{selected_policy.mode}"
 
-    if keep_one.collection_role == COLLECTION_ROLE_PRIMARY and selected_policy.collection_preference == COLLECTION_ROLE_PRIMARY:
+    if (
+        keep_one.collection_role == COLLECTION_ROLE_PRIMARY
+        and selected_policy.collection_preference == COLLECTION_ROLE_PRIMARY
+    ):
         decision.reasons[keep_one.path] = "collection_primary_keep"
     elif keep_one.safelisted:
         decision.reasons[keep_one.path] = "safelist_keep"
@@ -298,6 +359,7 @@ def decide_selection_for_candidates(
         if path in explicit_delete:
             decision.reasons.setdefault(path, "explicit_delete")
         else:
-            decision.reasons.setdefault(path, f"delete_after_{decision.reasons[keep_one.path]}")
+            decision.reasons.setdefault(
+                path, f"delete_after_{decision.reasons[keep_one.path]}"
+            )
     return decision
-

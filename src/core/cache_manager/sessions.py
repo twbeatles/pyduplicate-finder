@@ -200,15 +200,42 @@ class CacheSessionMixin(CacheManagerHost):
 
             placeholders = ",".join(["?"] * len(keep_ids))
             with conn:
-                conn.execute(f"DELETE FROM scan_files WHERE session_id NOT IN ({placeholders})", keep_ids)
-                conn.execute(f"DELETE FROM scan_hashes WHERE session_id NOT IN ({placeholders})", keep_ids)
-                conn.execute(f"DELETE FROM scan_dirs WHERE session_id NOT IN ({placeholders})", keep_ids)
-                conn.execute(f"DELETE FROM scan_folder_sigs WHERE session_id NOT IN ({placeholders})", keep_ids)
-                conn.execute(f"DELETE FROM scan_results WHERE session_id NOT IN ({placeholders})", keep_ids)
-                conn.execute(f"DELETE FROM scan_selected WHERE session_id NOT IN ({placeholders})", keep_ids)
-                conn.execute(f"DELETE FROM scan_file_state WHERE session_id NOT IN ({placeholders})", keep_ids)
-                conn.execute(f"DELETE FROM review_marks WHERE session_id NOT IN ({placeholders})", keep_ids)
-                conn.execute(f"DELETE FROM scan_sessions WHERE id NOT IN ({placeholders})", keep_ids)
+                conn.execute(
+                    f"DELETE FROM scan_files WHERE session_id NOT IN ({placeholders})",
+                    keep_ids,
+                )
+                conn.execute(
+                    f"DELETE FROM scan_hashes WHERE session_id NOT IN ({placeholders})",
+                    keep_ids,
+                )
+                conn.execute(
+                    f"DELETE FROM scan_dirs WHERE session_id NOT IN ({placeholders})",
+                    keep_ids,
+                )
+                conn.execute(
+                    f"DELETE FROM scan_folder_sigs WHERE session_id NOT IN ({placeholders})",
+                    keep_ids,
+                )
+                conn.execute(
+                    f"DELETE FROM scan_results WHERE session_id NOT IN ({placeholders})",
+                    keep_ids,
+                )
+                conn.execute(
+                    f"DELETE FROM scan_selected WHERE session_id NOT IN ({placeholders})",
+                    keep_ids,
+                )
+                conn.execute(
+                    f"DELETE FROM scan_file_state WHERE session_id NOT IN ({placeholders})",
+                    keep_ids,
+                )
+                conn.execute(
+                    f"DELETE FROM review_marks WHERE session_id NOT IN ({placeholders})",
+                    keep_ids,
+                )
+                conn.execute(
+                    f"DELETE FROM scan_sessions WHERE id NOT IN ({placeholders})",
+                    keep_ids,
+                )
         except Exception:
             logger.exception("Cleanup sessions error")
 
@@ -226,6 +253,8 @@ class CacheSessionMixin(CacheManagerHost):
 
             conn = self._get_conn()
             with conn:
-                conn.execute(f"UPDATE scan_sessions SET {', '.join(keys)} WHERE id=?", values)
+                conn.execute(
+                    f"UPDATE scan_sessions SET {', '.join(keys)} WHERE id=?", values
+                )
         except Exception:
             logger.exception("Update session error")

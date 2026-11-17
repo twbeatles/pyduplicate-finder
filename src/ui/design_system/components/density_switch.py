@@ -23,7 +23,9 @@ class DensitySwitch(QWidget):
 
     density_changed = Signal(str)
 
-    def __init__(self, current: str = COMFORTABLE, parent: QWidget | None = None) -> None:
+    def __init__(
+        self, current: str = COMFORTABLE, parent: QWidget | None = None
+    ) -> None:
         super().__init__(parent)
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)

@@ -26,7 +26,9 @@ class OperationFlowController:
         op = h._op_queue.pop(0)
         self.start_operation(h, op, allow_queue_continue=True)
 
-    def start_operation(self, host: Any, op: Operation, allow_queue_continue: bool = False) -> None:
+    def start_operation(
+        self, host: Any, op: Operation, allow_queue_continue: bool = False
+    ) -> None:
         h = cast(OperationFlowHost, host)
         if h._op_worker and h._op_worker.isRunning():
             return
@@ -57,11 +59,15 @@ class OperationFlowController:
                     visible_checked = int(opt.get("visible_checked") or 0)
                 except Exception:
                     visible_checked = 0
-                visible_checked = min(visible_checked, count) if count else visible_checked
+                visible_checked = (
+                    min(visible_checked, count) if count else visible_checked
+                )
 
                 size_str = h.format_size(int(getattr(rep, "bytes_total", 0) or 0))
                 info_lines = [
-                    strings.tr("confirm_delete_selected_counts").format(total=count, visible=visible_checked),
+                    strings.tr("confirm_delete_selected_counts").format(
+                        total=count, visible=visible_checked
+                    ),
                     strings.tr("msg_total_size").format(size=size_str),
                 ]
                 if filter_active:
@@ -89,7 +95,9 @@ class OperationFlowController:
                 pass
         elif op.op_type == "hardlink_consolidate":
             raw_targets = op.options.get("targets")
-            targets = list(raw_targets) if isinstance(raw_targets, (list, tuple)) else []
+            targets = (
+                list(raw_targets) if isinstance(raw_targets, (list, tuple)) else []
+            )
             rep = h.preflight_analyzer.analyze_hardlink(
                 str(op.options.get("canonical") or ""),
                 targets,
@@ -99,7 +107,9 @@ class OperationFlowController:
                 h._op_queue.clear()
                 return
 
-        h._op_progress = QProgressDialog(strings.tr("status_working"), strings.tr("btn_cancel"), 0, 100, cast(Any, h))
+        h._op_progress = QProgressDialog(
+            strings.tr("status_working"), strings.tr("btn_cancel"), 0, 100, cast(Any, h)
+        )
         h._op_progress.setWindowTitle(strings.tr("app_title"))
         h._op_progress.setAutoClose(False)
         h._op_progress.setAutoReset(False)
@@ -112,7 +122,9 @@ class OperationFlowController:
             history_manager=h.history_manager,
             op=op,
         )
-        h._op_worker.progress_updated.connect(lambda val, msg: self.on_progress(h, val, msg))
+        h._op_worker.progress_updated.connect(
+            lambda val, msg: self.on_progress(h, val, msg)
+        )
         h._op_worker.operation_result.connect(
             lambda result: self.on_finished(h, result, allow_queue_continue)
         )
@@ -153,7 +165,11 @@ class OperationFlowController:
             pass
 
         try:
-            if result and getattr(result, "op_type", "") in ("delete_quarantine", "hardlink_consolidate", "purge"):
+            if result and getattr(result, "op_type", "") in (
+                "delete_quarantine",
+                "hardlink_consolidate",
+                "purge",
+            ):
                 h._apply_quarantine_retention()
             h.refresh_quarantine_list()
             h.refresh_operations_list()
@@ -182,7 +198,9 @@ class OperationFlowController:
                         selected_count=len(selected),
                     )
                     if h.current_session_id:
-                        h.cache_manager.save_scan_results(h.current_session_id, h.scan_results)
+                        h.cache_manager.save_scan_results(
+                            h.current_session_id, h.scan_results
+                        )
                         h.cache_manager.save_scan_file_state(
                             h.current_session_id,
                             h._build_current_file_state_entries(),
@@ -193,10 +211,13 @@ class OperationFlowController:
         try:
             if (
                 result
-                and getattr(result, "op_type", "") in ("delete_quarantine", "delete_trash", "hardlink_consolidate")
+                and getattr(result, "op_type", "")
+                in ("delete_quarantine", "delete_trash", "hardlink_consolidate")
                 and hasattr(h, "perform_post_cleanup_empty_dirs")
             ):
-                h.perform_post_cleanup_empty_dirs(list(getattr(result, "succeeded", []) or []))
+                h.perform_post_cleanup_empty_dirs(
+                    list(getattr(result, "succeeded", []) or [])
+                )
         except Exception:
             logger.exception("Post-delete empty folder cleanup failed")
 
@@ -235,7 +256,11 @@ class OperationFlowController:
         except Exception:
             pass
 
-        if allow_queue_continue and h._op_queue and getattr(result, "status", "") not in ("cancelled", "failed"):
+        if (
+            allow_queue_continue
+            and h._op_queue
+            and getattr(result, "status", "") not in ("cancelled", "failed")
+        ):
             self.start_next_operation(h)
         else:
             h._op_queue.clear()

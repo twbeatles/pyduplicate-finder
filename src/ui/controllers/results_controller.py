@@ -40,7 +40,14 @@ class ResultsController:
         # Prefer deleting temp/cache-ish candidates.
         if any(
             x in lower_path
-            for x in ("/temp/", "\\temp\\", "\\appdata\\local\\temp\\", "/cache/", "\\cache\\", ".tmp")
+            for x in (
+                "/temp/",
+                "\\temp\\",
+                "\\appdata\\local\\temp\\",
+                "/cache/",
+                "\\cache\\",
+                ".tmp",
+            )
         ):
             score += 1000.0
 
@@ -54,7 +61,10 @@ class ResultsController:
 
     @staticmethod
     def _to_candidate(entry: ResultEntry) -> SelectionCandidate:
-        ext = str(entry.extension or os.path.splitext(str(entry.path or ""))[1].lower().lstrip("."))
+        ext = str(
+            entry.extension
+            or os.path.splitext(str(entry.path or ""))[1].lower().lstrip(".")
+        )
         return SelectionCandidate(
             path=str(entry.path or ""),
             mtime=float(entry.mtime or 0.0),
@@ -66,7 +76,9 @@ class ResultsController:
             readonly=bool(entry.readonly),
         )
 
-    def pick_keep_path(self, entries: Sequence[ResultEntry], strategy: str = "smart") -> str | None:
+    def pick_keep_path(
+        self, entries: Sequence[ResultEntry], strategy: str = "smart"
+    ) -> str | None:
         valid = [e for e in (entries or []) if e.path]
         if not valid:
             return None
@@ -86,7 +98,9 @@ class ResultsController:
         rules=None,
         policy: SelectionPolicy | None = None,
     ) -> tuple[set[str], set[str]]:
-        decision = self.build_selection_decision(entries, strategy=strategy, rules=rules, policy=policy)
+        decision = self.build_selection_decision(
+            entries, strategy=strategy, rules=rules, policy=policy
+        )
         return decision.keep_set, decision.delete_set
 
     def build_selection_decision(
@@ -98,9 +112,16 @@ class ResultsController:
         policy: SelectionPolicy | None = None,
     ) -> SelectionDecision:
         selection_policy = policy or SelectionPolicy(mode=str(strategy or "smart"))
-        candidates = [self._to_candidate(entry) for entry in (entries or []) if entry.path]
-        if rules or any(c.explicit_keep or c.explicit_delete or c.safelisted or c.collection_role for c in candidates):
-            return decide_selection_for_candidates(candidates, rules or [], policy=selection_policy)
+        candidates = [
+            self._to_candidate(entry) for entry in (entries or []) if entry.path
+        ]
+        if rules or any(
+            c.explicit_keep or c.explicit_delete or c.safelisted or c.collection_role
+            for c in candidates
+        ):
+            return decide_selection_for_candidates(
+                candidates, rules or [], policy=selection_policy
+            )
 
         keep = self.pick_keep_path(entries, strategy=strategy)
         keep_set: set[str] = set()
@@ -115,8 +136,14 @@ class ResultsController:
             else:
                 delete_set.add(e.path)
                 reasons[e.path] = f"delete_after_policy:{strategy}"
-        return SelectionDecision(keep_set=keep_set, delete_set=delete_set, reasons=reasons)
+        return SelectionDecision(
+            keep_set=keep_set, delete_set=delete_set, reasons=reasons
+        )
 
-    def build_keep_delete_by_rules(self, paths: Iterable[str], rules) -> tuple[set[str], set[str]]:
-        keep_set, delete_set = decide_keep_delete_for_group(list(paths or []), rules or [])
+    def build_keep_delete_by_rules(
+        self, paths: Iterable[str], rules
+    ) -> tuple[set[str], set[str]]:
+        keep_set, delete_set = decide_keep_delete_for_group(
+            list(paths or []), rules or []
+        )
         return set(keep_set or []), set(delete_set or [])

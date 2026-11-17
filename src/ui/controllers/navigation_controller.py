@@ -47,7 +47,9 @@ class NavigationController:
                     pass
 
             label = strings.tr(self.PAGE_LABEL_KEYS.get(page_name, ""))
-            is_scanning = bool(getattr(h, "btn_stop_scan", None) and h.btn_stop_scan.isEnabled())
+            is_scanning = bool(
+                getattr(h, "btn_stop_scan", None) and h.btn_stop_scan.isEnabled()
+            )
             if label and not is_scanning:
                 h.status_label.setText(label)
 

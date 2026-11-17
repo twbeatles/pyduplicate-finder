@@ -48,7 +48,9 @@ class _FakeCache:
             self.jobs[name].update(kwargs)
 
     def create_scan_job_run(self, _name, *, session_id=None, status="running"):
-        self.create_run_calls.append({"name": _name, "session_id": int(session_id or 0), "status": status})
+        self.create_run_calls.append(
+            {"name": _name, "session_id": int(session_id or 0), "status": status}
+        )
         return 17
 
     def finish_scan_job_run(self, run_id, **kwargs):
@@ -58,7 +60,9 @@ class _FakeCache:
 def test_scheduler_controller_persist_and_get_due_job():
     c = SchedulerController()
     cache = _FakeCache()
-    cfg = c.build_config(enabled=True, schedule_type="daily", weekday=0, time_hhmm="03:00")
+    cfg = c.build_config(
+        enabled=True, schedule_type="daily", weekday=0, time_hhmm="03:00"
+    )
     c.persist_job(
         cache_manager=cache,
         cfg=cfg,
@@ -99,7 +103,9 @@ def test_scheduler_controller_not_due_before_daily_slot():
 def test_scheduler_controller_skip_no_folders_records_runtime():
     c = SchedulerController()
     cache = _FakeCache()
-    cfg = c.build_config(enabled=True, schedule_type="daily", weekday=0, time_hhmm="03:00")
+    cfg = c.build_config(
+        enabled=True, schedule_type="daily", weekday=0, time_hhmm="03:00"
+    )
     now_ts = datetime(2026, 2, 20, 10, 0, 0).timestamp()
     c.record_skip_no_folders(cache_manager=cache, cfg=cfg, now_ts=now_ts)
 
@@ -113,7 +119,9 @@ def test_scheduler_controller_skip_no_folders_records_runtime():
 def test_scheduler_controller_skip_no_valid_folders_records_runtime():
     c = SchedulerController()
     cache = _FakeCache()
-    cfg = c.build_config(enabled=True, schedule_type="daily", weekday=0, time_hhmm="03:00")
+    cfg = c.build_config(
+        enabled=True, schedule_type="daily", weekday=0, time_hhmm="03:00"
+    )
     now_ts = datetime(2026, 2, 20, 10, 0, 0).timestamp()
     c.record_skip_no_valid_folders(cache_manager=cache, cfg=cfg, now_ts=now_ts)
 
@@ -152,7 +160,9 @@ def test_scheduler_controller_parse_and_resolve_snapshot_folders(tmp_path):
 def test_scheduler_controller_finalize_run_updates_both_tables():
     c = SchedulerController()
     cache = _FakeCache()
-    cfg = c.build_config(enabled=True, schedule_type="daily", weekday=0, time_hhmm="03:00")
+    cfg = c.build_config(
+        enabled=True, schedule_type="daily", weekday=0, time_hhmm="03:00"
+    )
     now_ts = datetime(2026, 2, 20, 10, 0, 0).timestamp()
     c.finalize_run(
         cache_manager=cache,
@@ -178,7 +188,9 @@ def test_scheduler_controller_finalize_run_updates_both_tables():
 def test_scheduler_controller_chooses_earliest_due_job():
     c = SchedulerController()
     cache = _FakeCache()
-    cfg = c.build_config(enabled=True, schedule_type="daily", weekday=0, time_hhmm="03:00")
+    cfg = c.build_config(
+        enabled=True, schedule_type="daily", weekday=0, time_hhmm="03:00"
+    )
     c.persist_job(
         cache_manager=cache,
         cfg=cfg,

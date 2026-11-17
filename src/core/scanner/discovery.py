@@ -31,6 +31,7 @@ class ScanDiscoveryMixin(ScanWorkerHost):
         if fn_prot is not None:
             underlying_prot = getattr(fn_prot, "__func__", fn_prot)
             from .filters import ScanFilterMixin
+
             if underlying_prot is not ScanFilterMixin.is_protected:
                 return False
         try:
@@ -46,7 +47,9 @@ class ScanDiscoveryMixin(ScanWorkerHost):
                     if self._stop_event.is_set():
                         break
 
-                    if self.skip_hidden and self._is_hidden_or_system_name(getattr(entry, "name", "") or ""):
+                    if self.skip_hidden and self._is_hidden_or_system_name(
+                        getattr(entry, "name", "") or ""
+                    ):
                         continue
                     if self._should_exclude(entry.path):
                         continue
@@ -73,7 +76,9 @@ class ScanDiscoveryMixin(ScanWorkerHost):
                                 continue
                             self._seen_dir_keys.add(k)
 
-                        yield from self._scandir_recursive(entry.path, base_dir_mtimes=base_dir_mtimes)
+                        yield from self._scandir_recursive(
+                            entry.path, base_dir_mtimes=base_dir_mtimes
+                        )
                     elif entry.is_file(follow_symlinks=self.follow_symlinks):
                         if self.extensions:
                             _, ext = os.path.splitext(entry.name)
@@ -107,7 +112,9 @@ class ScanDiscoveryMixin(ScanWorkerHost):
         except Exception:
             pass
 
-    def _track_file_record(self, path: str, size: int, mtime: float, size_map, db_batch=None) -> None:
+    def _track_file_record(
+        self, path: str, size: int, mtime: float, size_map, db_batch=None
+    ) -> None:
         self._file_meta[path] = (size, mtime)
         self._collect_image_candidate(path)
         self._collect_document_candidate(path)
@@ -135,12 +142,20 @@ class ScanDiscoveryMixin(ScanWorkerHost):
 
         if self.session_id and self.use_cached_files:
             if self.cache_manager.has_scan_files(self.session_id):
-                self._base_scan_dirs = self.cache_manager.load_scan_dirs(self.session_id)
-                size_map = self._scan_files_from_cache(self.cache_manager.iter_scan_files(self.session_id))
+                self._base_scan_dirs = self.cache_manager.load_scan_dirs(
+                    self.session_id
+                )
+                size_map = self._scan_files_from_cache(
+                    self.cache_manager.iter_scan_files(self.session_id)
+                )
                 self._save_scan_dirs_snapshot()
                 return size_map
 
-        if self.incremental_rescan and self.base_session_id and not self.use_cached_files:
+        if (
+            self.incremental_rescan
+            and self.base_session_id
+            and not self.use_cached_files
+        ):
             size_map = self._scan_files_incremental(self.base_session_id)
             self._save_scan_dirs_snapshot()
             return size_map
@@ -149,12 +164,17 @@ class ScanDiscoveryMixin(ScanWorkerHost):
             try:
                 return self._scan_files_rust()
             except Exception as e:
-                logger.warning("Rust discovery failed (%s); falling back to Python discovery", e)
+                logger.warning(
+                    "Rust discovery failed (%s); falling back to Python discovery", e
+                )
 
         return self._scan_files_python()
 
     def _scan_files_rust(self):
-        if getattr(self, "_rust_cancel_token", None) is None and RustCancellationToken is not None:
+        if (
+            getattr(self, "_rust_cancel_token", None) is None
+            and RustCancellationToken is not None
+        ):
             self._rust_cancel_token = RustCancellationToken()
         if self._rust_cancel_token is not None and not self._stop_event.is_set():
             try:
@@ -165,7 +185,11 @@ class ScanDiscoveryMixin(ScanWorkerHost):
         active_folders = []
         for folder in self.folders:
             if self.protect_system and self.is_protected(folder):
-                self._emit_progress(0, strings.tr("status_skip_protected_root").format(folder), force=True)
+                self._emit_progress(
+                    0,
+                    strings.tr("status_skip_protected_root").format(folder),
+                    force=True,
+                )
                 continue
             if self._should_ignore_path(folder):
                 continue
@@ -191,7 +215,9 @@ class ScanDiscoveryMixin(ScanWorkerHost):
         )
 
         for path, err in res.errors:
-            self._record_scan_error(path, OSError(err), stage="collecting", operation="scandir")
+            self._record_scan_error(
+                path, OSError(err), stage="collecting", operation="scandir"
+            )
 
         for d in res.dirs:
             self._record_scan_dir(d.path, d.mtime)
@@ -219,14 +245,18 @@ class ScanDiscoveryMixin(ScanWorkerHost):
                 self._record_scan_error(f.path, e, stage="collecting", operation="stat")
                 continue
 
-            self._track_file_record(f.path, int(f.size), float(f.mtime), size_map, db_batch)
+            self._track_file_record(
+                f.path, int(f.size), float(f.mtime), size_map, db_batch
+            )
             if self.session_id and len(db_batch) >= db_batch_size:
                 self.cache_manager.save_scan_files_batch(self.session_id, db_batch)
                 db_batch.clear()
 
             file_count += 1
             if file_count % 1000 == 0:
-                self._emit_progress(0, f"{strings.tr('status_collecting_files')}: {file_count}")
+                self._emit_progress(
+                    0, f"{strings.tr('status_collecting_files')}: {file_count}"
+                )
 
         if self.session_id and db_batch:
             self.cache_manager.save_scan_files_batch(self.session_id, db_batch)
@@ -241,7 +271,11 @@ class ScanDiscoveryMixin(ScanWorkerHost):
         db_batch_size = 1000
         for folder in self.folders:
             if self.protect_system and self.is_protected(folder):
-                self._emit_progress(0, strings.tr("status_skip_protected_root").format(folder), force=True)
+                self._emit_progress(
+                    0,
+                    strings.tr("status_skip_protected_root").format(folder),
+                    force=True,
+                )
                 continue
             if self._should_ignore_path(folder):
                 continue
@@ -274,14 +308,20 @@ class ScanDiscoveryMixin(ScanWorkerHost):
                     mtime = float(stat.st_mtime)
                     self._track_file_record(entry.path, size, mtime, size_map, db_batch)
                     if self.session_id and len(db_batch) >= db_batch_size:
-                        self.cache_manager.save_scan_files_batch(self.session_id, db_batch)
+                        self.cache_manager.save_scan_files_batch(
+                            self.session_id, db_batch
+                        )
                         db_batch.clear()
 
                     file_count += 1
                     if file_count % 1000 == 0:
-                        self._emit_progress(0, f"{strings.tr('status_collecting_files')}: {file_count}")
+                        self._emit_progress(
+                            0, f"{strings.tr('status_collecting_files')}: {file_count}"
+                        )
                 except OSError as e:
-                    self._record_scan_error(entry.path, e, stage="collecting", operation="stat")
+                    self._record_scan_error(
+                        entry.path, e, stage="collecting", operation="stat"
+                    )
                     continue
 
         if self.session_id and db_batch:
@@ -300,7 +340,9 @@ class ScanDiscoveryMixin(ScanWorkerHost):
                 break
             if self.protect_system and self.is_protected(path):
                 continue
-            if self.skip_hidden and self._is_hidden_or_system_name(os.path.basename(path)):
+            if self.skip_hidden and self._is_hidden_or_system_name(
+                os.path.basename(path)
+            ):
                 continue
             if self._should_exclude(path):
                 continue
@@ -315,7 +357,9 @@ class ScanDiscoveryMixin(ScanWorkerHost):
             try:
                 stat = os.stat(path, follow_symlinks=self.follow_symlinks)
             except OSError as e:
-                self._record_scan_error(path, e, stage="collecting", operation="stat_cached")
+                self._record_scan_error(
+                    path, e, stage="collecting", operation="stat_cached"
+                )
                 missing_paths.append(path)
                 continue
 
@@ -335,7 +379,9 @@ class ScanDiscoveryMixin(ScanWorkerHost):
 
             file_count += 1
             if file_count % 1000 == 0:
-                self._emit_progress(0, f"{strings.tr('status_collecting_files')}: {file_count}")
+                self._emit_progress(
+                    0, f"{strings.tr('status_collecting_files')}: {file_count}"
+                )
 
         if self.session_id and update_entries:
             self.cache_manager.save_scan_files_batch(self.session_id, update_entries)

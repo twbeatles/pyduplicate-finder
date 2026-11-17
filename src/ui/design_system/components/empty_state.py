@@ -29,7 +29,9 @@ def create_empty_state(
     return wrap, label
 
 
-def create_status_row(parent: QWidget | None = None) -> tuple[QWidget, QHBoxLayout, QLabel]:
+def create_status_row(
+    parent: QWidget | None = None,
+) -> tuple[QWidget, QHBoxLayout, QLabel]:
     """Progress + status pair (srtgo 28px ProgressRing + status label, ring omitted)."""
     wrap = QWidget(parent)
     row = QHBoxLayout(wrap)

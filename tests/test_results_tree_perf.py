@@ -1,4 +1,3 @@
-
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
@@ -38,7 +37,12 @@ def test_populate_uses_injected_meta_without_fs_calls(qapp, monkeypatch):
     monkeypatch.setattr(tree_module.os.path, "exists", fail_exists)
 
     widget = ResultsTreeWidget()
-    widget.populate(results, selected_paths=[paths[0]], file_meta=file_meta, existence_map=existence_map)
+    widget.populate(
+        results,
+        selected_paths=[paths[0]],
+        file_meta=file_meta,
+        existence_map=existence_map,
+    )
     _drain_populate(widget)
 
     root = widget.invisibleRootItem()
@@ -58,7 +62,12 @@ def test_checked_cache_and_filter_counts(qapp):
     file_meta = {paths[0]: (20, 1700000010.0), paths[1]: (20, 1700000020.0)}
 
     widget = ResultsTreeWidget()
-    widget.populate(results, selected_paths=[], file_meta=file_meta, existence_map={paths[0]: True, paths[1]: True})
+    widget.populate(
+        results,
+        selected_paths=[],
+        file_meta=file_meta,
+        existence_map={paths[0]: True, paths[1]: True},
+    )
     _drain_populate(widget)
 
     group = widget.invisibleRootItem().child(0)
@@ -82,11 +91,20 @@ def test_files_checked_delta_and_filter_short_circuit(qapp):
     file_meta = {p: (30, 1700000100.0 + i) for i, p in enumerate(paths)}
 
     widget = ResultsTreeWidget()
-    widget.populate(results, selected_paths=[], file_meta=file_meta, existence_map={p: True for p in paths})
+    widget.populate(
+        results,
+        selected_paths=[],
+        file_meta=file_meta,
+        existence_map={p: True for p in paths},
+    )
     _drain_populate(widget)
 
     deltas = []
-    widget.files_checked_delta.connect(lambda added, removed, count: deltas.append((list(added), list(removed), int(count))))
+    widget.files_checked_delta.connect(
+        lambda added, removed, count: deltas.append(
+            (list(added), list(removed), int(count))
+        )
+    )
 
     group = widget.invisibleRootItem().child(0)
     assert group is not None

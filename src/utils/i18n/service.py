@@ -36,7 +36,9 @@ class I18n:
         if result is None:
             if DEBUG_I18N and key not in I18n._missing_keys:
                 I18n._missing_keys.add(key)
-                print(f"[i18n] Missing translation key: '{key}' (lang={self.current_lang})")
+                print(
+                    f"[i18n] Missing translation key: '{key}' (lang={self.current_lang})"
+                )
             return f"[{key}]" if DEBUG_I18N else key
         return result
 

@@ -110,7 +110,9 @@ def test_on_finished_clears_queue_on_failed_result():
 def test_on_finished_syncs_undo_redo_buttons():
     c = OperationFlowController()
     host = _build_host()
-    res = OperationResult(op_type="delete_quarantine", status="completed", message="done")
+    res = OperationResult(
+        op_type="delete_quarantine", status="completed", message="done"
+    )
 
     c.on_finished(host, res, allow_queue_continue=False)
 

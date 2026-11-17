@@ -46,10 +46,16 @@ def test_dup07_ignore_exemption_removes_path_safelist_keeps_with_status(
     worker = worker_factory([str(quality_root / "data")], quality_root)
     worker._exemption_rules = [
         __import__("src.core.scan_types", fromlist=["ExemptionRule"]).ExemptionRule(
-            kind="exact_path", value=str(ignored), action=EXEMPTION_ACTION_IGNORE, note=""
+            kind="exact_path",
+            value=str(ignored),
+            action=EXEMPTION_ACTION_IGNORE,
+            note="",
         ),
         __import__("src.core.scan_types", fromlist=["ExemptionRule"]).ExemptionRule(
-            kind="exact_path", value=str(keep), action=EXEMPTION_ACTION_SAFELIST, note=""
+            kind="exact_path",
+            value=str(keep),
+            action=EXEMPTION_ACTION_SAFELIST,
+            note="",
         ),
     ]
     final = _run_exact_scan(worker)
@@ -99,7 +105,9 @@ def test_dup07_result_group_hardlink_eligibility_matrix():
     assert similar.hardlink_eligible is False
 
 
-def test_dup08_v3_serialize_reload_preserves_meaning(quality_root, worker_factory, tmp_path):
+def test_dup08_v3_serialize_reload_preserves_meaning(
+    quality_root, worker_factory, tmp_path
+):
     from src.core.result_schema import dump_results_v3, load_results_bundle_any
 
     payload = b"schema-roundtrip" * 64

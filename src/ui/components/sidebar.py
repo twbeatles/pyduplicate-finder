@@ -8,6 +8,7 @@ Notes:
 - Hover/pressed fills come from the shared Fluent surface tokens
   (``src.ui.design_system.fluent``) for a reveal-like NavigationView feel.
 """
+
 from PySide6.QtCore import Property, QEasingCurve, QPropertyAnimation, Qt, Signal
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import (
@@ -290,4 +291,8 @@ class Sidebar(QFrame):
                 btn._update_display()
 
     def _get_toggle_text(self):
-        return strings.tr("sidebar_collapse") if self._expanded else strings.tr("sidebar_expand")
+        return (
+            strings.tr("sidebar_collapse")
+            if self._expanded
+            else strings.tr("sidebar_expand")
+        )

@@ -23,14 +23,18 @@ class OpsController:
                 return None
             opts: dict[str, object] = {"item_ids": item_ids}
             if op_type == "restore" and meta.get("allow_replace_hardlink_to"):
-                opts["allow_replace_hardlink_to"] = str(meta.get("allow_replace_hardlink_to"))
+                opts["allow_replace_hardlink_to"] = str(
+                    meta.get("allow_replace_hardlink_to")
+                )
             return Operation(op_type, options=opts)
 
         if op_type == "hardlink_consolidate":
             canonical = str(meta.get("canonical") or "")
             targets = [str(x) for x in (meta.get("failed_targets") or []) if x]
             if canonical and targets:
-                return Operation("hardlink_consolidate", options={"canonical": canonical, "targets": targets})
+                return Operation(
+                    "hardlink_consolidate",
+                    options={"canonical": canonical, "targets": targets},
+                )
 
         return None
-

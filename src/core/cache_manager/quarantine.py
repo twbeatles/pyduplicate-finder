@@ -134,7 +134,9 @@ class CacheQuarantineMixin(CacheManagerHost):
                     params.append(str(status_filter))
                 if last_created is not None and last_id is not None:
                     where.append("(created_at > ? OR (created_at = ? AND id > ?))")
-                    params.extend([float(last_created), float(last_created), int(last_id)])
+                    params.extend(
+                        [float(last_created), float(last_created), int(last_id)]
+                    )
                 where_sql = f"WHERE {' AND '.join(where)}" if where else ""
                 cur.execute(
                     f"""
@@ -171,7 +173,10 @@ class CacheQuarantineMixin(CacheManagerHost):
         try:
             conn = self._get_conn()
             with conn:
-                conn.execute("UPDATE quarantine_items SET status=? WHERE id=?", (status, int(item_id)))
+                conn.execute(
+                    "UPDATE quarantine_items SET status=? WHERE id=?",
+                    (status, int(item_id)),
+                )
         except Exception:
             logger.exception("Update quarantine status error")
 
@@ -245,7 +250,7 @@ class CacheQuarantineMixin(CacheManagerHost):
             conn = self._get_conn()
             cur = conn.cursor()
             for i in range(0, len(ids), chunk_size):
-                chunk = ids[i:i + chunk_size]
+                chunk = ids[i : i + chunk_size]
                 placeholders = ",".join(["?"] * len(chunk))
                 cur.execute(
                     f"""

@@ -68,7 +68,9 @@ class SelectionRulesDialog(QDialog):
 
         self.table = QTableWidget()
         self.table.setColumnCount(2)
-        self.table.setHorizontalHeaderLabels([strings.tr("col_pattern"), strings.tr("col_action")])
+        self.table.setHorizontalHeaderLabels(
+            [strings.tr("col_pattern"), strings.tr("col_action")]
+        )
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
@@ -149,7 +151,9 @@ class SelectionRulesDialog(QDialog):
             i0 = QTableWidgetItem(pat)
             i0.setFlags(i0.flags() & ~Qt.ItemFlag.ItemIsEditable)
             self.table.setItem(r, 0, i0)
-            i1 = QTableWidgetItem(strings.tr("rule_keep") if act == "keep" else strings.tr("rule_delete"))
+            i1 = QTableWidgetItem(
+                strings.tr("rule_keep") if act == "keep" else strings.tr("rule_delete")
+            )
             i1.setData(Qt.ItemDataRole.UserRole, act)
             i1.setFlags(i1.flags() & ~Qt.ItemFlag.ItemIsEditable)
             self.table.setItem(r, 1, i1)
@@ -209,10 +213,14 @@ class SelectionRulesDialog(QDialog):
                 QMessageBox.information(
                     self,
                     strings.tr("app_title"),
-                    strings.tr("msg_rule_test_match").format(action=match.action, pattern=match.pattern),
+                    strings.tr("msg_rule_test_match").format(
+                        action=match.action, pattern=match.pattern
+                    ),
                 )
             else:
-                QMessageBox.information(self, strings.tr("app_title"), strings.tr("msg_rule_test_no_match"))
+                QMessageBox.information(
+                    self, strings.tr("app_title"), strings.tr("msg_rule_test_no_match")
+                )
         except Exception as e:
             QMessageBox.warning(self, strings.tr("app_title"), str(e))
 

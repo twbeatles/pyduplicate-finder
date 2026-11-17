@@ -61,6 +61,8 @@ def test_scan_hash_config_canonicalization(tmp_path, monkeypatch, qapp):
         hash_cfg_b = app._get_scan_hash_config(config_b)
 
         assert hash_cfg_a == hash_cfg_b
-        assert app.cache_manager.get_config_hash(hash_cfg_a) == app.cache_manager.get_config_hash(hash_cfg_b)
+        assert app.cache_manager.get_config_hash(
+            hash_cfg_a
+        ) == app.cache_manager.get_config_hash(hash_cfg_b)
     finally:
         app.close()

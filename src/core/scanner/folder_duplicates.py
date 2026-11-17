@@ -29,7 +29,9 @@ class ScanFolderDuplicatesMixin(ScanWorkerHost):
                     try:
                         from src.core.selection_rules import match_exemption_rule
 
-                        ignore_rule = match_exemption_rule(path, self._exemption_rules, content_hash=full_hash)
+                        ignore_rule = match_exemption_rule(
+                            path, self._exemption_rules, content_hash=full_hash
+                        )
                     except Exception:
                         ignore_rule = None
                 if ignore_rule and ignore_rule.action == EXEMPTION_ACTION_IGNORE:
@@ -40,7 +42,9 @@ class ScanFolderDuplicatesMixin(ScanWorkerHost):
                 kept_paths.append(path)
 
             if self.compare_mode == COMPARE_MODE_COLLECTIONS:
-                roles = {self._path_collection_roles.get(path, "") for path in kept_paths}
+                roles = {
+                    self._path_collection_roles.get(path, "") for path in kept_paths
+                }
                 if not ({COLLECTION_ROLE_PRIMARY, COLLECTION_ROLE_SECONDARY} <= roles):
                     continue
 
@@ -59,7 +63,9 @@ class ScanFolderDuplicatesMixin(ScanWorkerHost):
         if not needed:
             self._file_meta = {}
             return
-        self._file_meta = {p: self._file_meta[p] for p in needed if p in self._file_meta}
+        self._file_meta = {
+            p: self._file_meta[p] for p in needed if p in self._file_meta
+        }
 
     def _detect_duplicate_folders(self):
         if not self._file_meta:
@@ -78,13 +84,18 @@ class ScanFolderDuplicatesMixin(ScanWorkerHost):
                 while parent and parent not in visited:
                     visited.add(parent)
                     parent_norm = self._normalize_path(parent)
-                    if not any(file_norm.startswith(r + os.sep) or file_norm == r for r in root_norms):
+                    if not any(
+                        file_norm.startswith(r + os.sep) or file_norm == r
+                        for r in root_norms
+                    ):
                         break
                     try:
                         rel = os.path.relpath(abs_path, parent)
                     except Exception:
                         break
-                    dir_members[parent].append((rel.replace("\\", "/"), int(size), float(mtime), abs_path))
+                    dir_members[parent].append(
+                        (rel.replace("\\", "/"), int(size), float(mtime), abs_path)
+                    )
                     if any(parent_norm == r for r in root_norms):
                         break
                     next_parent = os.path.dirname(parent)
@@ -101,8 +112,12 @@ class ScanFolderDuplicatesMixin(ScanWorkerHost):
                 continue
             file_count = len(members)
             bytes_total = sum(m[1] for m in members)
-            quick_input = "\n".join(f"{rel}\0{size}" for rel, size, _m, _p in sorted(members))
-            sig_quick = hashlib.blake2b(quick_input.encode("utf-8"), digest_size=20).hexdigest()
+            quick_input = "\n".join(
+                f"{rel}\0{size}" for rel, size, _m, _p in sorted(members)
+            )
+            sig_quick = hashlib.blake2b(
+                quick_input.encode("utf-8"), digest_size=20
+            ).hexdigest()
             quick_groups[sig_quick].append((dir_path, members, bytes_total, file_count))
             quick_rows.append((dir_path, sig_quick, None, bytes_total, file_count))
 
@@ -121,7 +136,9 @@ class ScanFolderDuplicatesMixin(ScanWorkerHost):
             full_hash_groups = self._calculate_hashes_parallel(
                 full_candidates,
                 is_quick_scan=False,
-                seed_session_id=self.base_session_id if self.incremental_rescan else None,
+                seed_session_id=self.base_session_id
+                if self.incremental_rescan
+                else None,
             )
             for (_size, digest, _type_str), paths in full_hash_groups.items():
                 for p in paths:
@@ -142,9 +159,13 @@ class ScanFolderDuplicatesMixin(ScanWorkerHost):
                     if not full_hash:
                         full_hash = f"size:{size}"
                     parts.append(f"{rel}\0{full_hash}")
-                sig_full = hashlib.blake2b("\n".join(parts).encode("utf-8"), digest_size=20).hexdigest()
+                sig_full = hashlib.blake2b(
+                    "\n".join(parts).encode("utf-8"), digest_size=20
+                ).hexdigest()
                 by_full[sig_full].append((dir_path, bytes_total, file_count))
-                full_rows.append((dir_path, sig_quick, sig_full, bytes_total, file_count))
+                full_rows.append(
+                    (dir_path, sig_quick, sig_full, bytes_total, file_count)
+                )
 
             for sig_full, rows in by_full.items():
                 if len(rows) < 2:
@@ -163,7 +184,9 @@ class ScanFolderDuplicatesMixin(ScanWorkerHost):
                         by_dir[d] = (d, sq, sf, bt, fc)
                     else:
                         by_dir[d] = (d, sq or prev[1], sf or prev[2], bt, fc)
-                self.cache_manager.save_scan_folder_sigs_batch(self.session_id, list(by_dir.values()))
+                self.cache_manager.save_scan_folder_sigs_batch(
+                    self.session_id, list(by_dir.values())
+                )
             except Exception:
                 pass
 

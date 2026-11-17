@@ -16,7 +16,11 @@ from PySide6.QtCore import QMutex, QMutexLocker, QThread, Signal  # noqa: F401  
 from src.core.cache_manager import CacheManager  # noqa: F401  # re-exported via src.core.scanner.common
 from src.utils.i18n import strings  # noqa: F401  # re-exported via src.core.scanner.common
 
-DEBUG_SCAN = os.environ.get("PYDUPLICATEFINDER_DEBUG_SCAN", "").lower() in ("1", "true", "yes")
+DEBUG_SCAN = os.environ.get("PYDUPLICATEFINDER_DEBUG_SCAN", "").lower() in (
+    "1",
+    "true",
+    "yes",
+)
 logger = logging.getLogger(__name__)
 
 _ImageHasher = None
