@@ -1,4 +1,6 @@
+#[cfg(not(windows))]
 use pydup_core::discovery::{DiscoveryConfig, run_discovery};
+#[cfg(not(windows))]
 use std::collections::HashSet;
 
 // Mirrors the Python fallback: on non-Windows, include/exclude patterns and
