@@ -3,6 +3,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from typing import Any
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -73,7 +74,7 @@ class TestOperationLogging(unittest.TestCase):
         self.assertEqual(items[1]["detail"], "second")
 
     def test_upsert_scan_job_rejects_invalid_time(self):
-        base = dict(
+        base: dict[str, Any] = dict(
             name="bad-time",
             enabled=True,
             schedule_type="daily",

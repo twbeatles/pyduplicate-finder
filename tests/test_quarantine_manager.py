@@ -65,13 +65,17 @@ class TestQuarantineManager(unittest.TestCase):
         # A blocker file appears at the original path before undo.
         with open(orig, "w", encoding="utf-8") as f:
             f.write("BLOCKER")
-        restored, failed = self.history.undo()
+        out = self.history.undo()
+        assert out is not None
+        restored, failed = out
         self.assertEqual(failed, 0)
         self.assertEqual(len(restored), 1)
         self.assertNotEqual(restored[0], orig)
         self.assertTrue(os.path.exists(orig))
 
-        deleted, failed_redo = self.history.redo()
+        out_redo = self.history.redo()
+        assert out_redo is not None
+        deleted, failed_redo = out_redo
 
         self.assertEqual(failed_redo, 0)
         # The unrelated blocker must survive; the restored file goes back.
