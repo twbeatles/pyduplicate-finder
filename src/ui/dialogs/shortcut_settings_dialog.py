@@ -19,6 +19,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from src.ui.design_system.components.data_table import prepare_table
+from src.ui.theme.dialogs import apply_dialog_theme
 from src.utils.i18n import strings
 
 
@@ -54,15 +56,7 @@ class ShortcutSettingsDialog(QDialog):
 
         self.setWindowTitle(strings.tr("dlg_shortcuts_title"))
         self.setMinimumSize(550, 500)
-        self._theme_mode = "light"
-
-        # Issue #26: Inherit parent theme instead of hardcoded light theme
-        if parent and hasattr(parent, "settings"):
-            from src.ui.theme import ModernTheme
-
-            theme = parent.settings.value("app/theme", "light")
-            self.setStyleSheet(ModernTheme.get_stylesheet(theme))
-            self._theme_mode = theme
+        self._theme_mode = apply_dialog_theme(self, parent)
 
         self.init_ui()
         self.populate_table()
@@ -74,15 +68,7 @@ class ShortcutSettingsDialog(QDialog):
         # === 설명 ===
         desc = QLabel(strings.tr("lbl_shortcut_desc"))
         desc.setWordWrap(True)
-        try:
-            from src.ui.theme import ModernTheme as _MT
-
-            _palette = _MT.get_palette(getattr(self, "_theme_mode", "light"))
-            desc.setStyleSheet(
-                f"color: {_palette['text_secondary']}; font-size: {_MT.FONT_SIZE_SM};"
-            )
-        except Exception:
-            desc.setStyleSheet("color: gray; font-size: 12px;")
+        desc.setObjectName("card_desc")
         layout.addWidget(desc)
 
         # === 단축키 테이블 ===
@@ -106,6 +92,7 @@ class ShortcutSettingsDialog(QDialog):
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
 
+        prepare_table(self.table)
         layout.addWidget(self.table)
 
         # === 편집 영역 ===

@@ -3,6 +3,7 @@ import json
 from datetime import datetime
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
@@ -16,6 +17,10 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from src.ui.design_system.components.data_table import prepare_table
+from src.ui.design_system.fluent import info_colors
+from src.ui.display_labels import display_code
+from src.ui.theme.dialogs import apply_dialog_theme
 from src.utils.i18n import strings
 
 
@@ -30,14 +35,7 @@ class OperationLogDialog(QDialog):
         self.setWindowTitle(strings.tr("dlg_operation_details"))
         self.setMinimumSize(860, 560)
 
-        if parent and hasattr(parent, "settings"):
-            try:
-                from src.ui.theme import ModernTheme
-
-                theme = parent.settings.value("app/theme", "light")
-                self.setStyleSheet(ModernTheme.get_stylesheet(theme))
-            except Exception:
-                pass
+        self._theme_mode = apply_dialog_theme(self, parent)
 
         self._init_ui()
         self._load()
@@ -72,6 +70,7 @@ class OperationLogDialog(QDialog):
         self.table.setColumnWidth(1, 140)
         self.table.setColumnWidth(2, 80)
         self.table.setColumnWidth(4, 110)
+        prepare_table(self.table)
         layout.addWidget(self.table, 1)
 
         btns = QHBoxLayout()
@@ -111,8 +110,8 @@ class OperationLogDialog(QDialog):
         )
         title = strings.tr("msg_operation_title").format(
             id=op_id,
-            op_type=str(self.op_row.get("op_type") or ""),
-            status=str(self.op_row.get("status") or ""),
+            op_type=display_code(self.op_row.get("op_type")),
+            status=display_code(self.op_row.get("status")),
             time=dt,
         )
         self.lbl_title.setText(title)
@@ -136,10 +135,10 @@ class OperationLogDialog(QDialog):
             i1.setFlags(i1.flags() & ~Qt.ItemFlag.ItemIsEditable)
             self.table.setItem(r, 1, i1)
 
-            i2 = QTableWidgetItem(result)
+            i2 = QTableWidgetItem(display_code(result))
             i2.setFlags(i2.flags() & ~Qt.ItemFlag.ItemIsEditable)
             if result == "fail":
-                i2.setForeground(Qt.GlobalColor.red)
+                i2.setForeground(QColor(info_colors("error", self._theme_mode)["fg"]))
             self.table.setItem(r, 2, i2)
 
             i3 = QTableWidgetItem(detail)

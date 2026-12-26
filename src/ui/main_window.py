@@ -244,6 +244,16 @@ class DuplicateFinderApp(
         self._on_folders_changed()
         self._scheduler_timer.start()
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._update_results_orientation()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        # The page width is final only after the first layout pass.
+        self._update_results_orientation()
+        QTimer.singleShot(0, self, self._update_results_orientation)
+
     def closeEvent(self, event):
         self.save_settings()
         self._flush_selected_paths()

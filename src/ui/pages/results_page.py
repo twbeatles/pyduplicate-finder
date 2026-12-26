@@ -22,7 +22,12 @@ from src.ui.design_system.components.page_header import (
     create_filter_row,
     create_page_header,
 )
-from src.ui.design_system.tokens import SPACING_LG, SPACING_MD, SPLITTER_HANDLE
+from src.ui.design_system.tokens import (
+    RESULT_CARD_MIN_WIDTH,
+    SPACING_LG,
+    SPACING_MD,
+    SPLITTER_HANDLE,
+)
 from src.utils.i18n import strings
 
 
@@ -94,19 +99,17 @@ def build_results_page(window) -> QWidget:
         lambda _i: window.filter_results_tree(window.txt_result_filter.text())
     )
     filter_row1.addWidget(window.cmb_delta_filter)
-    tree_layout.addLayout(filter_row1)
-
-    filter_row2 = create_filter_row(window.tree_container)
     window.btn_session_compare = QPushButton(strings.tr("btn_session_compare"))
     window.btn_session_compare.setMinimumHeight(34)
     window.btn_session_compare.setCursor(Qt.CursorShape.PointingHandCursor)
     window.btn_session_compare.clicked.connect(window.open_session_compare_dialog)
-    filter_row2.addWidget(window.btn_session_compare)
-    filter_row2.addStretch()
+    filter_row1.addWidget(window.btn_session_compare)
+    tree_layout.addLayout(filter_row1)
+
     window.lbl_filter_count = QLabel("")
     window.lbl_filter_count.setObjectName("filter_count")
-    filter_row2.addWidget(window.lbl_filter_count)
-    tree_layout.addLayout(filter_row2)
+    window.lbl_filter_count.hide()  # shown only while a filter is active
+    tree_layout.addWidget(window.lbl_filter_count)
 
     # Tree widget + empty stack
     window.tree_widget = ResultsTreeWidget()
@@ -139,19 +142,17 @@ def build_results_page(window) -> QWidget:
     window.btn_results_empty_add_folder = QPushButton(strings.tr("btn_add_folder"))
     window.btn_results_empty_add_folder.setMinimumHeight(40)
     window.btn_results_empty_add_folder.setCursor(Qt.CursorShape.PointingHandCursor)
-    window.btn_results_empty_add_folder.clicked.connect(
-        lambda: window._navigate_to("scan")
-    )
+    window.btn_results_empty_add_folder.clicked.connect(window.add_folder_from_results)
     empty_btn_row.addWidget(window.btn_results_empty_add_folder)
 
     window.btn_results_empty_start_scan = QPushButton(strings.tr("btn_start_scan"))
     window.btn_results_empty_start_scan.setMinimumHeight(40)
     window.btn_results_empty_start_scan.setCursor(Qt.CursorShape.PointingHandCursor)
     window.btn_results_empty_start_scan.setObjectName("btn_primary")
-    window.btn_results_empty_start_scan.clicked.connect(
-        lambda: window._navigate_to("scan")
-    )
+    window.btn_results_empty_start_scan.clicked.connect(window.start_scan_from_results)
     empty_btn_row.addWidget(window.btn_results_empty_start_scan)
+    empty_btn_row.insertStretch(0)
+    empty_btn_row.addStretch()
     empty_layout.addLayout(empty_btn_row)
     empty_layout.addStretch()
 
@@ -225,10 +226,12 @@ def build_results_page(window) -> QWidget:
     preview_layout.addWidget(window.preview_scroll, 1)
 
     window.splitter.addWidget(window.preview_container)
-    window.splitter.setStretchFactor(0, 3)
-    window.splitter.setStretchFactor(1, 2)
+    window.splitter.setStretchFactor(0, 2)
+    window.splitter.setStretchFactor(1, 1)
     window.splitter.setCollapsible(0, False)
     window.splitter.setCollapsible(1, True)
+    window.tree_container.setMinimumWidth(RESULT_CARD_MIN_WIDTH)
+    window.preview_container.setMinimumWidth(240)
 
     results_layout.addWidget(window.splitter, 1)
 
@@ -242,7 +245,6 @@ def build_results_page(window) -> QWidget:
     window.btn_select_smart = QToolButton()
     window.btn_select_smart.setText(strings.tr("btn_smart_select"))
     window.btn_select_smart.setToolTip(strings.tr("tip_smart_select"))
-    window.btn_select_smart.setMinimumHeight(44)
     window.btn_select_smart.setObjectName("btn_secondary")
     window.btn_select_smart.setCursor(Qt.CursorShape.PointingHandCursor)
     window.btn_select_smart.setPopupMode(
@@ -273,38 +275,43 @@ def build_results_page(window) -> QWidget:
 
     window.btn_select_smart.setMenu(window.menu_smart_select)
 
-    window.btn_select_rules = QPushButton(strings.tr("btn_auto_select_rules"))
-    window.btn_select_rules.setMinimumHeight(44)
-    window.btn_select_rules.setCursor(Qt.CursorShape.PointingHandCursor)
-    window.btn_select_rules.setObjectName("btn_secondary")
-    window.btn_select_rules.clicked.connect(window.select_duplicates_by_rules)
+    # Rules and pattern selection share the auto-select menu. These legacy
+    # ``btn_*`` names now point at QActions: setText/setEnabled still work.
+    window.btn_select_rules = QAction(strings.tr("btn_auto_select_rules"), window)
+    window.btn_select_rules.triggered.connect(window.select_duplicates_by_rules)
+    window.menu_smart_select.addAction(window.btn_select_rules)
 
     window.btn_export = QPushButton(strings.tr("btn_export"))
-    window.btn_export.setMinimumHeight(44)
     window.btn_export.setCursor(Qt.CursorShape.PointingHandCursor)
     window.btn_export.clicked.connect(window.export_results)
 
-    window.btn_save_plan = QPushButton(strings.tr("btn_save_operation_plan"))
-    window.btn_save_plan.setMinimumHeight(44)
-    window.btn_save_plan.setCursor(Qt.CursorShape.PointingHandCursor)
-    window.btn_save_plan.clicked.connect(window.save_operation_plan)
-
-    window.btn_load_plan = QPushButton(strings.tr("btn_load_operation_plan"))
-    window.btn_load_plan.setMinimumHeight(44)
-    window.btn_load_plan.setCursor(Qt.CursorShape.PointingHandCursor)
-    window.btn_load_plan.clicked.connect(window.load_operation_plan)
+    # Occasional actions live in one menu so labels are never clipped.
+    window.btn_results_more = QToolButton()
+    window.btn_results_more.setText(strings.tr("btn_more"))
+    window.btn_results_more.setObjectName("btn_secondary")
+    window.btn_results_more.setCursor(Qt.CursorShape.PointingHandCursor)
+    window.btn_results_more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+    window.menu_results_more = QMenu(window)
+    window.action_menu_export = QAction(strings.tr("btn_export"), window)
+    window.action_menu_export.triggered.connect(window.export_results)
+    window.menu_results_more.addAction(window.action_menu_export)
+    window.menu_results_more.addSeparator()
+    window.btn_save_plan = QAction(strings.tr("btn_save_operation_plan"), window)
+    window.btn_save_plan.triggered.connect(window.save_operation_plan)
+    window.menu_results_more.addAction(window.btn_save_plan)
+    window.btn_load_plan = QAction(strings.tr("btn_load_operation_plan"), window)
+    window.btn_load_plan.triggered.connect(window.load_operation_plan)
+    window.menu_results_more.addAction(window.btn_load_plan)
+    window.btn_results_more.setMenu(window.menu_results_more)
 
     window.btn_delete = QPushButton(strings.tr("btn_delete_selected"))
     window.btn_delete.setObjectName("btn_danger")
-    window.btn_delete.setMinimumHeight(44)
     window.btn_delete.setCursor(Qt.CursorShape.PointingHandCursor)
     window.btn_delete.clicked.connect(window.delete_selected_files)
 
     bottom_layout.addWidget(window.btn_select_smart)
-    bottom_layout.addWidget(window.btn_select_rules)
     bottom_layout.addWidget(window.btn_export)
-    bottom_layout.addWidget(window.btn_save_plan)
-    bottom_layout.addWidget(window.btn_load_plan)
+    bottom_layout.addWidget(window.btn_results_more)
 
     window.lbl_action_meta = QLabel("")
     window.lbl_action_meta.setObjectName("filter_count")

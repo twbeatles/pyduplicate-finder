@@ -12,11 +12,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from src.ui.design_system.components.data_table import prepare_table
 from src.ui.design_system.components.page_header import (
     create_filter_row,
     create_page_header,
 )
 from src.ui.design_system.components.section_card import create_card
+from src.ui.design_system.flow_layout import FlowLayout, field_group
 from src.ui.design_system.hidpi import fit_column_to_header
 from src.ui.design_system.tokens import SPACING_LG, SPACING_MD
 from src.utils.i18n import strings
@@ -40,15 +42,16 @@ def build_tools_page(window) -> QWidget:
     tools_layout.addWidget(window.lbl_tools_hint)
 
     window.lbl_tools_target = QLabel("")
-    window.lbl_tools_target.setObjectName("filter_count")
+    window.lbl_tools_target.setObjectName("card_desc")
     tools_layout.addWidget(window.lbl_tools_target)
 
     window.btn_tools_go_scan = QPushButton(strings.tr("btn_go_scan"))
-    window.btn_tools_go_scan.setMinimumHeight(40)
     window.btn_tools_go_scan.setCursor(Qt.CursorShape.PointingHandCursor)
     window.btn_tools_go_scan.clicked.connect(lambda: window._navigate_to("scan"))
     window.btn_tools_go_scan.setVisible(False)
-    tools_layout.addWidget(window.btn_tools_go_scan)
+    tools_layout.addWidget(
+        window.btn_tools_go_scan, alignment=Qt.AlignmentFlag.AlignLeft
+    )
 
     # Empty Folder Finder card
     empty_card, empty_card_layout = create_card(page)
@@ -62,10 +65,11 @@ def build_tools_page(window) -> QWidget:
     empty_card_layout.addWidget(window.lbl_empty_desc)
 
     window.btn_empty_tools = QPushButton(strings.tr("btn_scan_empty"))
-    window.btn_empty_tools.setMinimumHeight(44)
     window.btn_empty_tools.setCursor(Qt.CursorShape.PointingHandCursor)
     window.btn_empty_tools.clicked.connect(window.open_empty_finder)
-    empty_card_layout.addWidget(window.btn_empty_tools)
+    empty_card_layout.addWidget(
+        window.btn_empty_tools, alignment=Qt.AlignmentFlag.AlignLeft
+    )
 
     tools_layout.addWidget(empty_card)
 
@@ -107,7 +111,7 @@ def build_tools_page(window) -> QWidget:
     q_top.addWidget(window.btn_quarantine_refresh)
     quarantine_layout.addLayout(q_top)
 
-    q_ranges = create_filter_row(quarantine_card)
+    q_ranges = FlowLayout(h_spacing=SPACING_MD, columns=4)
     window.txt_quarantine_min_size = QLineEdit()
     window.txt_quarantine_min_size.setPlaceholderText(strings.tr("ph_min_size_bytes"))
     window.txt_quarantine_min_size.textChanged.connect(
@@ -159,37 +163,45 @@ def build_tools_page(window) -> QWidget:
         QAbstractItemView.SelectionMode.ExtendedSelection
     )
     window.tbl_quarantine.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+    prepare_table(window.tbl_quarantine, "hint_quarantine_empty")
     window.tbl_quarantine.setMinimumHeight(180)
     quarantine_layout.addWidget(window.tbl_quarantine, 1)
 
-    q_btns = QHBoxLayout()
-    q_btns.setSpacing(SPACING_MD)
+    q_btns = FlowLayout(h_spacing=SPACING_MD)
     window.btn_quarantine_restore = QPushButton(strings.tr("btn_restore_selected"))
     window.btn_quarantine_restore.clicked.connect(window.restore_selected_quarantine)
     q_btns.addWidget(window.btn_quarantine_restore)
 
     window.btn_quarantine_purge = QPushButton(strings.tr("btn_purge_selected"))
     window.btn_quarantine_purge.clicked.connect(window.purge_selected_quarantine)
+    window.btn_quarantine_purge.setObjectName("btn_danger")
     q_btns.addWidget(window.btn_quarantine_purge)
-
-    q_btns.addStretch()
+    # Both act on the selection: enabled only while rows are selected.
+    window.btn_quarantine_restore.setEnabled(False)
+    window.btn_quarantine_purge.setEnabled(False)
+    window.tbl_quarantine.itemSelectionChanged.connect(
+        window.sync_quarantine_selection_actions
+    )
 
     window.btn_quarantine_prev = QPushButton(strings.tr("btn_prev"))
     window.btn_quarantine_prev.clicked.connect(
         lambda: window.change_quarantine_page(-1)
     )
-    q_btns.addWidget(window.btn_quarantine_prev)
     window.lbl_quarantine_page = QLabel("")
     window.lbl_quarantine_page.setObjectName("filter_count")
-    q_btns.addWidget(window.lbl_quarantine_page)
     window.btn_quarantine_next = QPushButton(strings.tr("btn_next"))
     window.btn_quarantine_next.clicked.connect(lambda: window.change_quarantine_page(1))
-    q_btns.addWidget(window.btn_quarantine_next)
 
     window.btn_quarantine_purge_all = QPushButton(strings.tr("btn_purge_all"))
-    window.btn_quarantine_purge_all.setObjectName("btn_danger")
     window.btn_quarantine_purge_all.clicked.connect(window.purge_all_quarantine)
     q_btns.addWidget(window.btn_quarantine_purge_all)
+    q_btns.addWidget(
+        field_group(
+            window.btn_quarantine_prev,
+            window.lbl_quarantine_page,
+            window.btn_quarantine_next,
+        )
+    )
 
     quarantine_layout.addLayout(q_btns)
     tools_layout.addWidget(quarantine_card)
@@ -285,6 +297,8 @@ def build_tools_page(window) -> QWidget:
     window.tbl_exemptions.itemSelectionChanged.connect(
         window.on_exemption_selection_changed
     )
+    prepare_table(window.tbl_exemptions, "hint_exemptions_empty")
+    window.btn_exemption_delete.setEnabled(False)
     window.tbl_exemptions.setMinimumHeight(150)
     exemption_layout.addWidget(window.tbl_exemptions, 1)
 
@@ -356,13 +370,23 @@ def build_tools_page(window) -> QWidget:
     window.tbl_ops.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
     window.tbl_ops.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
     window.tbl_ops.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+    prepare_table(window.tbl_ops, "hint_ops_empty")
+    window.btn_ops_view.setEnabled(False)
+    window.tbl_ops.itemSelectionChanged.connect(
+        lambda: window.btn_ops_view.setEnabled(bool(window.tbl_ops.selectedIndexes()))
+    )
+    window.tbl_ops.itemDoubleClicked.connect(
+        lambda _item: window.view_selected_operation()
+    )
     window.tbl_ops.setMinimumHeight(160)
     ops_layout.addWidget(window.tbl_ops, 1)
 
     window.btn_hardlink_checked = QPushButton(strings.tr("btn_hardlink_checked"))
     window.btn_hardlink_checked.setVisible(False)
     window.btn_hardlink_checked.clicked.connect(window.hardlink_consolidate_checked)
-    ops_layout.addWidget(window.btn_hardlink_checked)
+    ops_layout.addWidget(
+        window.btn_hardlink_checked, alignment=Qt.AlignmentFlag.AlignLeft
+    )
 
     tools_layout.addWidget(ops_card)
     tools_layout.addStretch()

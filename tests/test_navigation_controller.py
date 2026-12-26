@@ -68,8 +68,9 @@ def test_on_page_changed_tools_refreshes_lists_and_sets_page():
 
     assert host.page_stack.index == 2
     assert host._tools_refresh_count == 2
-    assert host.status_label.text != ""
-    assert len(host.toast_manager.info_calls) == 1
+    # Navigation must not overwrite the last status or raise a toast.
+    assert host.status_label.text == ""
+    assert host.toast_manager.info_calls == []
 
 
 def test_on_page_changed_does_not_override_status_while_scanning():

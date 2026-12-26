@@ -4,12 +4,20 @@ Sidebar Navigation Component (Fluent NavigationView styling, pure PySide6).
 Notes:
 - Sidebar styling is theme-aware (light/dark) and uses ModernTheme tokens.
 - Uses QPropertyAnimation for smooth expand/collapse transitions.
-- Active page indicated by a Fluent accent pill + selected surface fill.
+- Active page indicated by a light pill + selected surface fill + bold label.
+- Icons come from the shared SVG family (``design_system.icons``).
 - Hover/pressed fills come from the shared Fluent surface tokens
   (``src.ui.design_system.fluent``) for a reveal-like NavigationView feel.
 """
 
-from PySide6.QtCore import Property, QEasingCurve, QPropertyAnimation, Qt, Signal
+from PySide6.QtCore import (
+    Property,
+    QEasingCurve,
+    QPropertyAnimation,
+    QSize,
+    Qt,
+    Signal,
+)
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -22,6 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from src.ui.design_system import fluent
+from src.ui.design_system.icons import icon_pixmap, themed_icon
 from src.ui.theme import ModernTheme
 from src.utils.i18n import strings
 
@@ -29,24 +38,26 @@ from src.utils.i18n import strings
 class SidebarButton(QPushButton):
     """Custom sidebar button with icon and label — styled explicitly"""
 
-    _accent_pill = "#0F6CBD"
+    _accent_pill = "#ffffff"
+    _icon_color = "#ffffff"
+    ICON_SIZE = 20
 
     def __init__(self, icon: str, label: str, name: str, parent=None):
         super().__init__(parent)
-        self.icon_text = icon
+        self.icon_name = icon
         self.label_text = label
         self.setObjectName(name)
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip(label)
+        self.setAccessibleName(label)
 
         # Fixed-width icon cell + left-aligned text label so every row shares
-        # the exact same label start column (icon glyph widths vary, and
-        # space-padded button text can never align them).
+        # the same label start column.
         self._inner = QHBoxLayout(self)
         self._inner.setSpacing(8)
-        self._icon_label = QLabel(icon, self)
-        self._icon_label.setFixedWidth(20)
+        self._icon_label = QLabel(self)
+        self._icon_label.setFixedWidth(self.ICON_SIZE)
         self._icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._text_label = QLabel(label, self)
         self._text_label.setAlignment(
@@ -86,8 +97,20 @@ class SidebarButton(QPushButton):
         self._accent_pill = color
         self.update()
 
+    def set_icon_color(self, color: str):
+        """Tint the SVG icon for the current theme mode."""
+        self._icon_color = color
+        self._icon_label.setPixmap(
+            icon_pixmap(
+                self.icon_name,
+                color,
+                self.ICON_SIZE,
+                max(2.0, self.devicePixelRatioF()),
+            )
+        )
+
     def paintEvent(self, event):
-        """Paint the Fluent accent indicator pill on the left edge."""
+        """Paint the selection indicator pill on the left edge."""
         super().paintEvent(event)
         if self.isChecked():
             painter = QPainter(self)
@@ -111,14 +134,14 @@ class Sidebar(QFrame):
     COLLAPSED_WIDTH = 56
 
     NAV_ITEMS = [
-        ("⊙", "nav_scan", "scan"),
-        ("≡", "nav_results", "results"),
-        ("⚒", "nav_tools", "tools"),
-        ("▣", "nav_insights", "insights"),
+        ("scan", "nav_scan", "scan"),
+        ("results", "nav_results", "results"),
+        ("tools", "nav_tools", "tools"),
+        ("insights", "nav_insights", "insights"),
     ]
 
     BOTTOM_ITEMS = [
-        ("⚙", "nav_settings", "settings"),
+        ("settings", "nav_settings", "settings"),
     ]
 
     def __init__(self, parent=None):
@@ -127,6 +150,7 @@ class Sidebar(QFrame):
         self._expanded = True
         self.setFixedWidth(self.EXPANDED_WIDTH)
         self.current_page = "scan"
+        self._icon_color = "#ffffff"
 
         # Animation for smooth expand/collapse
         self._anim = QPropertyAnimation(self, b"fixedWidth")
@@ -153,7 +177,9 @@ class Sidebar(QFrame):
         # Toggle button at top
         self.btn_toggle = QPushButton(self._get_toggle_text())
         self.btn_toggle.setObjectName("sidebar_toggle")
-        self.btn_toggle.setMinimumHeight(28)
+        self.btn_toggle.setMinimumHeight(32)
+        self.btn_toggle.setIconSize(QSize(14, 14))
+        self.btn_toggle.setAccessibleName(strings.tr("sidebar_toggle_tooltip"))
         self.btn_toggle.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_toggle.setToolTip(strings.tr("sidebar_toggle_tooltip"))
         self.btn_toggle.clicked.connect(self.toggle_expand)
@@ -193,36 +219,35 @@ class Sidebar(QFrame):
     def apply_theme(self, mode: str = "light"):
         """Fluent NavigationView styling for the sidebar and its buttons."""
         c = ModernTheme.get_palette(mode)
-        bg0 = c["primary"]
-        bg1 = c["primary_hover"]
         surface = fluent.surface_for(mode)
-        accent = fluent.accent_for(mode)["rest"]
+        self._icon_color = c["sidebar_fg"]
         for btn in self.buttons.values():
-            btn.set_accent_pill(accent)
+            btn.set_accent_pill("#ffffff")
+            btn.set_icon_color("#ffffff")
+        self._sync_toggle()
 
         self.setStyleSheet(
             f"""
             QFrame#sidebar {{
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 {bg0}, stop:1 {bg1});
+                background-color: {c["sidebar_bg"]};
                 border: none;
             }}
 
             QPushButton[sidebar_btn="true"] {{
                 background: {surface["nav_rest"]};
-                border: 1px solid transparent;
-                border-radius: 6px;
+                border: 2px solid transparent;
+                border-radius: {ModernTheme.RADIUS_MD};
+                min-height: 38px;
                 padding: 0px;
             }}
             QPushButton[sidebar_btn="true"] QLabel {{
                 background: transparent;
                 border: none;
-                color: rgba(255, 255, 255, 0.8);
+                color: {c["sidebar_fg"]};
                 font-size: {ModernTheme.FONT_SIZE_MD};
             }}
             QPushButton[sidebar_btn="true"]:hover {{
                 background: {surface["nav_hover"]};
-                border-color: {surface["stroke"]};
             }}
             QPushButton[sidebar_btn="true"]:hover QLabel {{
                 color: #ffffff;
@@ -232,26 +257,41 @@ class Sidebar(QFrame):
             }}
             QPushButton[sidebar_btn="true"]:checked {{
                 background: {surface["nav_selected"]};
-                border-color: {surface["stroke"]};
             }}
             QPushButton[sidebar_btn="true"]:checked QLabel {{
                 color: #ffffff;
                 font-weight: 600;
             }}
+            QPushButton[sidebar_btn="true"]:focus,
+            QPushButton#sidebar_toggle:focus {{
+                border: 2px solid #ffffff;
+            }}
 
             QPushButton#sidebar_toggle {{
-                background: {surface["nav_hover"]};
-                border: 1px solid transparent;
-                border-radius: 6px;
-                color: rgba(255, 255, 255, 0.85);
-                padding: 4px 8px;
-                font-size: {ModernTheme.FONT_SIZE_XS};
+                background: transparent;
+                border: 2px solid transparent;
+                border-radius: {ModernTheme.RADIUS_SM};
+                color: {c["sidebar_fg"]};
+                min-height: 20px;
+                padding: 2px 8px;
+                font-size: {ModernTheme.FONT_SIZE_SM};
             }}
             QPushButton#sidebar_toggle:hover {{
-                background: {surface["nav_selected"]};
-                border-color: {surface["stroke"]};
+                background: {surface["nav_hover"]};
+                color: #ffffff;
             }}
             """
+        )
+
+    def _sync_toggle(self):
+        """Label + chevron of the collapse button (icon only when collapsed)."""
+        self.btn_toggle.setText(self._get_toggle_text())
+        self.btn_toggle.setIcon(
+            themed_icon(
+                "chevron-left" if self._expanded else "chevron-right",
+                self._icon_color,
+                14,
+            )
         )
 
     def toggle_expand(self):
@@ -264,7 +304,7 @@ class Sidebar(QFrame):
         self._anim.setEndValue(target_width)
         self._anim.start()
 
-        self.btn_toggle.setText(self._get_toggle_text())
+        self._sync_toggle()
 
         for btn in self.buttons.values():
             btn.set_expanded(self._expanded)
@@ -281,18 +321,15 @@ class Sidebar(QFrame):
 
     def retranslate(self):
         self.btn_toggle.setToolTip(strings.tr("sidebar_toggle_tooltip"))
-        self.btn_toggle.setText(self._get_toggle_text())
+        self._sync_toggle()
         for _icon, i18n_key, name in self.NAV_ITEMS + self.BOTTOM_ITEMS:
             if name in self.buttons:
                 label = strings.tr(i18n_key)
                 btn = self.buttons[name]
                 btn.label_text = label
                 btn.setToolTip(label)
+                btn.setAccessibleName(label)
                 btn._update_display()
 
     def _get_toggle_text(self):
-        return (
-            strings.tr("sidebar_collapse")
-            if self._expanded
-            else strings.tr("sidebar_expand")
-        )
+        return strings.tr("sidebar_collapse") if self._expanded else ""

@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from src.core.preset_manager import PresetManager
+from src.ui.theme.dialogs import apply_dialog_theme
 from src.utils.i18n import strings
 
 
@@ -34,12 +35,7 @@ class PresetDialog(QDialog):
         self.setWindowTitle(strings.tr("dlg_preset_title"))
         self.setMinimumSize(450, 400)
 
-        # Apply parent theme
-        if parent and hasattr(parent, "settings"):
-            from src.ui.theme import ModernTheme
-
-            theme = parent.settings.value("app/theme", "light")
-            self.setStyleSheet(ModernTheme.get_stylesheet(theme))
+        self._theme_mode = apply_dialog_theme(self, parent)
 
         self.init_ui()
         self.refresh_list()

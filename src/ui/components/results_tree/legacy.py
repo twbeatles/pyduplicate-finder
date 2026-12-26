@@ -9,6 +9,7 @@ from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHeaderView,
+    QStyledItemDelegate,
     QTreeWidget,
     QTreeWidgetItem,
     QTreeWidgetItemIterator,
@@ -21,6 +22,7 @@ from src.core.result_groups import (
     GROUP_TYPE_SIMILAR_IMAGE,
     classify_result_group,
 )
+from src.ui.display_labels import display_code
 from src.ui.theme import ModernTheme
 from src.utils.i18n import strings
 
@@ -33,63 +35,24 @@ _ROLE_LOWER_PATH = _ROLE_BASE + 4
 _ROLE_MTIME = _ROLE_BASE + 5
 _ROLE_GROUP_ID = _ROLE_BASE + 6
 _ROLE_DELTA = _ROLE_BASE + 7
+_ROLE_GROUP_DETAILS = _ROLE_BASE + 8
 
 # Kept on column=1 with Qt.ItemDataRole.UserRole for backward compatibility with main_window.
 _ROLE_SIZE_BYTES = _ROLE_BASE
 
 
+class _GroupElideDelegate(QStyledItemDelegate):
+    """Cut group rows at the end (name and count first), paths in the middle."""
+
+    def initStyleOption(self, option, index):  # noqa: N802
+        super().initStyleOption(option, index)
+        if not index.parent().isValid():
+            option.textElideMode = Qt.TextElideMode.ElideRight
+
+
 class ResultsTreeWidget(QTreeWidget):
     files_checked = Signal(list)  # backward-compatible full list
     files_checked_delta = Signal(list, list, int)  # added, removed, selected_count
-
-    EXTENSION_ICONS = {
-        # Images
-        "jpg": "[IMG]",
-        "jpeg": "[IMG]",
-        "png": "[IMG]",
-        "gif": "[IMG]",
-        "bmp": "[IMG]",
-        "webp": "[IMG]",
-        "svg": "[IMG]",
-        "ico": "[IMG]",
-        # Videos
-        "mp4": "[VID]",
-        "mkv": "[VID]",
-        "avi": "[VID]",
-        "mov": "[VID]",
-        "wmv": "[VID]",
-        "flv": "[VID]",
-        "webm": "[VID]",
-        # Audio
-        "mp3": "[AUD]",
-        "wav": "[AUD]",
-        "flac": "[AUD]",
-        "aac": "[AUD]",
-        "ogg": "[AUD]",
-        "wma": "[AUD]",
-        "m4a": "[AUD]",
-        # Documents
-        "pdf": "[DOC]",
-        "doc": "[DOC]",
-        "docx": "[DOC]",
-        "xls": "[DOC]",
-        "xlsx": "[DOC]",
-        "ppt": "[DOC]",
-        "pptx": "[DOC]",
-        "txt": "[TXT]",
-        # Archives
-        "zip": "[ARC]",
-        "rar": "[ARC]",
-        "7z": "[ARC]",
-        "tar": "[ARC]",
-        "gz": "[ARC]",
-        # Code
-        "py": "[PY]",
-        "js": "[JS]",
-        "html": "[HTML]",
-        "css": "[CSS]",
-        "json": "[JSON]",
-    }
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -122,6 +85,7 @@ class ResultsTreeWidget(QTreeWidget):
         self.setAnimated(True)
         self.setUniformRowHeights(True)
         self.setTextElideMode(Qt.TextElideMode.ElideMiddle)
+        self.setItemDelegateForColumn(0, _GroupElideDelegate(self))
 
         self._populate_timer = QTimer(self)
         self._populate_timer.timeout.connect(self._process_batch)
@@ -145,10 +109,6 @@ class ResultsTreeWidget(QTreeWidget):
 
         self.itemChanged.connect(self._on_item_changed)
 
-    def _get_file_icon(self, filepath: str) -> str:
-        ext = os.path.splitext(filepath)[1].lower().lstrip(".")
-        return self.EXTENSION_ICONS.get(ext, "[FILE]")
-
     def set_theme_mode(self, mode: str) -> None:
         self.current_theme_mode = mode
         colors = ModernTheme.get_palette(mode)
@@ -162,6 +122,13 @@ class ResultsTreeWidget(QTreeWidget):
             for col in range(4):
                 item.setBackground(col, QBrush(bg_color))
                 item.setForeground(col, QBrush(fg_color))
+            for j in range(item.childCount()):
+                child = item.child(j)
+                if child is not None and not child.data(0, _ROLE_EXISTS):
+                    for col in range(4):
+                        child.setForeground(
+                            col, QBrush(QColor(colors["text_tertiary"]))
+                        )
 
     def populate(
         self,
@@ -235,17 +202,19 @@ class ResultsTreeWidget(QTreeWidget):
         base = str(base)
 
         suffix_parts = []
-        if keep_name:
-            suffix_parts.append(strings.tr("label_keep").format(name=keep_name))
         if checked > 0 and reclaim > 0:
             suffix_parts.append(
                 strings.tr("label_reclaim").format(size=self._format_reclaim(reclaim))
             )
         if missing > 0:
             suffix_parts.append(strings.tr("badge_missing_count").format(count=missing))
+        if keep_name:
+            suffix_parts.append(strings.tr("label_keep").format(name=keep_name))
 
-        suffix = "" if not suffix_parts else "  |  " + "  |  ".join(suffix_parts)
-        group_item.setText(0, base + suffix)
+        text = " · ".join([base, *suffix_parts])
+        group_item.setText(0, text)
+        details = str(group_item.data(0, _ROLE_GROUP_DETAILS) or "")
+        group_item.setToolTip(0, f"{text}\n{details}" if details else text)
 
     def _process_batch(self):
         if self._result_iterator is None:
@@ -337,15 +306,6 @@ class ResultsTreeWidget(QTreeWidget):
                 if is_name_only
                 else strings.tr("term_duplicate_group")
             )
-        label_files = strings.tr("term_files")
-
-        if is_name_only or is_similar:
-            hash_disp = hash_str
-            suffix = ""
-        else:
-            hash_disp = hash_str[:8] if len(hash_str) >= 8 else hash_str
-            suffix = "..."
-
         badges = []
         if is_name_only:
             badges.append(strings.tr("badge_name_only"))
@@ -365,8 +325,17 @@ class ResultsTreeWidget(QTreeWidget):
             badges.append(strings.tr("badge_risk_medium"))
         else:
             badges.append(strings.tr("badge_risk_low"))
-        badge_text = f" [{', '.join(badges)}]" if badges else ""
+        # Risk decides what to do with a group, so it comes before the type.
+        badges.insert(0, badges.pop())
 
+        # Lead with something recognisable: the shared file name, or the
+        # similarity-group number. Type and hash stay in the tooltip.
+        if is_similar:
+            title = hash_str
+        else:
+            title = os.path.basename(str(paths[0])) if paths else label_group
+            title = title or label_group
+        group_item.setData(0, _ROLE_GROUP_DETAILS, f"{label_group}: {hash_str}")
         if is_folder_dup:
             bytes_total = 0
             folder_file_count = 0
@@ -375,21 +344,17 @@ class ResultsTreeWidget(QTreeWidget):
                     bytes_total = int(key[2] or 0)
                 if len(key) > 3 and isinstance(key[3], int):
                     folder_file_count = int(key[3] or 0)
-            size_tag = self._format_size(bytes_total) if bytes_total > 0 else "N/A"
-            count_tag = (
-                f"{folder_file_count} {label_files}"
-                if folder_file_count > 0
-                else f"{len(paths)} {label_files}"
-            )
-            group_item.setText(
-                0,
-                f"[GROUP] {label_group} ({len(paths)} dirs / {count_tag} / {size_tag}){badge_text}",
-            )
+            if bytes_total > 0:
+                size_str = self._format_size(bytes_total)
+            count_text = strings.tr("label_group_folders").format(count=len(paths))
+            if folder_file_count > 0:
+                files_text = strings.tr("label_group_files").format(
+                    count=folder_file_count
+                )
+                count_text = f"{count_text} ({files_text})"
         else:
-            group_item.setText(
-                0,
-                f"[GROUP] {label_group} ({len(paths)} {label_files}) / {hash_disp}{suffix}{badge_text}",
-            )
+            count_text = strings.tr("label_group_files").format(count=len(paths))
+        group_item.setText(0, " · ".join([title, count_text, *badges]))
         group_item.setText(1, size_str)
         group_item.setData(0, _ROLE_GROUP_BASE_LABEL, group_item.text(0))
 
@@ -417,7 +382,6 @@ class ResultsTreeWidget(QTreeWidget):
 
         for idx, p in enumerate(paths):
             child = QTreeWidgetItem(group_item)
-            icon = self._get_file_icon(p)
 
             if p in self._existence_map:
                 exists = bool(self._existence_map.get(p))
@@ -428,8 +392,8 @@ class ResultsTreeWidget(QTreeWidget):
 
             missing_badge = f" [{strings.tr('badge_missing')}]" if not exists else ""
             delta = str(self._baseline_delta_map.get(str(p)) or "")
-            delta_badge = f" [{delta.upper()}]" if delta else ""
-            child.setText(0, f"  {icon} {p}{missing_badge}{delta_badge}")
+            delta_badge = f" [{display_code(delta)}]" if delta else ""
+            child.setText(0, f"{p}{missing_badge}{delta_badge}")
             child.setToolTip(0, p)
 
             file_size = sizes[idx] if idx < len(sizes) else None
@@ -458,7 +422,7 @@ class ResultsTreeWidget(QTreeWidget):
             if not exists:
                 state["missing"] += 1
                 for col in range(4):
-                    child.setForeground(col, QBrush(QColor("#999999")))
+                    child.setForeground(col, QBrush(QColor(colors["text_tertiary"])))
 
             child.setFlags(child.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             child.setData(0, _ROLE_PATH, p)
@@ -539,6 +503,17 @@ class ResultsTreeWidget(QTreeWidget):
                 return f"{size:.1f} {unit}"
             size /= 1024
         return f"{size:.1f} TB"
+
+    def resizeEvent(self, event):
+        """Give the path column room by dropping secondary columns."""
+        super().resizeEvent(event)
+        width = self.viewport().width()
+        self.setColumnHidden(3, width < 620)
+        self.setColumnHidden(2, width < 480)
+
+    def group_label(self, group_item) -> str:
+        """Group title without the selection summary."""
+        return str(group_item.data(0, _ROLE_GROUP_BASE_LABEL) or group_item.text(0))
 
     def _on_item_changed(self, item, column):
         if self._suppress_item_changed:
@@ -645,9 +620,13 @@ class ResultsTreeWidget(QTreeWidget):
                     st["unchecked_paths"].add(path)
 
             states[gid] = st
-            self._update_group_summary(group)
 
+        # Summaries read ``_group_states``: publish the new counts first.
         self._group_states = states
+        for i in range(root.childCount()):
+            group = root.child(i)
+            if group is not None:
+                self._update_group_summary(group)
 
     def _update_group_state_on_item_toggle(
         self, group_item: QTreeWidgetItem, item: QTreeWidgetItem

@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from src.ui.theme.dialogs import apply_dialog_theme
 from src.utils.i18n import strings
 
 
@@ -74,12 +75,7 @@ class ExcludePatternsDialog(QDialog):
         self.setWindowTitle(self._title or strings.tr("dlg_exclude_title"))
         self.setMinimumSize(500, 450)
 
-        # Apply parent theme
-        if parent and hasattr(parent, "settings"):
-            from src.ui.theme import ModernTheme
-
-            theme = parent.settings.value("app/theme", "light")
-            self.setStyleSheet(ModernTheme.get_stylesheet(theme))
+        self._theme_mode = apply_dialog_theme(self, parent)
 
         self.init_ui()
         self.refresh_list()
@@ -119,8 +115,7 @@ class ExcludePatternsDialog(QDialog):
         self.txt_pattern.returnPressed.connect(self.add_pattern)
         input_layout.addWidget(self.txt_pattern, 1)
 
-        self.btn_add = QPushButton("+")
-        self.btn_add.setFixedWidth(40)
+        self.btn_add = QPushButton(strings.tr("btn_add"))
         self.btn_add.clicked.connect(self.add_pattern)
         input_layout.addWidget(self.btn_add)
 
@@ -163,6 +158,7 @@ class ExcludePatternsDialog(QDialog):
         btn_layout.addWidget(self.btn_cancel)
 
         self.btn_ok = QPushButton(strings.tr("btn_ok"))
+        self.btn_ok.setObjectName("btn_primary")
         self.btn_ok.clicked.connect(self.accept)
         btn_layout.addWidget(self.btn_ok)
 

@@ -4,7 +4,6 @@ import logging
 from typing import Any, cast
 
 from src.ui.main_window_parts.typing_contract import NavigationHost
-from src.utils.i18n import strings
 
 logger = logging.getLogger(__name__)
 
@@ -46,15 +45,8 @@ class NavigationController:
                 except Exception:
                     pass
 
-            label = strings.tr(self.PAGE_LABEL_KEYS.get(page_name, ""))
-            is_scanning = bool(
-                getattr(h, "btn_stop_scan", None) and h.btn_stop_scan.isEnabled()
-            )
-            if label and not is_scanning:
-                h.status_label.setText(label)
-
-            if hasattr(h, "toast_manager") and h.toast_manager and label:
-                h.toast_manager.info(label, duration=2000)
+            # The sidebar and page title already say where we are; the status
+            # line keeps the last scan/operation message.
         except Exception:
             logger.exception("Navigation error: %s", page_name)
 

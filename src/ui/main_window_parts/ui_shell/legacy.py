@@ -24,6 +24,8 @@ from PySide6.QtWidgets import (
 )
 
 from src.ui.components.sidebar import Sidebar
+from src.ui.design_system.components.data_table import EmptyTableHint
+from src.ui.design_system.icons import themed_icon
 from src.ui.empty_folder_dialog import EmptyFolderDialog
 from src.ui.main_window_parts.typing_contract import DuplicateFinderTypingContract
 from src.ui.pages.insights_page import build_insights_page
@@ -31,6 +33,11 @@ from src.ui.pages.results_page import build_results_page
 from src.ui.pages.scan_page import build_scan_page
 from src.ui.pages.settings_page import build_settings_page
 from src.ui.pages.tools_page import build_tools_page
+from src.ui.shell.view_state import (
+    needed_horizontal_width,
+    orientation_for_width,
+    vertical_split_sizes,
+)
 from src.ui.theme import ModernTheme
 from src.utils.i18n import strings
 
@@ -124,6 +131,7 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         scan_scroll = QScrollArea()
         scan_scroll.setWidgetResizable(True)
         scan_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scan_scroll.setObjectName("page_scroll")
         scan_scroll.setWidget(self.scan_page)
         self.page_stack.addWidget(scan_scroll)
 
@@ -134,6 +142,7 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         tools_scroll = QScrollArea()
         tools_scroll.setWidgetResizable(True)
         tools_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        tools_scroll.setObjectName("page_scroll")
         tools_scroll.setWidget(self.tools_page)
         self.page_stack.addWidget(tools_scroll)
 
@@ -141,6 +150,7 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         insights_scroll = QScrollArea()
         insights_scroll.setWidgetResizable(True)
         insights_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        insights_scroll.setObjectName("page_scroll")
         insights_scroll.setWidget(self.insights_page)
         self.page_stack.addWidget(insights_scroll)
 
@@ -148,6 +158,7 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         settings_scroll = QScrollArea()
         settings_scroll.setWidgetResizable(True)
         settings_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        settings_scroll.setObjectName("page_scroll")
         settings_scroll.setWidget(self.settings_page)
         self.page_stack.addWidget(settings_scroll)
 
@@ -174,6 +185,12 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
 
         self.status_label = QLabel(strings.tr("status_ready"))
         self.status_label.setObjectName("status_label")
+        # Long paths or errors must not force the window wider.
+        self.status_label.setSizePolicy(
+            QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred
+        )
+        self.progress_bar.setMaximumWidth(320)
+        self.progress_bar.setVisible(False)
 
         status_container.addWidget(self.progress_bar)
         status_container.addWidget(self.status_label, 1)
@@ -190,11 +207,14 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         self.btn_remove_folder.setToolTip(strings.tr("btn_remove_folder"))
 
         # Labels
+        if hasattr(self, "lbl_search_locations"):
+            self.lbl_search_locations.setText(strings.tr("grp_search_loc"))
+            self._refresh_folder_table()
         if hasattr(self, "lbl_ext"):
             self.lbl_ext.setText(strings.tr("lbl_ext"))
         if hasattr(self, "tbl_folders"):
             self.tbl_folders.setHorizontalHeaderLabels(
-                [strings.tr("col_path"), strings.tr("col_role")]
+                [strings.tr("col_folder"), strings.tr("col_role")]
             )
         if hasattr(self, "lbl_min_size"):
             self.lbl_min_size.setText(strings.tr("lbl_min_size"))
@@ -310,7 +330,7 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         self.btn_start_scan.setText(strings.tr("btn_start_scan"))
         self.btn_stop_scan.setText(strings.tr("scan_stop"))
         if hasattr(self, "btn_go_results"):
-            self.btn_go_results.setText(strings.tr("nav_results"))
+            self.btn_go_results.setText(strings.tr("btn_view_results"))
 
         # New Feature: Filter Placeholder
         if hasattr(self, "txt_result_filter"):
@@ -369,15 +389,33 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         if hasattr(self, "lbl_settings_hint"):
             self.lbl_settings_hint.setText(strings.tr("msg_settings_page_hint"))
         if hasattr(self, "lbl_theme_title"):
-            self.lbl_theme_title.setText(strings.tr("action_theme"))
+            self.lbl_theme_title.setText(strings.tr("settings_theme_label"))
         if hasattr(self, "btn_theme_settings"):
             self.btn_theme_settings.setText(strings.tr("action_theme"))
+        if hasattr(self, "lbl_appearance_title"):
+            self.lbl_appearance_title.setText(strings.tr("settings_appearance_title"))
+            self.lbl_density.setText(strings.tr("settings_density_label"))
+            self.lbl_density_tip.setText(strings.tr("tip_density"))
+            self.density_switch.retranslate()
+            self.chk_follow_system_theme.setText(strings.tr("settings_follow_system"))
+        if hasattr(self, "cmb_language"):
+            self.lbl_language.setText(strings.tr("settings_language_label"))
+            self.cmb_language.setItemText(0, strings.tr("lang_ko"))
+            self.cmb_language.setItemText(1, strings.tr("lang_en"))
+            idx = self.cmb_language.findData(strings.current_lang)
+            self.cmb_language.blockSignals(True)
+            self.cmb_language.setCurrentIndex(max(0, idx))
+            self.cmb_language.blockSignals(False)
+        if hasattr(self, "lbl_shortcuts_presets_title"):
+            self.lbl_shortcuts_presets_title.setText(
+                strings.tr("settings_shortcuts_presets_title")
+            )
         if hasattr(self, "lbl_shortcut_title"):
-            self.lbl_shortcut_title.setText(strings.tr("action_shortcut_settings"))
+            self.lbl_shortcut_title.setText(strings.tr("settings_shortcuts_label"))
         if hasattr(self, "btn_shortcuts_settings"):
             self.btn_shortcuts_settings.setText(strings.tr("action_shortcut_settings"))
         if hasattr(self, "lbl_preset_title"):
-            self.lbl_preset_title.setText(strings.tr("action_preset"))
+            self.lbl_preset_title.setText(strings.tr("settings_presets_label"))
         if hasattr(self, "btn_preset_settings"):
             self.btn_preset_settings.setText(strings.tr("btn_manage_presets"))
         if hasattr(self, "lbl_cache_title"):
@@ -504,6 +542,29 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         if hasattr(self, "btn_hardlink_checked"):
             self.btn_hardlink_checked.setText(strings.tr("btn_hardlink_checked"))
 
+        for combo_name, keys in (
+            (
+                "cmb_quarantine_status",
+                (
+                    "opt_status_quarantined",
+                    "opt_status_all",
+                    "opt_status_restored",
+                    "opt_status_purged",
+                ),
+            ),
+            (
+                "cmb_exemption_kind",
+                ("ex_kind_exact_path", "ex_kind_path_glob", "ex_kind_content_hash"),
+            ),
+            ("cmb_exemption_action", ("ex_action_safelist", "ex_action_ignore")),
+        ):
+            combo = getattr(self, combo_name, None)
+            if combo is not None:
+                for index, key in enumerate(keys):
+                    combo.setItemText(index, strings.tr(key))
+        for hint in self.findChildren(EmptyTableHint):
+            hint.retranslate()
+
         # Settings: Quarantine / Hardlink
         if hasattr(self, "lbl_quarantine_settings_title"):
             self.lbl_quarantine_settings_title.setText(
@@ -577,8 +638,8 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
                 [
                     strings.tr("col_job_name"),
                     strings.tr("col_status"),
-                    strings.tr("settings_schedule_frequency"),
-                    strings.tr("settings_schedule_time"),
+                    strings.tr("settings_schedule_frequency").rstrip(":"),
+                    strings.tr("settings_schedule_time").rstrip(":"),
                     strings.tr("col_next_run"),
                 ]
             )
@@ -657,8 +718,8 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
             if idx >= 0:
                 self.cmb_schedule_weekday.setCurrentIndex(idx)
         self._update_results_summary()
-        if hasattr(self, "lbl_filter_count"):
-            self.lbl_filter_count.setText("")
+        if hasattr(self, "lbl_filter_count") and self.lbl_filter_count.isVisible():
+            self.filter_results_tree(self.txt_result_filter.text())
 
         if (
             not self.lbl_image_preview.isVisible()
@@ -686,9 +747,15 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
             self.btn_save_plan.setText(strings.tr("btn_save_operation_plan"))
         if hasattr(self, "btn_load_plan"):
             self.btn_load_plan.setText(strings.tr("btn_load_operation_plan"))
-        self.btn_delete.setText(strings.tr("btn_delete_selected"))
+        if hasattr(self, "btn_results_more"):
+            self.btn_results_more.setText(strings.tr("btn_more"))
+            self.action_menu_export.setText(strings.tr("btn_export"))
+            self.btn_select_rules.setText(strings.tr("btn_auto_select_rules"))
+        self._update_action_buttons_state()
 
-        if self.status_label.text() in ["Ready", strings.tr("status_ready")]:
+        # The label may still hold the text of the language being left.
+        ready_texts = {c["status_ready"] for c in strings.translations.values()}
+        if self.status_label.text() in ready_texts:
             self.status_label.setText(strings.tr("status_ready"))
 
         # Toolbar Actions
@@ -792,7 +859,8 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
             Qt.ShortcutContext.WidgetWithChildrenShortcut
         )
         self.action_delete_selected.triggered.connect(self.delete_selected_files)
-        self.addAction(self.action_delete_selected)
+        # Results page only: Delete pressed elsewhere must never start a delete.
+        self.results_page.addAction(self.action_delete_selected)
 
         self.action_smart_select = QAction(strings.tr("action_smart_select"), self)
         self.action_smart_select.setShortcut(QKeySequence("Ctrl+Shift+A"))
@@ -840,7 +908,8 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
 
         self.action_empty_finder = QAction(strings.tr("action_empty_finder"), self)
         self.action_empty_finder.triggered.connect(self.open_empty_finder)
-        toolbar.addAction(self.action_empty_finder)
+        # On the Tools page; kept on the window so its shortcut keeps working.
+        self.addAction(self.action_empty_finder)
 
         self.action_theme = QAction(strings.tr("action_theme"), self)
         self.action_theme.setCheckable(True)
@@ -866,14 +935,13 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         self.btn_preset.setMenu(self.menu_preset)
         toolbar.addWidget(self.btn_preset)
 
-        # Shortcut settings
+        # Shortcut settings and language live on the Settings page. The actions
+        # stay on the window for shortcuts and existing callers.
         self.action_shortcut_settings = QAction(
             strings.tr("action_shortcut_settings"), self
         )
         self.action_shortcut_settings.triggered.connect(self.open_shortcut_settings)
-        toolbar.addAction(self.action_shortcut_settings)
-
-        toolbar.addSeparator()
+        self.addAction(self.action_shortcut_settings)
 
         # Language Button with Menu
         self.btn_lang = QToolButton(self)
@@ -891,7 +959,7 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         self.menu_lang.addAction(self.action_lang_en)
 
         self.btn_lang.setMenu(self.menu_lang)
-        toolbar.addWidget(self.btn_lang)
+        self.btn_lang.setVisible(False)
 
     def change_language(self: Any, lang_code):
         strings.set_language(lang_code)
@@ -928,6 +996,9 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         if hasattr(self, "scan_notice_bar") and self.scan_notice_bar is not None:
             with suppress(Exception):
                 self.scan_notice_bar.apply_mode(theme_name)
+
+        if hasattr(self, "btn_filter_toggle"):
+            self._sync_filter_toggle_icon()
 
         # Action state update
         if hasattr(self, "action_theme"):
@@ -1015,8 +1086,48 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
     def _toggle_filter_panel(self: Any, checked):
         """Toggle visibility of the filter panel with animation"""
         self.filter_container.setVisible(checked)
-        arrow = "▲" if checked else "▼"
-        self.btn_filter_toggle.setText(strings.tr("lbl_filter_options") + " " + arrow)
+        self.btn_filter_toggle.setText(strings.tr("lbl_filter_options"))
+        self._sync_filter_toggle_icon()
+
+    def _sync_filter_toggle_icon(self: Any):
+        mode = "light"
+        if hasattr(self, "settings"):
+            mode = str(self.settings.value("app/theme", "light") or "light")
+        name = "chevron-up" if self.btn_filter_toggle.isChecked() else "chevron-down"
+        color = ModernTheme.get_palette(mode)["text_secondary"]
+        self.btn_filter_toggle.setIcon(themed_icon(name, color, 16))
+
+    def _update_results_orientation(self: Any):
+        """Stack list and preview when they no longer fit side by side."""
+        splitter = getattr(self, "splitter", None)
+        stack = getattr(self, "page_stack", None)
+        if splitter is None or stack is None or stack.width() <= 0:
+            return
+        horizontal = (
+            orientation_for_width(stack.width(), needed_horizontal_width())
+            == "horizontal"
+        )
+        want = Qt.Orientation.Horizontal if horizontal else Qt.Orientation.Vertical
+        # Stacked in a short window the list would show no rows at all: give it
+        # the whole height and leave the preview collapsed behind the handle.
+        short = not horizontal and stack.height() < 560
+        layout_mode = (horizontal, short)
+        previous = getattr(self, "_results_layout_mode", (True, False))
+        if previous != layout_mode or splitter.orientation() != want:
+            self._results_layout_mode = layout_mode
+            splitter.setOrientation(want)
+            if horizontal:
+                splitter.setSizes([stack.width() * 2 // 3, stack.width() // 3])
+            elif short:
+                splitter.setSizes([max(1, splitter.height()), 0])
+            else:
+                splitter.setSizes(vertical_split_sizes(splitter.height(), 0.65))
+            splitter.handle(1).setToolTip(
+                strings.tr("tip_preview_handle") if short else ""
+            )
+        # Narrow window: export stays reachable in the "More" menu.
+        self.btn_export.setVisible(horizontal)
+        self.lbl_action_meta.setVisible(horizontal)
 
     def _sync_filter_states(self: Any, *_):
         name_only = self.chk_name_only.isChecked()
@@ -1050,6 +1161,7 @@ class MainWindowUiShellMixin(DuplicateFinderTypingContract):
         self.spin_similarity.setEnabled(
             self.chk_similar_image.isChecked() and not name_only
         )
+        self.lbl_similarity.setEnabled(self.spin_similarity.isEnabled())
         if hasattr(self, "spin_document_similarity") and hasattr(
             self, "chk_similar_document"
         ):

@@ -32,7 +32,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from src.ui.controllers.navigation_controller import NavigationController
 from src.ui.design_system.tokens import BRAND_PRIMARY
 from src.ui.main_window import DuplicateFinderApp
 from src.ui.main_window_parts.results_flow import MainWindowResultsFlowMixin
@@ -248,6 +247,7 @@ class FluentDuplicateFinderApp(
         self.progress_bar.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
         )
+        self.progress_bar.setVisible(False)
         self.status_label = QLabel(strings.tr("status_ready"))
         self.status_label.setObjectName("status_label")
         strip_layout.addWidget(self.progress_bar)
@@ -278,6 +278,11 @@ class FluentDuplicateFinderApp(
 
     def apply_theme(self: Any, theme_name: str) -> None:
         mode = "dark" if str(theme_name).lower() == "dark" else "light"
+        # Plain Qt widgets take their colours from the palette, which otherwise
+        # keeps following the OS and mixes dark pages into a light shell.
+        QGuiApplication.styleHints().setColorScheme(
+            Qt.ColorScheme.Dark if mode == "dark" else Qt.ColorScheme.Light
+        )
         setTheme(Theme.DARK if mode == "dark" else Theme.LIGHT)
         setThemeColor(BRAND_PRIMARY)
         self.settings.setValue("app/theme", mode)
@@ -310,13 +315,19 @@ class FluentDuplicateFinderApp(
         inner.setContentsMargins(0, 0, 0, 0)
         inner.setSpacing(0)
         if root is not None:
+            # 상단 여백은 제목 표시줄 자리다: 버리면 메뉴와 제목이 겹친다.
+            inner.setContentsMargins(root.contentsMargins())
             while root.count():
+                # 원래 stretch를 유지해야 남는 폭이 본문으로 간다.
+                stretch = root.stretch(0) if isinstance(root, QHBoxLayout) else 0
                 item = root.takeAt(0)
-                child = item.widget()
+                if item is None:
+                    break
+                child, nested = item.widget(), item.layout()
                 if child is not None:
-                    inner.addWidget(child)
-                elif item.layout() is not None:
-                    inner.addLayout(item.layout())
+                    inner.addWidget(child, stretch)
+                elif nested is not None:
+                    inner.addLayout(nested, stretch)
             delete(root)
         outer = QVBoxLayout()
         outer.setContentsMargins(0, 0, 0, 0)
@@ -349,11 +360,6 @@ class FluentDuplicateFinderApp(
                     self.refresh_insights_page()
                 except Exception:
                     pass
-            label = strings.tr(NavigationController.PAGE_LABEL_KEYS.get(page_name, ""))
-            if label and not self._scan_running():
-                self.status_label.setText(label)
-            if hasattr(self, "toast_manager") and self.toast_manager and label:
-                self.toast_manager.info(label, duration=2000)
         except Exception:
             pass
 

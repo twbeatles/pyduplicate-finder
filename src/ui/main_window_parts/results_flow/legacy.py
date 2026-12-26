@@ -338,6 +338,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                         visible=visible_files, total=total_files
                     )
                 )
+            self.lbl_filter_count.setVisible(
+                total_files > 0 and bool(str(text or "").strip() or delta_filter)
+            )
         if hasattr(self, "btn_session_compare"):
             self.btn_session_compare.setEnabled(bool(self._current_baseline_delta_map))
         try:
@@ -507,7 +510,9 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                     risk = classify_result_group(key).risk_level
                 except Exception:
                     risk = "low"
-                group_rows.append((group.text(0), group_sel, group_bytes, risk))
+                group_rows.append(
+                    (self.tree_widget.group_label(group), group_sel, group_bytes, risk)
+                )
 
         if not targets:
             _mw().QMessageBox.information(
@@ -520,7 +525,8 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         if locked_files:
             locked_list = "\n".join(locked_files[:5])
             if len(locked_files) > 5:
-                locked_list += f"\n... and {len(locked_files) - 5} more"
+                more = strings.tr("msg_and_more").format(count=len(locked_files) - 5)
+                locked_list += f"\n{more}"
             _mw().QMessageBox.warning(
                 self,
                 strings.tr("app_title"),
@@ -550,12 +556,13 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                 )
 
         # Dry-run simulation summary before destructive flow.
-        self._show_delete_dry_run(
+        if not self._show_delete_dry_run(
             group_rows,
             total_selected=len(targets),
             visible_checked=visible_checked,
             filter_active=filter_active,
-        )
+        ):
+            return
 
         # Preflight dialog is the confirmation surface; include filter warning in status bar/toast.
         if filter_active:
@@ -586,7 +593,8 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         total_selected: int,
         visible_checked: int,
         filter_active: bool,
-    ):
+    ) -> bool:
+        """Show what would be deleted; ``False`` means the user stopped here."""
         try:
             total_bytes = 0
             for row in group_rows or []:
@@ -634,13 +642,22 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
                     )
                 )
 
-            _mw().QMessageBox.information(
+            lines.append("")
+            lines.append(strings.tr("msg_delete_dry_run_question"))
+
+            buttons = _mw().QMessageBox.StandardButton
+            answer = _mw().QMessageBox.question(
                 self,
                 strings.tr("msg_delete_dry_run_title"),
                 "\n".join(lines),
+                buttons.Yes | buttons.Cancel,
+                buttons.Cancel,
             )
+            return answer == buttons.Yes
         except Exception:
-            pass
+            # Fail closed: never delete without having shown the summary.
+            logger.exception("Delete summary failed; nothing was deleted")
+            return False
 
     def perform_undo(self: Any):
         self._start_operation(Operation("undo"))
@@ -948,7 +965,7 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
         if hasattr(self, "lbl_scan_summary"):
             self.lbl_scan_summary.setText(summary if groups else "")
         if hasattr(self, "btn_go_results"):
-            self.btn_go_results.setEnabled(bool(groups))
+            self.btn_go_results.setVisible(bool(groups))
 
     def _update_action_buttons_state(self: Any, selected_count: int | None = None):
         """Enable/disable actions/buttons based on current state for better UX."""
@@ -970,8 +987,20 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             self.btn_delete.setText(
                 f"{base} ({selected_count})" if selected_count > 0 else base
             )
+            undoable = not self.chk_use_trash.isChecked() and (
+                not hasattr(self, "settings")
+                or str(self.settings.value("quarantine/enabled", True)).lower()
+                == "true"
+            )
+            self.btn_delete.setToolTip(
+                strings.tr("tip_delete_undoable" if undoable else "tip_delete_trash")
+            )
         if hasattr(self, "btn_export"):
             self.btn_export.setEnabled(is_interactive and has_results)
+        if hasattr(self, "action_menu_export"):
+            self.action_menu_export.setEnabled(is_interactive and has_results)
+            self.btn_save_plan.setEnabled(is_interactive and selected_count > 0)
+            self.btn_load_plan.setEnabled(is_interactive and has_results)
         if hasattr(self, "btn_select_smart"):
             self.btn_select_smart.setEnabled(is_interactive and has_results)
         if hasattr(self, "btn_select_rules"):
@@ -987,6 +1016,17 @@ class MainWindowResultsFlowMixin(DuplicateFinderTypingContract):
             ):
                 parts.append(strings.tr("msg_filter_active"))
             self.lbl_action_meta.setText("  |  ".join(parts) if parts else "")
+
+    def add_folder_from_results(self: Any):
+        """Empty-state shortcut: pick a folder, then show the scan options."""
+        before = len(self.selected_folders)
+        self.add_folder()
+        if len(self.selected_folders) > before:
+            self._navigate_to("scan")
+
+    def start_scan_from_results(self: Any):
+        self._navigate_to("scan")
+        self.start_scan()
 
     def show_context_menu(self: Any, position):
         item = self.tree_widget.itemAt(position)

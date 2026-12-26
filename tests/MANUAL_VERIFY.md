@@ -113,14 +113,32 @@ python tests/verify_image_hash.py
    - Run `python cli.py <folder> --watch` and `python cli.py <folder> --post-cleanup-empty-dirs`.
    - Confirm both fail with exit code `2` and clear stderr guidance.
 
+## UI/UX Audit Checks (2026-12-26)
+
+1. Regression suite:
+   - `pytest -q tests/test_ui_audit_regressions.py`
+   - Expected result: all tests pass (contrast floors, no missing i18n keys, no exposed DB codes).
+2. Visual capture:
+   - `python scripts/capture_ui.py OUT_DIR [--theme] [--lang] [--size] [--full] [--dialogs]`
+   - Expected result: zero horizontal overflow on scan/results/tools/settings pages
+     at 1100px and 640px widths, in both Korean and English.
+3. Changed behavior to confirm by eye:
+   - `Start Scan`/`Stop` live at the top of the Scan page.
+   - Plan save/load and rule selection live in the Results page `More`/`Auto-select` menus.
+   - Language and shortcut settings live on the Settings page, not the toolbar.
+   - The `Delete` key only starts a delete from the Results page.
+   - The delete forecast dialog defaults to `Cancel`.
+
 ## Current Automated Baseline
 
 1. Full suite:
    - `pytest -q`
-   - Expected result in this workspace: `145 passed`
-2. Static typing:
+   - Expected result in this workspace: `253 passed, 28 skipped`
+2. Static typing and lint:
    - `pyright src tests cli.py main.py`
    - Expected result in this workspace: `0 errors, 0 warnings`
+   - `ruff check .`
+   - Expected result: `All checks passed!`
 3. Build smoke:
    - `pyinstaller PyDuplicateFinder.spec --clean`
    - Expected result: `dist/PyDuplicateFinderPro.exe` is produced successfully.

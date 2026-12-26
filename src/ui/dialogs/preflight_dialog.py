@@ -1,4 +1,5 @@
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
@@ -10,7 +11,13 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from src.ui.design_system.components.data_table import prepare_table
+from src.ui.design_system.fluent import info_colors
+from src.ui.theme.dialogs import apply_dialog_theme
 from src.utils.i18n import strings
+
+# Operations whose "proceed" button removes files.
+_DESTRUCTIVE_OPS = ("delete_quarantine", "delete_trash", "delete", "purge")
 
 
 class PreflightDialog(QDialog):
@@ -22,15 +29,7 @@ class PreflightDialog(QDialog):
         self.setWindowTitle(strings.tr("dlg_preflight_title"))
         self.setMinimumSize(720, 520)
 
-        # Inherit parent theme if possible.
-        if parent and hasattr(parent, "settings"):
-            try:
-                from src.ui.theme import ModernTheme
-
-                theme = parent.settings.value("app/theme", "light")
-                self.setStyleSheet(ModernTheme.get_stylesheet(theme))
-            except Exception:
-                pass
+        self._theme_mode = apply_dialog_theme(self, parent)
 
         self._init_ui()
         self._populate()
@@ -48,7 +47,7 @@ class PreflightDialog(QDialog):
 
         self.lbl_summary = QLabel("")
         self.lbl_summary.setWordWrap(True)
-        self.lbl_summary.setObjectName("empty_state")
+        self.lbl_summary.setObjectName("card_title")
         layout.addWidget(self.lbl_summary)
 
         self.table = QTableWidget()
@@ -68,6 +67,7 @@ class PreflightDialog(QDialog):
         header.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
         self.table.setColumnWidth(0, 90)
         self.table.setColumnWidth(2, 140)
+        prepare_table(self.table, "hint_preflight_empty")
         layout.addWidget(self.table, 1)
 
         btns = QHBoxLayout()
@@ -78,7 +78,8 @@ class PreflightDialog(QDialog):
         btns.addWidget(self.btn_cancel)
 
         self.btn_ok = QPushButton(strings.tr("btn_proceed"))
-        self.btn_ok.setObjectName("btn_primary")
+        destructive = str(getattr(self.report, "op_type", "")) in _DESTRUCTIVE_OPS
+        self.btn_ok.setObjectName("btn_danger" if destructive else "btn_primary")
         self.btn_ok.clicked.connect(self._accept)
         btns.addWidget(self.btn_ok)
 
@@ -129,9 +130,9 @@ class PreflightDialog(QDialog):
             i0 = QTableWidgetItem(sev)
             i0.setFlags(i0.flags() & ~Qt.ItemFlag.ItemIsEditable)
             if str(getattr(it, "severity", "")).lower() == "block":
-                i0.setForeground(Qt.GlobalColor.red)
+                i0.setForeground(QColor(info_colors("error", self._theme_mode)["fg"]))
             elif str(getattr(it, "severity", "")).lower() == "warn":
-                i0.setForeground(Qt.GlobalColor.darkYellow)
+                i0.setForeground(QColor(info_colors("warning", self._theme_mode)["fg"]))
             self.table.setItem(r, 0, i0)
 
             i1 = QTableWidgetItem(path)

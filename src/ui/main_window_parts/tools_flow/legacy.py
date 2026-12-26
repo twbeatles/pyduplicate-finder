@@ -15,6 +15,7 @@ from src.core.selection_rules import parse_rules
 from src.ui.dialogs.operation_log_dialog import OperationLogDialog
 from src.ui.dialogs.preflight_dialog import PreflightDialog
 from src.ui.dialogs.selection_rules_dialog import SelectionRulesDialog
+from src.ui.display_labels import display_code
 from src.ui.history_messages import parse_structured_history_message
 from src.ui.main_window_parts.typing_contract import DuplicateFinderTypingContract
 from src.utils.i18n import strings
@@ -95,7 +96,7 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
                 )
                 self.tbl_insight_sessions.setItem(row_idx, 1, QTableWidgetItem(dt))
                 self.tbl_insight_sessions.setItem(
-                    row_idx, 2, QTableWidgetItem(str(row[2] or ""))
+                    row_idx, 2, QTableWidgetItem(display_code(row[2]))
                 )
                 self.tbl_insight_sessions.setItem(
                     row_idx, 3, QTableWidgetItem(str(int(row[4] or 0)))
@@ -123,7 +124,7 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
                     row_idx, 1, QTableWidgetItem(str(run.get("job_name") or ""))
                 )
                 self.tbl_insight_jobs.setItem(
-                    row_idx, 2, QTableWidgetItem(str(run.get("status") or ""))
+                    row_idx, 2, QTableWidgetItem(display_code(run.get("status")))
                 )
                 self.tbl_insight_jobs.setItem(
                     row_idx, 3, QTableWidgetItem(str(int(run.get("groups_count") or 0)))
@@ -309,8 +310,10 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
                 in " ".join(
                     [
                         str(item.get("kind") or ""),
+                        display_code(item.get("kind")),
                         str(item.get("value") or ""),
                         str(item.get("action") or ""),
+                        display_code(item.get("action")),
                         str(item.get("note") or ""),
                     ]
                 ).lower()
@@ -327,13 +330,13 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             id_item.setData(Qt.ItemDataRole.UserRole, dict(item))
             self.tbl_exemptions.setItem(row_idx, 0, id_item)
             self.tbl_exemptions.setItem(
-                row_idx, 1, QTableWidgetItem(str(item.get("kind") or ""))
+                row_idx, 1, QTableWidgetItem(display_code(item.get("kind")))
             )
             self.tbl_exemptions.setItem(
                 row_idx, 2, QTableWidgetItem(str(item.get("value") or ""))
             )
             self.tbl_exemptions.setItem(
-                row_idx, 3, QTableWidgetItem(str(item.get("action") or ""))
+                row_idx, 3, QTableWidgetItem(display_code(item.get("action")))
             )
             self.tbl_exemptions.setItem(
                 row_idx, 4, QTableWidgetItem(str(item.get("note") or ""))
@@ -352,6 +355,7 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
 
     def on_exemption_selection_changed(self: Any):
         item = self._selected_exemption_row()
+        self.btn_exemption_delete.setEnabled(bool(item))
         if not item:
             return
         try:
@@ -511,7 +515,7 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             i2 = QTableWidgetItem(dt)
             self.tbl_quarantine.setItem(r, 2, i2)
 
-            i3 = QTableWidgetItem(it.get("status") or "")
+            i3 = QTableWidgetItem(display_code(it.get("status")))
             self.tbl_quarantine.setItem(r, 3, i3)
         if hasattr(self, "lbl_quarantine_page"):
             self.lbl_quarantine_page.setText(f"{page + 1}")
@@ -519,6 +523,15 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             self.btn_quarantine_prev.setEnabled(page > 0)
         if hasattr(self, "btn_quarantine_next"):
             self.btn_quarantine_next.setEnabled(has_next)
+        self.sync_quarantine_selection_actions()
+
+    def sync_quarantine_selection_actions(self: Any):
+        """Restore/purge act on the selected rows."""
+        if not hasattr(self, "btn_quarantine_purge"):
+            return
+        selected = bool(self._selected_quarantine_item_ids())
+        self.btn_quarantine_restore.setEnabled(selected)
+        self.btn_quarantine_purge.setEnabled(selected)
 
     def _selected_quarantine_item_ids(self: Any) -> list:
         ids = []
@@ -577,6 +590,9 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
         )
         item_ids = [int(i.get("id") or 0) for i in items if i]
         if not item_ids:
+            _mw().QMessageBox.information(
+                self, strings.tr("app_title"), strings.tr("msg_no_items")
+            )
             return
         rep = self.preflight_analyzer.analyze_purge(items)
         dlg_pf = PreflightDialog(rep, self)
@@ -619,8 +635,10 @@ class MainWindowToolsFlowMixin(DuplicateFinderTypingContract):
             i0.setData(Qt.ItemDataRole.UserRole, op)
             self.tbl_ops.setItem(r, 0, i0)
             self.tbl_ops.setItem(r, 1, QTableWidgetItem(dt))
-            self.tbl_ops.setItem(r, 2, QTableWidgetItem(str(op.get("op_type") or "")))
-            self.tbl_ops.setItem(r, 3, QTableWidgetItem(str(op.get("status") or "")))
+            self.tbl_ops.setItem(
+                r, 2, QTableWidgetItem(display_code(op.get("op_type")))
+            )
+            self.tbl_ops.setItem(r, 3, QTableWidgetItem(display_code(op.get("status"))))
             self.tbl_ops.setItem(r, 4, QTableWidgetItem(str(op.get("message") or "")))
 
     def _selected_operation_row(self: Any) -> dict:

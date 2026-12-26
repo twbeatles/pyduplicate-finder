@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QFileDialog, QTableWidgetItem
 
 from src.core.result_schema import dump_results_v3
 from src.core.scheduler import ScheduleConfig
+from src.ui.display_labels import display_code
 from src.ui.history_messages import parse_structured_history_message
 from src.ui.main_window_parts.typing_contract import DuplicateFinderTypingContract
 from src.utils.i18n import strings
@@ -51,19 +52,18 @@ class MainWindowScheduleFlowMixin(DuplicateFinderTypingContract):
             self.cmb_schedule_weekday.setEnabled(enabled and weekly)
         if hasattr(self, "lbl_schedule_weekday"):
             self.lbl_schedule_weekday.setEnabled(enabled and weekly)
+        # Job list, new/run/delete stay usable: a disabled job must not lock the
+        # list that is needed to pick another one.
         for wname in (
+            "lbl_schedule_frequency",
+            "cmb_schedule_frequency",
+            "lbl_schedule_time",
+            "lbl_schedule_output",
             "txt_schedule_time",
             "txt_schedule_output",
             "chk_schedule_export_json",
             "chk_schedule_export_csv",
             "btn_schedule_pick",
-            "txt_schedule_job_name",
-            "btn_schedule_new",
-            "btn_schedule_run_now",
-            "btn_schedule_refresh",
-            "btn_schedule_delete",
-            "tbl_schedule_jobs",
-            "tbl_schedule_runs",
         ):
             if hasattr(self, wname):
                 getattr(self, wname).setEnabled(enabled)
@@ -177,7 +177,7 @@ class MainWindowScheduleFlowMixin(DuplicateFinderTypingContract):
             )
             self.tbl_schedule_runs.setItem(row_idx, 0, QTableWidgetItem(dt))
             self.tbl_schedule_runs.setItem(
-                row_idx, 1, QTableWidgetItem(str(run.get("status") or ""))
+                row_idx, 1, QTableWidgetItem(display_code(run.get("status")))
             )
             self.tbl_schedule_runs.setItem(
                 row_idx, 2, QTableWidgetItem(str(int(run.get("groups_count") or 0)))
@@ -220,9 +220,13 @@ class MainWindowScheduleFlowMixin(DuplicateFinderTypingContract):
             name_item = QTableWidgetItem(str(job.get("name") or "default"))
             name_item.setData(Qt.ItemDataRole.UserRole, dict(job))
             self.tbl_schedule_jobs.setItem(row_idx, 0, name_item)
-            self.tbl_schedule_jobs.setItem(row_idx, 1, QTableWidgetItem(status))
             self.tbl_schedule_jobs.setItem(
-                row_idx, 2, QTableWidgetItem(str(job.get("schedule_type") or "daily"))
+                row_idx, 1, QTableWidgetItem(display_code(status))
+            )
+            self.tbl_schedule_jobs.setItem(
+                row_idx,
+                2,
+                QTableWidgetItem(display_code(job.get("schedule_type") or "daily")),
             )
             self.tbl_schedule_jobs.setItem(
                 row_idx, 3, QTableWidgetItem(str(job.get("time_hhmm") or "03:00"))

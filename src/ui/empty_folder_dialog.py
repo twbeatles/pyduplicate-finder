@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from src.core.empty_folder_finder import EmptyFolderFinder, EmptyFolderWorker
-from src.ui.theme import ModernTheme
+from src.ui.theme.dialogs import apply_dialog_theme
 from src.utils.i18n import strings
 
 
@@ -33,25 +33,9 @@ class EmptyFolderDialog(QDialog):
         self.finder = EmptyFolderFinder(self.folders)
         self.worker = None
 
-        # Apply parent theme if available
-        if parent and hasattr(parent, "settings"):
-            theme = parent.settings.value("app/theme", "light")
-            self.apply_theme(theme)
+        apply_dialog_theme(self, parent)
 
         self.init_ui()
-
-    def apply_theme(self, theme_name):
-        """Apply theme styling to the dialog."""
-        style = ModernTheme.get_stylesheet(theme_name)
-        colors = ModernTheme.get_palette(theme_name)
-
-        # Additional dialog-specific styling
-        extra_style = f"""
-        QDialog {{
-            background-color: {colors["bg"]};
-        }}
-        """
-        self.setStyleSheet(style + extra_style)
 
     def init_ui(self):
         layout = QVBoxLayout(self)
@@ -60,7 +44,7 @@ class EmptyFolderDialog(QDialog):
 
         # Header
         header_label = QLabel(strings.tr("lbl_search_target").format(len(self.folders)))
-        header_label.setStyleSheet("font-size: 15px; font-weight: 600; padding: 8px 0;")
+        header_label.setObjectName("card_title")
         layout.addWidget(header_label)
 
         # Results list
@@ -99,9 +83,7 @@ class EmptyFolderDialog(QDialog):
 
         # Status bar
         self.lbl_status = QLabel(strings.tr("status_ready"))
-        self.lbl_status.setStyleSheet(
-            "color: palette(mid); font-size: 13px; padding: 8px 0;"
-        )
+        self.lbl_status.setObjectName("status_label")
         layout.addWidget(self.lbl_status)
 
     def scan_folders(self):

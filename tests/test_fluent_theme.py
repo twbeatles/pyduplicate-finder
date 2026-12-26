@@ -130,11 +130,10 @@ def test_sidebar_fluent_pill(qapp):
     sidebar = Sidebar()
     try:
         sidebar.apply_theme("light")
-        assert (
-            sidebar.buttons["scan"]._accent_pill == fluent.accent_for("light")["rest"]
-        )
+        # White reads on both indigo sidebars; the Fluent blue does not.
+        assert sidebar.buttons["scan"]._accent_pill == "#ffffff"
         sidebar.apply_theme("dark")
-        assert sidebar.buttons["scan"]._accent_pill == fluent.accent_for("dark")["rest"]
+        assert sidebar.buttons["scan"]._accent_pill == "#ffffff"
     finally:
         sidebar.close()
 

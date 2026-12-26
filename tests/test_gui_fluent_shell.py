@@ -8,7 +8,7 @@ equivalently to the legacy shell.
 from __future__ import annotations
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QHBoxLayout
 
 qfluentwidgets = pytest.importorskip("qfluentwidgets")
 
@@ -148,3 +148,16 @@ def test_fluent_close_without_scan_accepts(tmp_path, monkeypatch, qapp):
     w.show()
     qapp.processEvents()
     assert w.close() is True
+
+
+def test_fluent_content_keeps_title_margin_and_free_width(tmp_path, monkeypatch, qapp):
+    w = _setup_window(tmp_path, monkeypatch)
+    try:
+        parent = w.stackedWidget.parentWidget()
+        assert parent is not None
+        content = parent.layout()
+        assert isinstance(content, QHBoxLayout)
+        assert content.contentsMargins().top() > 0  # room for the title bar
+        assert content.stretch(content.indexOf(w.stackedWidget)) == 1
+    finally:
+        w.close()

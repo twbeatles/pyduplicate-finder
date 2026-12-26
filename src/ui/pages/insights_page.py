@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from src.ui.design_system.components.data_table import prepare_table
 from src.ui.design_system.components.metric_card import create_metric_card
 from src.ui.design_system.components.page_header import create_page_header
 from src.ui.design_system.components.section_card import create_card
@@ -125,6 +126,7 @@ def build_insights_page(window) -> QWidget:
     window.tbl_insight_sessions.setEditTriggers(
         QAbstractItemView.EditTrigger.NoEditTriggers
     )
+    prepare_table(window.tbl_insight_sessions, "hint_sessions_empty")
     window.tbl_insight_sessions.setMinimumHeight(180)
     sessions_layout.addWidget(window.tbl_insight_sessions)
 
@@ -177,6 +179,7 @@ def build_insights_page(window) -> QWidget:
     window.tbl_insight_jobs.setEditTriggers(
         QAbstractItemView.EditTrigger.NoEditTriggers
     )
+    prepare_table(window.tbl_insight_jobs, "hint_runs_empty")
     window.tbl_insight_jobs.setMinimumHeight(180)
     jobs_layout.addWidget(window.tbl_insight_jobs)
 

@@ -17,6 +17,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from src.ui.design_system.components.data_table import prepare_table
+from src.ui.display_labels import display_code
 from src.utils.i18n import strings
 
 
@@ -82,6 +84,7 @@ class SessionCompareDialog(QDialog):
             QAbstractItemView.SelectionMode.SingleSelection
         )
         self.tbl_deltas.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        prepare_table(self.tbl_deltas)
         layout.addWidget(self.tbl_deltas, 1)
 
         button_row = QHBoxLayout()
@@ -133,7 +136,7 @@ class SessionCompareDialog(QDialog):
         self._visible_rows = list(rows)
         self.tbl_deltas.setRowCount(len(rows))
         for row_idx, (path, delta) in enumerate(rows):
-            self.tbl_deltas.setItem(row_idx, 0, QTableWidgetItem(str(delta)))
+            self.tbl_deltas.setItem(row_idx, 0, QTableWidgetItem(display_code(delta)))
             path_item = QTableWidgetItem(str(path))
             path_item.setToolTip(str(path))
             self.tbl_deltas.setItem(row_idx, 1, path_item)

@@ -510,3 +510,17 @@ duplicate_finder/
   - 기존 `reset()` API의 의도된 계약을 연결한 것으로, `test_dup06_cancel_then_clean_rescan_matches`가 Rust 백엔드에서도 통과 (기존엔 휠 미존재로 해당 경로 미검증).
 - 검증: `cargo test` 4 passed, `clippy --all-targets --all-features -- -D warnings` 0건, `fmt --check` clean, `cargo audit` 0건, `cargo machete` clean, `tests/rust_parity/` 25 passed, `pytest` 255 passed + 2 skipped (maturin 1.15.0 로컬 휠 빌드).
 - 제외: `tests/test_gui_fluent_shell.py` 6건 실패는 변경 전 베이스에서도 동일하게 실패하는 Qt 환경 기존 문제.
+
+## Update Memo (2026-12-26, UI/UX Audit)
+
+- UI/UX 전면 점검과 개선. 발견 사항, 전후 수치, 남은 일은 `docs/ui-audit/2026-12-26-ui-ux-audit-and-plan.md` 참조.
+- 신규 모듈:
+  - `src/ui/design_system/{icons,flow_layout}.py`, `components/data_table.py`: SVG 아이콘, 줄바꿈 배치, 표 공통 처리와 빈 상태 문구
+  - `src/ui/theme/dialogs.py`: 대화상자 공용 테마 (`apply_dialog_theme`). 새 대화상자는 이 함수를 사용
+  - `src/ui/display_labels.py`: DB 코드값 표시 문자열 (`display_code`). 새 코드값은 `KNOWN_CODES`와 `code_*` 키를 함께 추가
+  - `src/ui/assets/icons/*.svg`: spec `datas`에 등록됨
+- 동작 변경: `btn_select_rules`/`btn_save_plan`/`btn_load_plan`은 메뉴의 `QAction`, `btn_theme_settings`는 `QCheckBox`, `Delete` 단축키는 `results_page` 소속, 삭제 예상 요약은 취소 가능.
+- 스캔 옵션 행은 `FlowLayout`/`field_group`을 사용한다. 고정 폭 `QHBoxLayout`으로 되돌리면 가로 넘침이 재발한다.
+- GUI 테스트는 `tests/conftest.py`에서 임시 INI를 사용한다 (이전에는 실제 QSettings를 덮어썼음).
+- 화면 확인: `python scripts/capture_ui.py OUT_DIR [--theme] [--lang] [--size] [--full] [--dialogs] [--fluent]`
+- 검증: `pyright src tests cli.py main.py` 0 errors, `ruff check .` clean, `pytest -q` 247 passed + 27 skipped, Fluent 의존성을 갖춘 환경에서 254 passed + 26 skipped, PyInstaller 빌드 성공. Rust parity는 `pydup_core` 미빌드로 skip.

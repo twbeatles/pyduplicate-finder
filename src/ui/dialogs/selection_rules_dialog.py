@@ -19,6 +19,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from src.ui.design_system.components.data_table import prepare_table
+from src.ui.theme.dialogs import apply_dialog_theme
 from src.utils.i18n import strings
 
 
@@ -45,14 +47,7 @@ class SelectionRulesDialog(QDialog):
         self.setWindowTitle(strings.tr("dlg_rules_title"))
         self.setMinimumSize(680, 520)
 
-        if parent and hasattr(parent, "settings"):
-            try:
-                from src.ui.theme import ModernTheme
-
-                theme = parent.settings.value("app/theme", "light")
-                self.setStyleSheet(ModernTheme.get_stylesheet(theme))
-            except Exception:
-                pass
+        self._theme_mode = apply_dialog_theme(self, parent)
 
         self._init_ui()
         self._refresh()
@@ -63,7 +58,7 @@ class SelectionRulesDialog(QDialog):
 
         desc = QLabel(strings.tr("msg_rules_desc"))
         desc.setWordWrap(True)
-        desc.setObjectName("empty_state")
+        desc.setObjectName("card_desc")
         layout.addWidget(desc)
 
         self.table = QTableWidget()
@@ -77,6 +72,7 @@ class SelectionRulesDialog(QDialog):
         self.table.setColumnWidth(1, 140)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        prepare_table(self.table)
         layout.addWidget(self.table, 1)
 
         # Add row controls
@@ -139,6 +135,7 @@ class SelectionRulesDialog(QDialog):
         self.btn_cancel.clicked.connect(self.reject)
         btns.addWidget(self.btn_cancel)
         self.btn_ok = QPushButton(strings.tr("btn_ok"))
+        self.btn_ok.setObjectName("btn_primary")
         self.btn_ok.clicked.connect(self.accept)
         btns.addWidget(self.btn_ok)
         layout.addLayout(btns)

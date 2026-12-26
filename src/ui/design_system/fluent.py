@@ -176,7 +176,7 @@ def build_fluent_fragment(mode: str | None = "light") -> str:
     return f"""
             /* ==================== FLUENT: ACCENT FOCUS ==================== */
             QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {{
-                border: 1px solid {accent["rest"]};
+                border: 2px solid {accent["rest"]};
             }}
 
             /* ==================== FLUENT: BUTTON KINDS ==================== */
