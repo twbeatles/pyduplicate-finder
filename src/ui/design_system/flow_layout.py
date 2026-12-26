@@ -8,7 +8,7 @@ and drops columns when the widest item no longer fits.
 from __future__ import annotations
 
 from PySide6.QtCore import QMargins, QPoint, QRect, QSize, Qt
-from PySide6.QtWidgets import QHBoxLayout, QLayout, QLayoutItem, QWidget
+from PySide6.QtWidgets import QLabel, QLayout, QLayoutItem, QWidget
 
 from src.ui.design_system.tokens import SPACING_LG, SPACING_MD
 
@@ -122,12 +122,18 @@ class FlowLayout(QLayout):
 
 
 def field_group(*widgets: QWidget) -> QWidget:
-    """Keep a label and its input together when the surrounding flow wraps."""
+    """Keep a label and its input together when the surrounding flow wraps.
+
+    The pair itself uses a small inner flow, so a narrow page stacks the
+    label above its input instead of forcing a horizontal scrollbar.
+    """
     group = QWidget()
-    row = QHBoxLayout(group)
-    row.setContentsMargins(0, 0, 0, 0)
-    row.setSpacing(SPACING_MD)
+    row = FlowLayout(group, h_spacing=SPACING_MD)
     for widget in widgets:
+        if isinstance(widget, QLabel):
+            # A single-line label reports its full text width as a minimum;
+            # wrapping lets it shrink instead of pushing the card wider.
+            widget.setWordWrap(True)
         row.addWidget(widget)
     return group
 

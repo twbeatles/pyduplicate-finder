@@ -5,7 +5,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
     QFrame,
-    QHBoxLayout,
     QHeaderView,
     QLabel,
     QLineEdit,
@@ -92,8 +91,9 @@ def build_scan_page(window) -> QWidget:
     top_main_layout.setContentsMargins(16, 12, 16, 12)
 
     # --- Row 1: Folder Selection Header ---
-    folder_header = QHBoxLayout()
-    folder_header.setSpacing(SPACING_MD)
+    # A wrapping row: the location count drops below the title instead of
+    # forcing a scrollbar on narrow pages.
+    folder_header = FlowLayout(h_spacing=SPACING_MD)
 
     window.lbl_search_locations = QLabel(strings.tr("grp_search_loc"))
     window.lbl_search_locations.setObjectName("card_title")
@@ -124,7 +124,6 @@ def build_scan_page(window) -> QWidget:
     window.btn_clear_folder.setCursor(Qt.CursorShape.PointingHandCursor)
     window.btn_clear_folder.clicked.connect(window.clear_folders)
 
-    folder_header.addStretch()
     top_main_layout.addLayout(folder_header)
 
     folder_actions = FlowLayout(h_spacing=SPACING_MD)
@@ -211,6 +210,7 @@ def build_scan_page(window) -> QWidget:
     window.chk_name_only = QCheckBox(strings.tr("chk_name_only"))
     window.chk_name_only.setToolTip(strings.tr("tip_name_only"))
     window.chk_byte_compare = QCheckBox(strings.tr("chk_byte_compare"))
+    window.chk_byte_compare.setToolTip(strings.tr("tip_byte_compare"))
     row2_layout.addWidget(window.chk_same_name)
     row2_layout.addWidget(window.chk_name_only)
     row2_layout.addWidget(window.chk_byte_compare)
@@ -223,6 +223,7 @@ def build_scan_page(window) -> QWidget:
 
     protect_row = FlowLayout(columns=2)
     window.chk_protect_system = QCheckBox(strings.tr("chk_protect_system"))
+    window.chk_protect_system.setToolTip(strings.tr("tip_protect_system"))
     window.chk_protect_system.setChecked(True)
     window.chk_use_trash = QCheckBox(strings.tr("chk_use_trash"))
     window.chk_use_trash.setToolTip(strings.tr("tip_use_trash"))

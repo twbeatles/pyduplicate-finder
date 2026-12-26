@@ -2,7 +2,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
-    QHBoxLayout,
     QHeaderView,
     QLabel,
     QLineEdit,
@@ -13,10 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from src.ui.design_system.components.data_table import prepare_table
-from src.ui.design_system.components.page_header import (
-    create_filter_row,
-    create_page_header,
-)
+from src.ui.design_system.components.page_header import create_page_header
 from src.ui.design_system.components.section_card import create_card
 from src.ui.design_system.flow_layout import FlowLayout, field_group
 from src.ui.design_system.hidpi import fit_column_to_header
@@ -86,13 +82,13 @@ def build_tools_page(window) -> QWidget:
 
     # Filter rows: search + scope on row 1, size/date ranges on row 2.
     # Previously a single 7-widget QHBox that overflowed at narrow widths.
-    q_top = create_filter_row(quarantine_card)
+    q_top = FlowLayout(h_spacing=SPACING_MD)
     window.txt_quarantine_search = QLineEdit()
     window.txt_quarantine_search.setPlaceholderText(strings.tr("ph_quarantine_search"))
     window.txt_quarantine_search.textChanged.connect(
         lambda _t: window.refresh_quarantine_list()
     )
-    q_top.addWidget(window.txt_quarantine_search, 1)
+    q_top.addWidget(window.txt_quarantine_search)
     window.cmb_quarantine_status = QComboBox()
     window.cmb_quarantine_status.addItem(
         strings.tr("opt_status_quarantined"), "quarantined"
@@ -218,7 +214,7 @@ def build_tools_page(window) -> QWidget:
     exemption_layout.addWidget(window.lbl_exemption_desc)
 
     # Exemption form: selectors on row 1, value/note/actions on row 2.
-    ex_form = create_filter_row(exemption_card)
+    ex_form = FlowLayout(h_spacing=SPACING_MD)
     window.cmb_exemption_kind = QComboBox()
     window.cmb_exemption_kind.addItem(strings.tr("ex_kind_exact_path"), "exact_path")
     window.cmb_exemption_kind.addItem(strings.tr("ex_kind_path_glob"), "path_glob")
@@ -234,13 +230,13 @@ def build_tools_page(window) -> QWidget:
 
     window.txt_exemption_value = QLineEdit()
     window.txt_exemption_value.setPlaceholderText(strings.tr("ph_exemption_value"))
-    ex_form.addWidget(window.txt_exemption_value, 2)
+    ex_form.addWidget(window.txt_exemption_value)
     exemption_layout.addLayout(ex_form)
 
-    ex_form2 = create_filter_row(exemption_card)
+    ex_form2 = FlowLayout(h_spacing=SPACING_MD)
     window.txt_exemption_note = QLineEdit()
     window.txt_exemption_note.setPlaceholderText(strings.tr("ph_exemption_note"))
-    ex_form2.addWidget(window.txt_exemption_note, 1)
+    ex_form2.addWidget(window.txt_exemption_note)
 
     window.btn_exemption_save = QPushButton(strings.tr("btn_save"))
     window.btn_exemption_save.clicked.connect(window.save_exemption_from_form)
@@ -251,14 +247,13 @@ def build_tools_page(window) -> QWidget:
     ex_form2.addWidget(window.btn_exemption_delete)
     exemption_layout.addLayout(ex_form2)
 
-    ex_top = QHBoxLayout()
-    ex_top.setSpacing(SPACING_MD)
+    ex_top = FlowLayout(h_spacing=SPACING_MD)
     window.txt_exemption_search = QLineEdit()
     window.txt_exemption_search.setPlaceholderText(strings.tr("ph_exemption_search"))
     window.txt_exemption_search.textChanged.connect(
         lambda _t: window.refresh_exemption_list()
     )
-    ex_top.addWidget(window.txt_exemption_search, 1)
+    ex_top.addWidget(window.txt_exemption_search)
     window.btn_exemption_refresh = QPushButton(strings.tr("btn_refresh"))
     window.btn_exemption_refresh.clicked.connect(window.refresh_exemption_list)
     ex_top.addWidget(window.btn_exemption_refresh)
@@ -315,8 +310,7 @@ def build_tools_page(window) -> QWidget:
     window.lbl_rules_desc.setObjectName("card_desc")
     rules_layout.addWidget(window.lbl_rules_desc)
 
-    r_btns = QHBoxLayout()
-    r_btns.setSpacing(SPACING_MD)
+    r_btns = FlowLayout(h_spacing=SPACING_MD)
     window.btn_rules_edit = QPushButton(strings.tr("btn_edit_rules"))
     window.btn_rules_edit.clicked.connect(window.open_selection_rules_dialog)
     r_btns.addWidget(window.btn_rules_edit)
@@ -325,7 +319,6 @@ def build_tools_page(window) -> QWidget:
     window.btn_rules_apply.clicked.connect(window.select_duplicates_by_rules)
     r_btns.addWidget(window.btn_rules_apply)
 
-    r_btns.addStretch()
     rules_layout.addLayout(r_btns)
     tools_layout.addWidget(rules_card)
 
@@ -335,12 +328,10 @@ def build_tools_page(window) -> QWidget:
     window.lbl_ops_title.setObjectName("card_title")
     ops_layout.addWidget(window.lbl_ops_title)
 
-    ops_top = QHBoxLayout()
-    ops_top.setSpacing(SPACING_MD)
+    ops_top = FlowLayout(h_spacing=SPACING_MD)
     window.btn_ops_refresh = QPushButton(strings.tr("btn_refresh"))
     window.btn_ops_refresh.clicked.connect(window.refresh_operations_list)
     ops_top.addWidget(window.btn_ops_refresh)
-    ops_top.addStretch()
     window.btn_ops_view = QPushButton(strings.tr("btn_view_details"))
     window.btn_ops_view.clicked.connect(window.view_selected_operation)
     ops_top.addWidget(window.btn_ops_view)

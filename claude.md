@@ -524,3 +524,4 @@ duplicate_finder/
 - GUI 테스트는 `tests/conftest.py`에서 임시 INI를 사용한다 (이전에는 실제 QSettings를 덮어썼음).
 - 화면 확인: `python scripts/capture_ui.py OUT_DIR [--theme] [--lang] [--size] [--full] [--dialogs] [--fluent]`
 - 검증: `pyright src tests cli.py main.py` 0 errors, `ruff check .` clean, `pytest -q` 247 passed + 27 skipped, Fluent 의존성을 갖춘 환경에서 254 passed + 26 skipped, PyInstaller 빌드 성공. Rust parity는 `pydup_core` 미빌드로 skip.
+- 후속(CI offscreen 640px 3건): 긴 옵션 라벨 단축(괄호 설명→툴팁, 한/영, `tip_quarantine_enabled`만 신규), 고정 `QHBoxLayout`/`QGridLayout` 행→`FlowLayout` 전환, 지표 카드 줄바꿈, `field_group` 내부 줄바꿈+라벨 자동 개행. 상세는 `docs/ui-audit/2026-12-26-ui-ux-audit-and-plan.md` 후속 수정 절. 재검증: `pyright` 0 errors, `ruff check`·`ruff format --check`(신규 수정분) clean, `pytest -q` 253 passed + 28 skipped, 회귀 파일 offscreen 16 passed.

@@ -1,7 +1,6 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
-    QHBoxLayout,
     QHeaderView,
     QLabel,
     QPushButton,
@@ -14,6 +13,7 @@ from src.ui.design_system.components.data_table import prepare_table
 from src.ui.design_system.components.metric_card import create_metric_card
 from src.ui.design_system.components.page_header import create_page_header
 from src.ui.design_system.components.section_card import create_card
+from src.ui.design_system.flow_layout import FlowLayout
 from src.ui.design_system.hidpi import fit_column_to_header
 from src.ui.design_system.tokens import SPACING_LG
 from src.utils.i18n import strings
@@ -52,8 +52,8 @@ def build_insights_page(window) -> QWidget:
     window.lbl_insights_hint.setWordWrap(True)
     layout.addWidget(window.lbl_insights_hint)
 
-    cards = QHBoxLayout()
-    cards.setSpacing(SPACING_LG)
+    # Metric cards share one row on wide pages and wrap on narrow ones.
+    cards = FlowLayout(h_spacing=SPACING_LG)
     cards.addWidget(
         _build_metric_card(
             window,

@@ -3,8 +3,6 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
     QComboBox,
-    QGridLayout,
-    QHBoxLayout,
     QHeaderView,
     QLabel,
     QLineEdit,
@@ -70,17 +68,17 @@ def build_settings_page(window) -> QWidget:
     window.lbl_appearance_title.setObjectName("card_title")
     appearance_layout.addWidget(window.lbl_appearance_title)
 
-    form = QGridLayout()
-    form.setHorizontalSpacing(SPACING_LG)
-    form.setVerticalSpacing(SPACING_MD)
-    form.setColumnStretch(1, 1)
-
+    # One wrapping row per setting (a rigid grid forced a scrollbar).
     def form_label(key: str) -> QLabel:
         label = QLabel(strings.tr(key))
         label.setObjectName("filter_label")
         return label
 
-    left = Qt.AlignmentFlag.AlignLeft
+    def form_row(label: QLabel, control) -> FlowLayout:
+        row = FlowLayout()
+        row.addWidget(field_group(label, control))
+        appearance_layout.addLayout(row)
+        return row
 
     window.lbl_language = form_label("settings_language_label")
     window.cmb_language = QComboBox()
@@ -92,19 +90,19 @@ def build_settings_page(window) -> QWidget:
     window.cmb_language.activated.connect(
         lambda _i: window.change_language(str(window.cmb_language.currentData()))
     )
-    form.addWidget(window.lbl_language, 0, 0)
-    form.addWidget(window.cmb_language, 0, 1, left)
+    form_row(window.lbl_language, window.cmb_language)
 
     window.lbl_theme_title = form_label("settings_theme_label")
     window.chk_follow_system_theme = QCheckBox(strings.tr("settings_follow_system"))
     window.chk_follow_system_theme.setChecked(_stored_follow_system(window))
     if hasattr(window, "set_follow_system_theme"):
         window.chk_follow_system_theme.toggled.connect(window.set_follow_system_theme)
+    form_row(window.lbl_theme_title, window.chk_follow_system_theme)
     window.btn_theme_settings = QCheckBox(strings.tr("action_theme"))
     window.btn_theme_settings.clicked.connect(window.toggle_theme)
-    form.addWidget(window.lbl_theme_title, 1, 0)
-    form.addWidget(window.chk_follow_system_theme, 1, 1, left)
-    form.addWidget(window.btn_theme_settings, 2, 1, left)
+    theme_btn_row = FlowLayout()
+    theme_btn_row.addWidget(window.btn_theme_settings)
+    appearance_layout.addLayout(theme_btn_row)
 
     window.lbl_density = form_label("settings_density_label")
     window.density_switch = DensitySwitch(
@@ -112,13 +110,11 @@ def build_settings_page(window) -> QWidget:
     )
     if hasattr(window, "apply_density"):
         window.density_switch.density_changed.connect(window.apply_density)
-    form.addWidget(window.lbl_density, 3, 0)
-    form.addWidget(window.density_switch, 3, 1, left)
+    form_row(window.lbl_density, window.density_switch)
     window.lbl_density_tip = QLabel(strings.tr("tip_density"))
     window.lbl_density_tip.setObjectName("card_desc")
     window.lbl_density_tip.setWordWrap(True)
-    form.addWidget(window.lbl_density_tip, 4, 1)
-    appearance_layout.addLayout(form)
+    appearance_layout.addWidget(window.lbl_density_tip)
     settings_layout.addWidget(appearance_card)
 
     # Shortcuts + presets card
@@ -128,23 +124,24 @@ def build_settings_page(window) -> QWidget:
     )
     window.lbl_shortcuts_presets_title.setObjectName("card_title")
     manage_layout.addWidget(window.lbl_shortcuts_presets_title)
-    manage_form = QGridLayout()
-    manage_form.setHorizontalSpacing(SPACING_LG)
-    manage_form.setVerticalSpacing(SPACING_MD)
-    manage_form.setColumnStretch(1, 1)
+    manage_shortcuts_row = FlowLayout()
     window.lbl_shortcut_title = form_label("settings_shortcuts_label")
     window.btn_shortcuts_settings = QPushButton(strings.tr("action_shortcut_settings"))
     window.btn_shortcuts_settings.setCursor(Qt.CursorShape.PointingHandCursor)
     window.btn_shortcuts_settings.clicked.connect(window.open_shortcut_settings)
-    manage_form.addWidget(window.lbl_shortcut_title, 0, 0)
-    manage_form.addWidget(window.btn_shortcuts_settings, 0, 1, left)
+    manage_shortcuts_row.addWidget(
+        field_group(window.lbl_shortcut_title, window.btn_shortcuts_settings)
+    )
+    manage_layout.addLayout(manage_shortcuts_row)
+    manage_presets_row = FlowLayout()
     window.lbl_preset_title = form_label("settings_presets_label")
     window.btn_preset_settings = QPushButton(strings.tr("btn_manage_presets"))
     window.btn_preset_settings.setCursor(Qt.CursorShape.PointingHandCursor)
     window.btn_preset_settings.clicked.connect(window.open_preset_dialog)
-    manage_form.addWidget(window.lbl_preset_title, 1, 0)
-    manage_form.addWidget(window.btn_preset_settings, 1, 1, left)
-    manage_layout.addLayout(manage_form)
+    manage_presets_row.addWidget(
+        field_group(window.lbl_preset_title, window.btn_preset_settings)
+    )
+    manage_layout.addLayout(manage_presets_row)
     settings_layout.addWidget(manage_card)
 
     # Cache DB card
@@ -219,6 +216,7 @@ def build_settings_page(window) -> QWidget:
     quarantine_settings_layout.addWidget(window.lbl_quarantine_settings_title)
 
     window.chk_quarantine_enabled = QCheckBox(strings.tr("settings_quarantine_enabled"))
+    window.chk_quarantine_enabled.setToolTip(strings.tr("tip_quarantine_enabled"))
     quarantine_settings_layout.addWidget(window.chk_quarantine_enabled)
 
     row_q = FlowLayout()
@@ -237,11 +235,10 @@ def build_settings_page(window) -> QWidget:
     row_q.addWidget(field_group(window.lbl_quarantine_gb, window.spin_quarantine_gb))
     quarantine_settings_layout.addLayout(row_q)
 
-    row_q2 = QHBoxLayout()
-    row_q2.setSpacing(SPACING_MD)
+    row_q2 = FlowLayout()
     window.txt_quarantine_path = QLineEdit()
     window.txt_quarantine_path.setPlaceholderText(strings.tr("ph_quarantine_path"))
-    row_q2.addWidget(window.txt_quarantine_path, 1)
+    row_q2.addWidget(window.txt_quarantine_path)
     window.btn_quarantine_pick = QPushButton(strings.tr("btn_choose_folder"))
     window.btn_quarantine_pick.clicked.connect(window.choose_quarantine_folder)
     row_q2.addWidget(window.btn_quarantine_pick)
@@ -316,27 +313,27 @@ def build_settings_page(window) -> QWidget:
     row_s2.addWidget(window.chk_schedule_export_csv)
     schedule_layout.addLayout(row_s2)
 
-    row_s3 = QHBoxLayout()
-    row_s3.setSpacing(SPACING_MD)
+    row_s3 = FlowLayout()
     window.lbl_schedule_output = QLabel(strings.tr("settings_schedule_output"))
-    row_s3.addWidget(window.lbl_schedule_output)
     window.txt_schedule_output = QLineEdit()
     window.txt_schedule_output.setPlaceholderText(
         strings.tr("settings_schedule_output")
     )
-    row_s3.addWidget(window.txt_schedule_output, 1)
+    row_s3.addWidget(
+        field_group(window.lbl_schedule_output, window.txt_schedule_output)
+    )
     window.btn_schedule_pick = QPushButton(strings.tr("btn_choose_folder"))
     window.btn_schedule_pick.clicked.connect(window.choose_schedule_output_folder)
     row_s3.addWidget(window.btn_schedule_pick)
     schedule_layout.addLayout(row_s3)
 
-    row_s4 = QHBoxLayout()
-    row_s4.setSpacing(SPACING_MD)
+    row_s4 = FlowLayout()
     window.lbl_schedule_job_name = QLabel(strings.tr("settings_schedule_job_name"))
-    row_s4.addWidget(window.lbl_schedule_job_name)
     window.txt_schedule_job_name = QLineEdit()
     window.txt_schedule_job_name.setPlaceholderText(strings.tr("ph_schedule_job_name"))
-    row_s4.addWidget(window.txt_schedule_job_name, 1)
+    row_s4.addWidget(
+        field_group(window.lbl_schedule_job_name, window.txt_schedule_job_name)
+    )
     schedule_layout.addLayout(row_s4)
 
     row_s4b = FlowLayout(h_spacing=SPACING_MD)

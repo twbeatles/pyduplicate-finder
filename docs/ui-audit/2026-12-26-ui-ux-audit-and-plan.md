@@ -143,3 +143,24 @@
 python scripts/capture_ui.py OUT_DIR --theme dark --lang en --size 640x560 --full --dialogs
 pytest -q tests/test_ui_audit_regressions.py
 ```
+
+회귀 테스트는 `QT_QPA_PLATFORM=offscreen`에서도 통과해야 합니다 (CI 조건).
+로컬 실폰트에서만 재면 오프스크린의 넓은 기본 글꼴에서 터지는 넘침을 놓칩니다.
+
+### 후속 수정 (2026-12-27, CI offscreen 대응)
+
+- 가로 넘침 0은 실폰트 기준 측정이라 CI(offscreen) 640px에서 3건이 더 터졌습니다.
+  스캔 옵션 체크박스 10종은 괄호 설명을 떼고 짧은 라벨 + 기존 툴팁으로 바꿨습니다
+  (예: `바이트 단위 정밀 비교 (100% 정확, 속도 느림)` → `바이트 단위 정밀 비교`,
+  `Protect System Folders (Exclude Windows/Program Files)` → `Protect system folders`).
+  설정의 `Enable Quarantine (undoable deletes)` → `Enable quarantine`,
+  `Hardlink Consolidation (Advanced)` → `Hardlink consolidation`,
+  `Enable hardlink consolidation` → `Consolidate with hardlinks`로 줄였고,
+  격리함 사용에만 툴팁을 새로 달았습니다 (`tip_quarantine_enabled` 한/영).
+- 줄바꿈하지 않던 행을 `FlowLayout`으로 바꿨습니다.
+  스캔 폴더 머리글, 도구함 필터·면제·규칙·작업 행, 설정 격리함 경로·예약 출력·작업명 행,
+  설정 외관·단축키/프리셋 `QGridLayout` 2곳(행별 `field_group`으로 전환),
+  인사이트 지표 카드 4종(좁으면 2×2·1열로 감김).
+- `field_group` 내부는 작은 `FlowLayout`이라 라벨이 입력 위로 올라가며,
+  내부 라벨은 자동 줄바꿈됩니다. 고정 폭 `QHBoxLayout`/`QGridLayout`으로 되돌리면
+  좁은 창·넓은 글꼴에서 가로 넘침이 재발합니다.
