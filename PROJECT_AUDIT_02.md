@@ -115,3 +115,8 @@ Rust 코어 자체는 정합하다. 부분 해시(앞 4096B + 8192B 초과 시 �
 - ISSUE-009·010: README 한·영에 휠 선행 설치 순서와 운영 환경변수 2종을 문서화했다.
 
 검증: 집중 회귀 통과, `pyright` 0건, `ruff` 통과, `cargo fmt --check` 통과. 삭제 확인 3단계는 그대로 둔다.
+
+### 빌드 실측 (2026-12-26)
+
+- `PyInstaller PyDuplicateFinder.spec` 빌드 성공(`dist/PyDuplicateFinderPro.exe`, 약 75MB).
+- 빌드 환경에 휠이 없어 `pydup_core`는 포함되지 않았다. 이 frozen exe는 Python 폴백으로 동작하며, 상태 표시줄 백엔드 표시로 확인할 수 있다.
