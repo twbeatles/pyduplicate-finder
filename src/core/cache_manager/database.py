@@ -79,6 +79,7 @@ class CacheDatabaseMixin(CacheManagerHost):
     def _get_conn(self):
         if not hasattr(self._local, "conn"):
             conn = sqlite3.connect(self.db_path, check_same_thread=False)
+            conn.execute("PRAGMA busy_timeout=5000;")
             conn.execute("PRAGMA synchronous=NORMAL;")
             conn.execute("PRAGMA cache_size=-64000;")
             self._local.conn = conn

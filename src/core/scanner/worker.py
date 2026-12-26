@@ -95,6 +95,9 @@ class ScanWorker(
         self.follow_symlinks = bool(follow_symlinks)
         self.detect_duplicate_folders = bool(detect_duplicate_folders)
         self.use_similar_image = use_similar_image and IMAGE_HASH_AVAILABLE
+        self._similar_engine_warnings: list[str] = []
+        if use_similar_image and not IMAGE_HASH_AVAILABLE:
+            self._similar_engine_warnings.append("similar_image_dependency_missing")
         self.use_mixed_mode = bool(use_mixed_mode)
         self.similarity_threshold = similarity_threshold
         self.incremental_rescan = bool(incremental_rescan)
@@ -109,11 +112,14 @@ class ScanWorker(
         self.use_similar_document = (
             bool(use_similar_document) and DOCUMENT_HASH_AVAILABLE
         )
+        if use_similar_document and not DOCUMENT_HASH_AVAILABLE:
+            self._similar_engine_warnings.append("similar_document_dependency_missing")
         self.document_similarity_threshold = float(document_similarity_threshold or 0.9)
         self.watch_mode = bool(watch_mode)
         self.apply_exemptions = bool(apply_exemptions)
         self.post_cleanup_empty_dirs = bool(post_cleanup_empty_dirs)
         self.scan_backend = str(scan_backend or "auto")
+        self._requested_backend = str(scan_backend or "auto")
         self._rust_cancel_token = None
         self._stop_event = threading.Event()
         self._init_protected_paths()

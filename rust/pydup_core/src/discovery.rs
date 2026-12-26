@@ -89,9 +89,17 @@ fn is_hidden_or_system_name(name: &str) -> bool {
     if name.starts_with('.') {
         return true;
     }
-    name.eq_ignore_ascii_case("thumbs.db")
-        || name.eq_ignore_ascii_case("desktop.ini")
-        || name.eq_ignore_ascii_case(".ds_store")
+    // Match the Python fallback: case-insensitive on Windows only.
+    #[cfg(windows)]
+    {
+        name.eq_ignore_ascii_case("thumbs.db")
+            || name.eq_ignore_ascii_case("desktop.ini")
+            || name.eq_ignore_ascii_case(".ds_store")
+    }
+    #[cfg(not(windows))]
+    {
+        name == "thumbs.db" || name == "desktop.ini" || name == ".ds_store"
+    }
 }
 
 fn is_path_protected(path: &str, protected_paths: &[String]) -> bool {
@@ -128,8 +136,11 @@ fn build_globset(patterns: &[String]) -> Option<GlobSet> {
         if pat_str.is_empty() {
             continue;
         }
+        // Match the Python fallback: patterns are case-insensitive on
+        // Windows (paths are lowercased before matching) and case-sensitive
+        // elsewhere.
         let glob = GlobBuilder::new(pat_str)
-            .case_insensitive(true)
+            .case_insensitive(cfg!(windows))
             .literal_separator(false)
             .build();
         if let Ok(g) = glob {

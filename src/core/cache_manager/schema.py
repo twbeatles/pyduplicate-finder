@@ -88,6 +88,7 @@ class CacheSchemaMixin(CacheManagerHost):
         try:
             with sqlite3.connect(self.db_path, check_same_thread=False) as conn:
                 conn.execute("PRAGMA journal_mode=WAL;")
+                conn.execute("PRAGMA busy_timeout=5000;")
                 conn.execute("PRAGMA synchronous=NORMAL;")
 
                 cursor = conn.cursor()

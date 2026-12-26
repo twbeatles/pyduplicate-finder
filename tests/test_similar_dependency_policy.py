@@ -107,3 +107,56 @@ def test_cli_fail_fast_when_similar_dependency_missing(tmp_path, monkeypatch, ca
 
     assert code == 2
     assert "imagehash" in (captured.err or "").lower()
+
+
+def test_explicit_rust_backend_falls_back_with_warning(
+    tmp_path, monkeypatch, qapp
+):
+    from src.core.native.bridge import is_rust_available
+    from src.core.scanner import ScanWorker
+
+    monkeypatch.setenv("PYDUPLICATEFINDER_DB_PATH", str(tmp_path / "scan_cache.db"))
+    w = ScanWorker(folders=[str(tmp_path)], scan_backend="rust")
+    try:
+        assert w._finalize_scan_status() == "completed"
+        assert "backend_hashing" in w.latest_scan_metrics
+        assert "backend_discovery" in w.latest_scan_metrics
+        if not is_rust_available():
+            assert (
+                "rust_backend_unavailable_fell_back_to_python"
+                in w.latest_scan_warnings
+            )
+    finally:
+        try:
+            w.cache_manager.close_all()
+        except Exception:
+            pass
+
+
+def test_worker_records_warning_when_similar_engine_unavailable(
+    tmp_path, monkeypatch, qapp
+):
+    import src.core.scanner.worker as worker_module
+    from src.core.scanner import ScanWorker
+
+    monkeypatch.setenv("PYDUPLICATEFINDER_DB_PATH", str(tmp_path / "scan_cache.db"))
+    monkeypatch.setattr(worker_module, "IMAGE_HASH_AVAILABLE", False)
+    monkeypatch.setattr(worker_module, "DOCUMENT_HASH_AVAILABLE", False)
+    w = ScanWorker(
+        folders=[str(tmp_path)],
+        use_similar_image=True,
+        use_similar_document=True,
+    )
+    try:
+        assert w.use_similar_image is False
+        assert w.use_similar_document is False
+        assert "similar_image_dependency_missing" in w._similar_engine_warnings
+        assert "similar_document_dependency_missing" in w._similar_engine_warnings
+        assert w._finalize_scan_status() == "completed"
+        assert "similar_image_dependency_missing" in w.latest_scan_warnings
+        assert "similar_document_dependency_missing" in w.latest_scan_warnings
+    finally:
+        try:
+            w.cache_manager.close_all()
+        except Exception:
+            pass

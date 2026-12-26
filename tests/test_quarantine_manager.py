@@ -56,6 +56,31 @@ class TestQuarantineManager(unittest.TestCase):
         items2 = self.cache.list_quarantine_items(status_filter="quarantined")
         self.assertEqual(len(items2), 0)
 
+    def test_redo_after_conflict_restore_targets_restored_file(self):
+        orig = os.path.join(self.tmp, "orig.txt")
+        with open(orig, "w", encoding="utf-8") as f:
+            f.write("ORIGINAL")
+        ok, _msg = self.history.execute_delete([orig])
+        self.assertTrue(ok)
+        # A blocker file appears at the original path before undo.
+        with open(orig, "w", encoding="utf-8") as f:
+            f.write("BLOCKER")
+        restored, failed = self.history.undo()
+        self.assertEqual(failed, 0)
+        self.assertEqual(len(restored), 1)
+        self.assertNotEqual(restored[0], orig)
+        self.assertTrue(os.path.exists(orig))
+
+        deleted, failed_redo = self.history.redo()
+
+        self.assertEqual(failed_redo, 0)
+        # The unrelated blocker must survive; the restored file goes back.
+        self.assertTrue(os.path.exists(orig))
+        with open(orig, encoding="utf-8") as f:
+            self.assertEqual(f.read(), "BLOCKER")
+        self.assertFalse(os.path.exists(restored[0]))
+        self.assertIn(restored[0], deleted)
+
     def test_move_rolls_back_when_quarantine_insert_fails(self):
         f1 = os.path.join(self.tmp, "rollback.txt")
         with open(f1, "w", encoding="utf-8") as f:

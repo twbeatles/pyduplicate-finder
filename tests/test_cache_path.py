@@ -22,6 +22,19 @@ def test_cache_manager_uses_user_writable_absolute_path(monkeypatch):
             pass
 
 
+def test_connections_set_busy_timeout(tmp_path):
+    db_path = tmp_path / "scan_cache.db"
+    cm = CacheManager(db_path=str(db_path))
+    try:
+        row = cm._get_conn().execute("PRAGMA busy_timeout").fetchone()
+        assert int(row[0]) == 5000
+    finally:
+        try:
+            cm.close_all()
+        except Exception:
+            pass
+
+
 def test_update_cache_batch_preserves_existing_hashes(tmp_path):
     db_path = tmp_path / "scan_cache.db"
     cm = CacheManager(db_path=str(db_path))

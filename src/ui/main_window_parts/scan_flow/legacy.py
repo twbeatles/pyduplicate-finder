@@ -203,9 +203,11 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
                 self.tbl_folders.setItem(row, 0, item)
 
                 combo = QComboBox()
-                combo.addItem(strings.tr("opt_select"), COLLECTION_ROLE_NONE)
-                combo.addItem(COLLECTION_ROLE_PRIMARY, COLLECTION_ROLE_PRIMARY)
-                combo.addItem(COLLECTION_ROLE_SECONDARY, COLLECTION_ROLE_SECONDARY)
+                combo.addItem(strings.tr("opt_role_none"), COLLECTION_ROLE_NONE)
+                combo.addItem(strings.tr("opt_role_primary"), COLLECTION_ROLE_PRIMARY)
+                combo.addItem(
+                    strings.tr("opt_role_secondary"), COLLECTION_ROLE_SECONDARY
+                )
                 role = self._normalize_folder_role(roles.get(path))
                 idx = combo.findData(role)
                 combo.setCurrentIndex(idx if idx >= 0 else 0)
@@ -550,6 +552,7 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         # Start scan requires at least one folder.
         self.btn_start_scan.setEnabled((not scanning) and bool(self.selected_folders))
         self.btn_stop_scan.setEnabled(scanning)
+        self.progress_bar.setVisible(bool(scanning))
         self.btn_delete.setEnabled(not scanning)
         self.btn_select_smart.setEnabled(not scanning)
         self.btn_export.setEnabled(not scanning)
@@ -625,11 +628,22 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
                 metric_msg = strings.tr("msg_scan_error_summary").format(errors=errs)
         except Exception:
             metric_msg = ""
+        backend_msg = ""
+        try:
+            hb = str(self._last_scan_metrics.get("backend_hashing") or "")
+            db = str(self._last_scan_metrics.get("backend_discovery") or "")
+            shown = hb if hb and hb == db else "/".join([b for b in (hb, db) if b])
+            if shown:
+                backend_msg = strings.tr("msg_scan_backend").format(backend=shown)
+        except Exception:
+            backend_msg = ""
         parts = [base_msg]
         if delta_msg:
             parts.append(delta_msg)
         if metric_msg:
             parts.append(metric_msg)
+        if backend_msg:
+            parts.append(backend_msg)
         self.status_label.setText(" / ".join(parts))
         self._set_scan_stage_code("completed")
         file_meta = {}
@@ -724,6 +738,15 @@ class MainWindowScanFlowMixin(DuplicateFinderTypingContract):
         ):
             self.toast_manager.warning(
                 strings.tr("msg_scan_partial_warning"), duration=4000
+            )
+        if (
+            "rust_backend_unavailable_fell_back_to_python"
+            in (self._last_scan_warnings or [])
+            and hasattr(self, "toast_manager")
+            and self.toast_manager
+        ):
+            self.toast_manager.warning(
+                strings.tr("msg_backend_fallback_warning"), duration=4000
             )
         # Fluent InfoBar: keep the partial-scan notice visible on the results page.
         with suppress(Exception):

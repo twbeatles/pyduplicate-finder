@@ -268,10 +268,14 @@ class HistoryManager:
             except Exception:
                 failed_count += 1
 
-        # Redo will re-quarantine the restored paths.
+        # Redo will re-quarantine the restored paths. Record the actual
+        # restore destinations: after a conflict restore they differ from the
+        # original paths, and redo must target the restored files — never an
+        # unrelated file that appeared at the original location afterwards.
         self.redo_stack.append(
             {
-                "paths": list(transaction.get("paths") or []),
+                "paths": list(restored_paths),
+                "restored_paths": list(restored_paths),
                 "item_ids": [],
                 "redo_from_restore": True,
             }
@@ -294,7 +298,16 @@ class HistoryManager:
         deleted_paths = []
         failed_count = 0
 
-        paths = list(transaction.get("paths") or [])
+        # Prefer the actual restore destinations recorded by undo(); fall back
+        # to the original paths only for entries created before this fix.
+        raw_restored = transaction.get("restored_paths")
+        raw_paths = transaction.get("paths")
+        if isinstance(raw_restored, list) and raw_restored:
+            paths = [str(p) for p in raw_restored if p]
+        elif isinstance(raw_paths, list):
+            paths = [str(p) for p in raw_paths if p]
+        else:
+            paths = []
         moved, failures = self.quarantine_manager.move_to_quarantine(paths)
         for m in moved:
             deleted_paths.append(m.orig_path)

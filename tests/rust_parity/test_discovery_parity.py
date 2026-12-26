@@ -127,6 +127,37 @@ class TestDiscoveryParity:
         files_rust = {os.path.normpath(p) for p in w_rust._file_meta}
 
         assert files_py == files_rust
+
+
+@pytest.mark.skipif(not is_rust_available(), reason="pydup_core is not compiled")
+@pytest.mark.skipif(os.name == "nt", reason="case policy differs only on POSIX")
+class TestDiscoveryCaseParity:
+    def test_case_sensitive_filtering_parity(self, tmp_path):
+        root = tmp_path / "case_fixtures"
+        root.mkdir(parents=True, exist_ok=True)
+        (root / "UPPER.TXT").write_text("upper", encoding="utf-8")
+        (root / "lower.txt").write_text("lower", encoding="utf-8")
+        (root / "THUMBS.DB").write_text("system", encoding="utf-8")
+
+        def collect(backend):
+            w = ScanWorker(
+                [str(root)],
+                scan_backend=backend,
+                exclude_patterns=["*.TXT"],
+                skip_hidden=True,
+            )
+            try:
+                w._scan_files()
+                return {os.path.basename(p) for p in w._file_meta}
+            finally:
+                try:
+                    w.cache_manager.close_all()
+                except Exception:
+                    pass
+
+        files_py = collect("python")
+        files_rust = collect("rust")
+        assert files_py == files_rust == {"lower.txt", "THUMBS.DB"}
         for p in files_rust:
             assert p.endswith(".txt")
             assert "temp" not in p.lower()

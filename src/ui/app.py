@@ -63,12 +63,10 @@ def run(argv: list[str] | None = None) -> int:
     check_gui_dependencies()
     app = create_application(argv)
 
-    from PySide6.QtCore import QSettings
-
-    from src.ui.adapters.settings_binding import APP_NAME, ORG_NAME, migrate_settings
+    from src.ui.adapters.settings_binding import migrate_settings
     from src.ui.main_window import DuplicateFinderApp
 
-    settings = QSettings(ORG_NAME, APP_NAME)
+    settings = DuplicateFinderApp._create_settings()
     migrate_settings(settings)
 
     window = DuplicateFinderApp()

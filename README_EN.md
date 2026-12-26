@@ -44,7 +44,7 @@
 - **Collection Role Table**: Manage scan folders in a Path/Role table and persist `primary`, `secondary`, or `none` roles into selection policy and scheduled job snapshots.
 - **Watch Mode**: Monitor selected folders and queue an incremental rescan when changes are detected.
 - **Custom Shortcuts**: Configure keyboard shortcuts for all functions.
-- **Appearance Settings**: Adjust UI density (Comfortable/Compact) and follow-system theme from Settings.
+- **Appearance Settings**: Adjust UI density (Comfortable/Compact) and follow-system theme, and language from Settings.
 - **Multi-language Support**: Full Korean and English interface support.
 
 ### 🧰 Tools
@@ -248,17 +248,18 @@ python cli.py "D:/Data" --strict-mode --strict-max-errors 0 --output-json result
     | Exclude Patterns | Set wildcard patterns (*, ?) to skip during scan |
 
 ### 3. Scan & Review
-- **Start Scan**: Click to begin high-speed scanning.
+- **Start Scan**: Click the button at the top right of the Scan page to begin high-speed scanning.
 - **Cancel Scan**: Stop anytime during scanning.
 - **Resume Scan**: On relaunch, the app asks whether to resume an interrupted scan.
 - **Review Results**:
     - View duplicate groups in the left tree view
     - Use `+`/`-` buttons to expand/collapse all
-    - Click a file to see **Preview** in the right panel
+    - Click a file to see **Preview** in the right panel (below the list in narrow windows, collapsed in very small ones)
 
 ### 4. Organize & Delete
-- **Auto Select (Smart)**: Keep oldest file as original, select rest for deletion
-- **Delete Selected**: Safely delete after lock detection
+- **Auto Select**: Keep oldest file as original, select rest for deletion (other strategies and rules are behind the arrow next to it)
+- **More**: CSV export, operation plan save/load
+- **Delete Selected**: Safely delete after lock detection and a cancellable summary (the `Delete` key only works on the Results page)
 - **Undo**: Press `Ctrl+Z` to restore (except when using Recycle Bin)
 
 ### 5. Advanced Features
@@ -296,11 +297,21 @@ python cli.py "D:/Data" --strict-mode --strict-max-errors 0 --output-json result
 
 ## 🏗️ Building Executable
 
-Create a standalone `.exe` file:
+Create a standalone `.exe` file (order matters):
 ```bash
+powershell -ExecutionPolicy Bypass -File scripts\build_rust_core.ps1
 pyinstaller PyDuplicateFinder.spec
 ```
 Output: `dist/PyDuplicateFinderPro.exe`
+
+> Without the Rust wheel installed first, the exe ships without `pydup_core` and the app silently runs the Python fallback. Check the backend indicator in the status bar.
+
+### Operational environment variables
+
+| Variable | Values | Default |
+|----------|--------|---------|
+| `PYDUP_SCAN_BACKEND` | `auto`·`rust`·`python` (explicit `rust` without the wheel warns, then runs Python) | `auto` |
+| `PYDUPLICATEFINDER_DB_PATH` | Override for the scan cache DB path (test isolation) | OS-specific user cache path |
 
 ---
 

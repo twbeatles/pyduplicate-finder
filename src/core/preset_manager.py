@@ -25,12 +25,14 @@ class PresetManager:
         self.preset_dir = preset_dir or self.DEFAULT_PRESET_DIR
         os.makedirs(self.preset_dir, exist_ok=True)
 
-    def _get_preset_path(self, name: str) -> str:
-        """프리셋 파일 경로 반환"""
+    def _get_preset_path(self, name: str) -> str | None:
+        """프리셋 파일 경로 반환 (이름이 비면 None)"""
         # 파일명에 사용할 수 없는 문자 제거
         safe_name = "".join(
-            c for c in name if c.isalnum() or c in (" ", "-", "_")
+            c for c in str(name or "") if c.isalnum() or c in (" ", "-", "_")
         ).strip()
+        if not safe_name:
+            return None
         return os.path.join(self.preset_dir, f"{safe_name}.json")
 
     def save_preset(self, name: str, config: dict[str, Any]) -> bool:
@@ -53,6 +55,8 @@ class PresetManager:
             }
 
             path = self._get_preset_path(name)
+            if not path:
+                return False
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(preset_data, f, ensure_ascii=False, indent=2)
 
@@ -73,7 +77,7 @@ class PresetManager:
         """
         try:
             path = self._get_preset_path(name)
-            if not os.path.exists(path):
+            if not path or not os.path.exists(path):
                 return None
 
             with open(path, encoding="utf-8") as f:
@@ -104,6 +108,8 @@ class PresetManager:
         """
         try:
             path = self._get_preset_path(name)
+            if not path:
+                return False
             if os.path.exists(path):
                 os.remove(path)
                 return True
@@ -160,7 +166,7 @@ class PresetManager:
         """
         try:
             src_path = self._get_preset_path(name)
-            if not os.path.exists(src_path):
+            if not src_path or not os.path.exists(src_path):
                 return False
 
             import shutil
@@ -197,7 +203,8 @@ class PresetManager:
 
     def preset_exists(self, name: str) -> bool:
         """프리셋 존재 여부 확인"""
-        return os.path.exists(self._get_preset_path(name))
+        path = self._get_preset_path(name)
+        return bool(path) and os.path.exists(path)
 
 
 def get_default_config() -> dict[str, Any]:

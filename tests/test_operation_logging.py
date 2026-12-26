@@ -72,6 +72,27 @@ class TestOperationLogging(unittest.TestCase):
         self.assertEqual(items[0]["detail"], "first")
         self.assertEqual(items[1]["detail"], "second")
 
+    def test_upsert_scan_job_rejects_invalid_time(self):
+        base = dict(
+            name="bad-time",
+            enabled=True,
+            schedule_type="daily",
+            weekday=0,
+            output_dir="",
+            output_json=True,
+            output_csv=False,
+            config_json="{}",
+        )
+        with self.assertRaises(ValueError):
+            self.cache.upsert_scan_job(time_hhmm="25:99", **base)
+        with self.assertRaises(ValueError):
+            self.cache.upsert_scan_job(time_hhmm="9:00", **base)
+        self.assertEqual(self.cache.get_scan_job("bad-time"), None)
+        # Boundary values are accepted.
+        self.cache.upsert_scan_job(time_hhmm="00:00", **base)
+        self.cache.upsert_scan_job(time_hhmm="23:59", **base)
+        self.assertIsNotNone(self.cache.get_scan_job("bad-time"))
+
     def test_update_scan_job_run_session(self):
         self.cache.upsert_scan_job(
             name="default",

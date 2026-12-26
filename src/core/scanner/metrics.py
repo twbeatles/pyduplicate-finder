@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from .common import DEBUG_SCAN, errno, logger
@@ -75,6 +76,17 @@ class ScanMetricsMixin(ScanWorkerHost):
                 out["error_samples"] = list(self._error_samples)
         return out
 
+    def _resolve_effective_backends(self) -> tuple[str, str]:
+        try:
+            hashing = "rust" if self._use_rust_hashing() else "python"  # type: ignore[attr-defined]
+        except Exception:
+            hashing = "python"
+        try:
+            discovery = "rust" if self._use_rust_discovery() else "python"  # type: ignore[attr-defined]
+        except Exception:
+            discovery = "python"
+        return hashing, discovery
+
     def _finalize_scan_status(self) -> str:
         metrics = self._snapshot_metrics()
         warnings = []
@@ -84,6 +96,26 @@ class ScanMetricsMixin(ScanWorkerHost):
         ):
             status = "partial"
             warnings.append("strict_mode_threshold_exceeded")
+        hashing_backend, discovery_backend = self._resolve_effective_backends()
+        metrics["backend_hashing"] = hashing_backend
+        metrics["backend_discovery"] = discovery_backend
+        # Explicit "rust" (constructor arg or PYDUP_SCAN_BACKEND) that ended up
+        # fully on Python means the native core was missing, not chosen.
+        requested = str(getattr(self, "_requested_backend", None) or "auto")
+        try:
+            env_pref = os.environ.get("PYDUP_SCAN_BACKEND", "")
+        except Exception:
+            env_pref = ""
+        wants_rust = str(env_pref or requested).strip().lower() == "rust"
+        if (
+            wants_rust
+            and hashing_backend == "python"
+            and discovery_backend == "python"
+        ):
+            warnings.append("rust_backend_unavailable_fell_back_to_python")
+        for dropped in list(getattr(self, "_similar_engine_warnings", []) or []):
+            if dropped not in warnings:
+                warnings.append(dropped)
         self.latest_scan_metrics = metrics
         self.latest_scan_status = status
         self.latest_scan_warnings = warnings

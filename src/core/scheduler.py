@@ -12,6 +12,13 @@ class ScheduleConfig:
     time_hhmm: str = "03:00"
 
 
+def is_valid_hhmm(value: str) -> bool:
+    """Strict HH:MM check (00:00-23:59, zero-padded)."""
+    import re
+
+    return bool(re.match(r"^([01]\d|2[0-3]):([0-5]\d)$", str(value or "").strip()))
+
+
 def _parse_hhmm(value: str) -> tuple[int, int]:
     raw = str(value or "03:00").strip()
     try:

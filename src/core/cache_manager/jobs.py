@@ -61,6 +61,10 @@ class CacheJobMixin(CacheManagerHost):
     ) -> None:
         if not name:
             return
+        from src.core.scheduler import is_valid_hhmm
+
+        if not is_valid_hhmm(time_hhmm):
+            raise ValueError(f"Invalid schedule time (HH:MM 00:00-23:59): {time_hhmm}")
         now = time.time()
         try:
             conn = self._get_conn()

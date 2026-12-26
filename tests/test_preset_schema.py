@@ -39,3 +39,12 @@ def test_save_preset_writes_schema_version_2(tmp_path):
     data = json.loads((tmp_path / "new_schema.json").read_text(encoding="utf-8"))
     assert data["schema_version"] == 2
     assert "config" in data
+
+
+def test_empty_preset_name_is_rejected(tmp_path):
+    pm = PresetManager(preset_dir=str(tmp_path))
+    assert pm.save_preset("", {"folders": []}) is False
+    assert pm.save_preset("   ", {"folders": []}) is False
+    assert pm.load_preset("") is None
+    assert pm.delete_preset("") is False
+    assert list(tmp_path.iterdir()) == []
